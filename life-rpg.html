@@ -4,19 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>人生修行录 · v6.11.4</title>
-<link rel="stylesheet" href="assets/life-rpg.css?v=20260923-botanical">
-<link rel="stylesheet" href="assets/experience.css?v=20261029-supplements">
-<link rel="stylesheet" href="assets/settings.css?v=20261029-supplements">
-<link rel="stylesheet" href="assets/clarity.css?v=20261029-supplements">
-<link rel="stylesheet" href="assets/hierarchy.css?v=20261029-supplements">
-<link rel="stylesheet" href="assets/priority.css?v=20261029-supplements">
-<link rel="stylesheet" href="assets/lightweight.css?v=20261029-supplements">
-<link rel="stylesheet" href="assets/refinement.css?v=20261029-supplements">
-<link rel="stylesheet" href="assets/goals.css?v=20261029-supplements">
-<link rel="stylesheet" href="assets/exploration.css?v=20261029-supplements">
-<link rel="stylesheet" href="assets/layout.css?v=20261029-supplements">
-<link rel="stylesheet" href="assets/typography.css?v=20261029-supplements">
-<link rel="stylesheet" href="assets/visual-system.css?v=20261029-supplements">
+<link rel="stylesheet" href="assets/life-rpg.css?v=20261206-2138">
+<link rel="stylesheet" href="assets/experience.css?v=20261206-2138">
+<link rel="stylesheet" href="assets/settings.css?v=20261206-2138">
+<link rel="stylesheet" href="assets/clarity.css?v=20261206-2138">
+<link rel="stylesheet" href="assets/hierarchy.css?v=20261206-2138">
+<link rel="stylesheet" href="assets/priority.css?v=20261206-2138">
+<link rel="stylesheet" href="assets/lightweight.css?v=20261206-2138">
+<link rel="stylesheet" href="assets/refinement.css?v=20261206-2138">
+<link rel="stylesheet" href="assets/goals.css?v=20261206-2138">
+<link rel="stylesheet" href="assets/exploration.css?v=20261206-2138">
+<link rel="stylesheet" href="assets/layout.css?v=20261206-2138">
+<link rel="stylesheet" href="assets/typography.css?v=20261206-2138">
+<link rel="stylesheet" href="assets/visual-system.css?v=20261206-2138">
+<link rel="stylesheet" href="assets/time-memory.css?v=20261206-2138">
 </head>
 <body>
 <div class="layout">
@@ -31,6 +32,7 @@
       <a class="navitem" data-page="energy" onclick="showPage('energy')">🔋 精力恢复</a>
       <a class="navitem" data-page="growth" onclick="showPage('growth')">🌳 修行成长<span class="nav-badge" id="navBadge-growth"></span></a>
       <a class="navitem" data-page="journey" onclick="showPage('journey')">🧚 角色设定</a>
+      <a class="navitem" data-page="memory" onclick="showPage('memory')">📖 时间记忆</a>
       <a class="navitem" data-page="ledger" onclick="showPage('ledger')">💰 钱庄</a>
       <a class="navitem" data-page="map" onclick="showPage('map')">👣 旅行脚印<span class="nav-badge" id="navBadge-map"></span></a>
       <a class="navitem" data-page="data" onclick="showPage('data')">⚙️ 数据设置</a>
@@ -250,23 +252,7 @@
       </div>
       <div id="jr-profile-pane"></div>
       <div id="jr-destiny-pane" style="display:none"></div>
-      <div id="jr-memory-pane" style="display:none">
-        <div class="panel" id="jpWishes">
-          <h2>🌟 人生愿望 · 人生副本</h2>
-          <div class="wishgroups" id="wishGroups"></div>
-          <div class="hint">每条都是一枚可点亮的人生徽章：点一下即「点亮 ✔」，再点取消。已点亮的会同步出现在首页徽章版块。把它当作长线支线，逐条点亮。</div>
-        </div>
-        <div class="panel" id="jpFragments">
-          <h2>✨ 生活碎片 <span class="tip" data-tip="一句话 + 一张照片，留下值得保存的普通瞬间">ⓘ</span></h2>
-          <div id="lifeBlendBox"></div>
-          <div class="lc-useful">
-            <details>
-              <summary class="lc-useful-h">🌟 今日有用感 <span class="tip" data-tip="睡前 3 行：今天哪刻『我觉得这事儿值了 / 时间过得快 / 帮到了什么』。只记不分析。记录即 +1 主体性，并进入周报主题词。">ⓘ</span></summary>
-              <div id="usefulLogBox"></div>
-            </details>
-          </div>
-        </div>
-      </div>
+      <div id="jr-memory-pane" style="display:none"></div>
 
       <div class="panel" id="jpLiunian">
         <h2>🕯 丁火流年 <span class="tip" data-tip="节气当令 · 宜忌与建议">ⓘ</span></h2>
@@ -313,11 +299,6 @@
         <div class="hint" id="weightHint"></div>
       </div>
 
-      <div class="panel" id="jpCapsule">
-        <h2>⏳ 时间胶囊 <span class="tip" data-tip="写给未来的自己">ⓘ</span></h2>
-        <div id="capsuleBox"></div>
-      </div>
-
       <div class="panel" id="jpCodex">
         <h2>📖 人生收集册 <span class="tip" data-tip="走过 / 点亮 / 解锁的痕迹">ⓘ</span></h2>
         <div id="codexBox"></div>
@@ -357,6 +338,65 @@
       <!-- 🎯 长期目标已合并进「长期复利轨道」（修行成长页），此处不再单独展示 -->
 
       <div class="side-foot" style="margin-top:8px">丁火 · 喜金水清凉<br>INTJ · 双子座</div>
+    </div>
+
+    <!-- ===== 时间记忆：日记 / 时间碎片 / 时间胶囊 / 人生愿望 ===== -->
+    <div class="page" id="page-memory">
+      <div class="phead">时间记忆<span class="psub">日记 · 碎片 · 胶囊 · 愿望</span></div>
+      <div class="tabbar tm-tabs" id="tmTabs">
+        <button class="tab on" data-tm="diary" onclick="switchTimeMemoryTab('diary')">📔 日记</button>
+        <button class="tab" data-tm="fragments" onclick="switchTimeMemoryTab('fragments')">✨ 时间碎片</button>
+        <button class="tab" data-tm="capsule" onclick="switchTimeMemoryTab('capsule')">⏳ 时间胶囊</button>
+        <button class="tab" data-tm="wishes" onclick="switchTimeMemoryTab('wishes')">🌟 人生愿望</button>
+      </div>
+      <div id="tmEditorSlot"></div>
+      <div id="tm-diary-pane">
+        <div class="panel" id="diaryCompose">
+          <h2>✍️ 写日记 <span class="tip" data-tip="用英语写。保存后可复制给 WorkBuddy，按《Mochen's Dairy》风格优化并回信，再把结果粘回来。">ⓘ</span></h2>
+          <div class="diary-compose-grid">
+            <label class="diary-field">日期<input type="date" id="diaryDate"></label>
+            <div class="diary-actions">
+              <button class="btn sm" onclick="saveDiary()">保存日记</button>
+              <button class="btn sm ghost" onclick="copyDiaryPrompt()">复制给 WorkBuddy 处理</button>
+              <button class="btn sm ghost" onclick="copyPendingDiaries()">复制待处理清单</button>
+              <button class="btn sm ghost" onclick="clearDiaryForm()">清空</button>
+            </div>
+          </div>
+          <textarea id="diaryOriginal" class="lt-ta diary-ta" placeholder="Hi Theo, ...（用英语写今天）"></textarea>
+          <div class="hint">一份记录 = 原文 + 优化版 + Theo 的回信。按「年 → 月 → 日」自动归档在下方。</div>
+        </div>
+        <div class="panel" id="diaryImportPanel">
+          <h2>📥 导入 WorkBuddy 结果 <span class="tip" data-tip="把 WorkBuddy 回复里的 ===IMPROVED=== / ===LETTER=== / ===FEEDBACK=== 三段整段粘贴进来，点导入即可填回当前这篇日记。">ⓘ</span></h2>
+          <textarea id="diaryAIBox" class="lt-ta diary-ta" placeholder="粘贴 WorkBuddy 返回的三段内容..."></textarea>
+          <div class="diary-actions"><button class="btn sm" onclick="importDiaryAI()">导入到当前日记</button></div>
+        </div>
+        <div id="diaryArchive"></div>
+      </div>
+      <div id="tm-fragments-pane" style="display:none">
+        <div class="panel" id="jpFragments">
+          <h2>✨ 时间碎片 <span class="tip" data-tip="一句话 + 一张照片，留下值得保存的普通瞬间">ⓘ</span></h2>
+          <div id="lifeBlendBox"></div>
+          <div class="lc-useful">
+            <details>
+              <summary class="lc-useful-h">🌟 今日有用感 <span class="tip" data-tip="睡前 3 行：今天哪刻『我觉得这事儿值了 / 时间过得快 / 帮到了什么』。只记不分析。记录即 +1 主体性，并进入周报主题词。">ⓘ</span></summary>
+              <div id="usefulLogBox"></div>
+            </details>
+          </div>
+        </div>
+      </div>
+      <div id="tm-capsule-pane" style="display:none">
+        <div class="panel" id="jpCapsule">
+          <h2>⏳ 时间胶囊 <span class="tip" data-tip="写给未来的自己">ⓘ</span></h2>
+          <div id="capsuleBox"></div>
+        </div>
+      </div>
+      <div id="tm-wishes-pane" style="display:none">
+        <div class="panel" id="jpWishes">
+          <h2>🌟 人生愿望 · 人生副本</h2>
+          <div class="wishgroups" id="wishGroups"></div>
+          <div class="hint">每条都是一枚可点亮的人生徽章：点一下即「点亮 ✔」，再点取消。已点亮的会同步出现在首页徽章版块。把它当作长线支线，逐条点亮。</div>
+        </div>
+      </div>
     </div>
 
     <!-- ===== 短期任务 ===== -->
@@ -523,7 +563,7 @@
       <!-- 🏆 赛季称号已移除（与复利轨道 / 成就重复） -->
       <!-- 📖 修行卷册已移除（与长期复利轨道重复） -->
       <!-- 🔒 待揭帖已移除（与「已扬名」成就重复） -->
-      <!-- v6.11.2 长期复利轨道 / 人生愿望 / 嘉奖箱 三合一 tab -->
+      <!-- v6.12.0 长期复利轨道 / 人生愿望 / 嘉奖箱 三合一 tab -->
       <div class="gp-tabs" id="gpTabs">
         <button class="gp-tab on" data-tab="compound" onclick="switchGrowthTab('compound')">🌳 长期复利轨道</button>
         <button class="gp-tab" data-tab="rewards" onclick="switchGrowthTab('rewards')">🎁 嘉奖箱</button>
@@ -780,19 +820,20 @@
   <div id="pwdHint"></div>
 </div>
 
-<script defer src="assets/xlsx.full.min.js?v=0.18.5"></script>
-<script src="assets/core-state.js?v=20261029-supplements"></script>
-<script src="assets/tasks-render.js?v=20261029-supplements"></script>
-<script src="assets/npc-stories.js?v=20260914-0958"></script>
-<script src="assets/calendar.js?v=20261029-supplements"></script>
-<script src="assets/clarity.js?v=20261029-supplements"></script>
-<script src="assets/interaction.js?v=20261029-supplements"></script>
-<script src="assets/settings.js?v=20261029-supplements"></script>
-<script src="assets/hierarchy.js?v=20261029-supplements"></script>
-<script src="assets/lightweight.js?v=20261029-supplements"></script>
-<script src="assets/refinement.js?v=20261029-supplements"></script>
-<script src="assets/goals.js?v=20261029-supplements"></script>
-<script src="assets/exploration.js?v=20261029-supplements"></script>
-<script src="assets/systems.js?v=20261029-supplements"></script>
+<script defer src="assets/xlsx.full.min.js?v=20261206-2138"></script>
+<script src="assets/core-state.js?v=20261206-2138"></script>
+<script src="assets/tasks-render.js?v=20261206-2138"></script>
+<script src="assets/npc-stories.js?v=20261206-2138"></script>
+<script src="assets/calendar.js?v=20261206-2138"></script>
+<script src="assets/clarity.js?v=20261206-2138"></script>
+<script src="assets/interaction.js?v=20261206-2138"></script>
+<script src="assets/settings.js?v=20261206-2138"></script>
+<script src="assets/hierarchy.js?v=20261206-2138"></script>
+<script src="assets/lightweight.js?v=20261206-2138"></script>
+<script src="assets/refinement.js?v=20261206-2138"></script>
+<script src="assets/goals.js?v=20261206-2138"></script>
+<script src="assets/exploration.js?v=20261206-2138"></script>
+<script src="assets/systems.js?v=20261206-2138"></script>
+<script src="assets/time-memory.js?v=20261206-2138"></script>
 </body>
 </html>

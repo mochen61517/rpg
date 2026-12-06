@@ -1,0 +1,54 @@
+/* 时间记忆：日记 / 时间碎片 / 时间胶囊 / 人生愿望（v6.12.0） */
+.tm-tabs .tab.on{
+  background:var(--c-tab1);color:var(--c-btn-text);border-color:var(--c-tab1);
+  font-weight:800;position:relative;padding-left:22px;
+}
+.tm-tabs .tab.on::before{
+  content:'';position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  width:4px;height:16px;border-radius:4px;background:#fff;
+}
+
+.diary-compose-grid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:10px}
+.diary-field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim)}
+.diary-field input{
+  padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+  background:var(--panel2);color:var(--txt);font:inherit;font-size:13px;
+}
+.diary-actions{display:flex;flex-wrap:wrap;gap:8px}
+.diary-ta{min-height:150px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+#diaryImportPanel .diary-ta{min-height:110px}
+
+.diary-year{
+  border:1px solid var(--line);border-radius:14px;background:var(--panel);
+  padding:12px 16px;margin:0 0 12px;
+}
+.diary-year>summary,.diary-month>summary{cursor:pointer;font-weight:700;color:var(--txt);font-size:15px}
+.diary-month{margin-left:10px;padding:8px 0 0}
+.diary-month>summary{font-size:13px;color:var(--dim)}
+.diary-card{
+  border:1px solid var(--line);border-radius:12px;background:var(--panel2);
+  padding:13px 15px;margin:10px 0;
+}
+.diary-card-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.diary-card-date{font-size:13px;font-weight:700;color:var(--txt)}
+.diary-card-meta{font-size:11px;color:var(--dim)}
+.diary-card-actions{display:flex;flex-wrap:wrap;gap:6px}
+.diary-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.diary-col{
+  min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);white-space:pre-wrap;overflow-wrap:anywhere;
+  font-size:13px;line-height:1.65;color:var(--txt);
+}
+.diary-col h3{margin:0 0 7px;font-size:12px;font-weight:700;color:var(--dim)}
+.diary-col.pending{color:var(--dim);font-style:italic}
+.diary-col.feedback{grid-column:1/-1;background:var(--panel2)}
+
+@media(max-width:900px){
+  .diary-cols{grid-template-columns:1fr}
+  .diary-col.feedback{grid-column:auto}
+}
+@media(max-width:650px){
+  .diary-compose-grid{align-items:stretch}
+  .diary-actions{width:100%}
+  .diary-actions .btn{flex:1 1 auto}
+}

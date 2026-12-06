@@ -1,0 +1,216 @@
+/* 时间记忆：日记工作流（v6.12.0）
+   原文 → WorkBuddy 优化版 + 教练回信 → 一起归档（年/月/日）。 */
+let diaryCurrentId = '';
+
+function ensureDiary(){
+  if(!S.diary || typeof S.diary!=='object' || !S.diary.years || typeof S.diary.years!=='object') S.diary={years:{}};
+  return S.diary;
+}
+function diaryAll(){
+  const years=ensureDiary().years, out=[];
+  Object.keys(years).sort().forEach(y=>{
+    Object.keys(years[y]).sort().forEach(m=>{
+      Object.keys(years[y][m]).sort().forEach(d=>{
+        (years[y][m][d]||[]).forEach(e=>out.push(e));
+      });
+    });
+  });
+  return out;
+}
+function diarySet(entry){
+  const y=entry.d.slice(0,4), m=entry.d.slice(5,7), d=entry.d.slice(8,10);
+  const years=ensureDiary().years;
+  if(!years[y]) years[y]={};
+  if(!years[y][m]) years[y][m]={};
+  if(!years[y][m][d]) years[y][m][d]=[];
+  const arr=years[y][m][d];
+  const i=arr.findIndex(x=>x.id===entry.id);
+  if(i>=0) arr[i]=entry; else arr.push(entry);
+}
+function diaryFind(id){
+  return diaryAll().find(x=>x.id===id)||null;
+}
+function diaryNow(){
+  const p=n=>String(n).padStart(2,'0');
+  const d=new Date();
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function diaryStamp(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+
+function saveDiary(){
+  const dateEl=document.getElementById('diaryDate');
+  const ta=document.getElementById('diaryOriginal');
+  const d=(dateEl&&dateEl.value)||diaryNow();
+  const original=(ta&&ta.value||'').trim();
+  if(!original){ alert('先写点什么再保存。'); if(ta)ta.focus(); return; }
+  const old=diaryCurrentId?diaryFind(diaryCurrentId):null;
+  const now=diaryStamp();
+  const e=old && old.d===d ? old : {
+    id:'diary:'+Date.now()+':'+Math.random().toString(36).slice(2,7),
+    d, original:'', improved:'', letter:'', feedback:'',
+    createdAt:now, updatedAt:now
+  };
+  e.original=original; e.updatedAt=now;
+  diarySet(e);
+  diaryCurrentId=e.id;
+  save(); render();
+  alert('日记已存入 '+d+'。可以点「复制给 WorkBuddy 处理」了。');
+}
+function clearDiaryForm(){
+  diaryCurrentId='';
+  const date=document.getElementById('diaryDate'), ta=document.getElementById('diaryOriginal'), box=document.getElementById('diaryAIBox');
+  if(date)date.value=diaryNow();
+  if(ta)ta.value='';
+  if(box)box.value='';
+}
+function setCurrentDiary(id){
+  const e=diaryFind(id); if(!e)return;
+  diaryCurrentId=id;
+  const date=document.getElementById('diaryDate'), ta=document.getElementById('diaryOriginal');
+  if(date)date.value=e.d;
+  if(ta)ta.value=e.original||'';
+  switchTimeMemoryTab('diary');
+  try{document.getElementById('diaryCompose')?.scrollIntoView({behavior:'smooth',block:'start'});}catch(_){}
+}
+function deleteDiary(id){
+  const e=diaryFind(id); if(!e)return;
+  if(!confirm('删除 '+e.d+' 的这篇日记？此操作不可撤销。'))return;
+  const y=e.d.slice(0,4), m=e.d.slice(5,7), d=e.d.slice(8,10), years=ensureDiary().years;
+  const arr=(years[y]&&years[y][m]&&years[y][m][d])||[];
+  const i=arr.findIndex(x=>x.id===id);
+  if(i>=0)arr.splice(i,1);
+  if(!arr.length && years[y]&&years[y][m]) delete years[y][m][d];
+  if(diaryCurrentId===id) clearDiaryForm();
+  save(); render();
+}
+
+const DIARY_PROMPT_HEAD=[
+  "请按飞书文档《Mochen's Dairy》的处理方式，处理下面的英文日记。",
+  "",
+  "1) Improved version：用 native、口语化的英文整段优化，保留原意、语气和事实，不新增经历；把生硬直译换成自然搭配。关键改写处用简短中文批注：搭配｜… 或 表达｜…。",
+  "2) 整体写作反馈·Theo：中文，按「整体表现 / 与之前相比 / 下次两点」写；信息不足以比较时直说无法判断，不夸大进步。",
+  "3) Letter from Theo：英文，以积极心理学教练 / 咨询师身份回信。先接住感受，区分事实 / 感受 / 推测；不评判、不承诺结果、不把情绪变成待办。语气温和有边界，结尾 Good night, Mochen. / Theo。",
+  "",
+  "请严格按下面标记输出，方便我一键导入：",
+  "===IMPROVED===",
+  "（优化后的英文，含简短中文批注）",
+  "===FEEDBACK===",
+  "（中文整体写作反馈）",
+  "===LETTER===",
+  "（Theo 的英文回信）",
+  ""
+].join('\n');
+
+function diaryCopy(text,msg){
+  const done=()=>{ try{ alert(msg); }catch(_){} };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>diaryCopyFallback(text,done));
+  }else diaryCopyFallback(text,done);
+}
+function diaryCopyFallback(text,done){
+  const ta=document.createElement('textarea');
+  ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{document.execCommand('copy');done();}catch(_){alert('复制失败，请手动复制。');}
+  ta.remove();
+}
+function copyDiaryPrompt(){
+  const ta=document.getElementById('diaryOriginal');
+  const e=diaryCurrentId?diaryFind(diaryCurrentId):null;
+  const original=(ta&&ta.value||'').trim()||(e&&e.original)||'';
+  if(!original){ alert('先写日记再复制。'); return; }
+  const d=(document.getElementById('diaryDate')||{}).value||(e&&e.d)||diaryNow();
+  diaryCopy(DIARY_PROMPT_HEAD+'\nDiary date: '+d+'\n\n'+original,'已复制。粘贴到 WorkBuddy 对话即可。');
+}
+function copyPendingDiaries(){
+  const pending=diaryAll().filter(x=>!(x.improved||'').trim()||!(x.letter||'').trim());
+  if(!pending.length){ alert('没有待处理的日记。'); return; }
+  const body=pending.map(x=>'--- '+x.d+' ('+x.id+') ---\n'+(x.original||'')).join('\n\n');
+  diaryCopy(DIARY_PROMPT_HEAD+'\nBelow are '+pending.length+' diary entries.\n\n'+body,
+    '已复制 '+pending.length+' 篇待处理日记。');
+}
+function importDiaryAI(){
+  const e=diaryCurrentId?diaryFind(diaryCurrentId):null;
+  if(!e){ alert('请先保存一篇日记，或点下方日记卡片把它设为当前篇。'); return; }
+  const raw=(document.getElementById('diaryAIBox')||{}).value||'';
+  if(!raw.trim()){ alert('先粘贴 WorkBuddy 返回的内容。'); return; }
+  const pick=(name,next)=>{
+    const re=new RegExp('==='+name+'===\\s*([\\s\\S]*?)(?=(?:==='+next+'===)|$)','i');
+    const m=raw.match(re); return m?m[1].trim():'';
+  };
+  const improved=pick('IMPROVED','FEEDBACK'), feedback=pick('FEEDBACK','LETTER'), letter=pick('LETTER','END');
+  if(!improved&&!letter){ alert('没识别到 ===IMPROVED=== / ===LETTER=== 标记，请检查粘贴内容。'); return; }
+  if(improved)e.improved=improved;
+  if(letter)e.letter=letter;
+  if(feedback)e.feedback=feedback;
+  e.updatedAt=diaryStamp();
+  diarySet(e); save(); render();
+  alert('已把优化版与回信填回 '+e.d+'。');
+}
+
+function renderDiary(){
+  const box=document.getElementById('diaryArchive'); if(!box)return;
+  const dateEl=document.getElementById('diaryDate'); if(dateEl&&!dateEl.value)dateEl.value=diaryNow();
+  const years=ensureDiary().years;
+  const ys=Object.keys(years).sort().reverse();
+  if(!ys.length){
+    box.innerHTML='<div class="panel"><div class="hint">还没有日记。上面用英语写下第一篇吧。</div></div>';
+    return;
+  }
+  const esc=s=>escHtml(String(s||''));
+  let html='';
+  ys.forEach(y=>{
+    const months=Object.keys(years[y]).sort().reverse();
+    html+='<details class="diary-year" open><summary>'+esc(y)+' 年</summary>';
+    months.forEach(m=>{
+      const days=Object.keys(years[y][m]).sort().reverse();
+      html+='<details class="diary-month" open><summary>'+Number(m)+' 月</summary>';
+      days.forEach(d=>{
+        (years[y][m][d]||[]).slice().reverse().forEach(e=>{
+          const pending=!(e.improved||'').trim()||!(e.letter||'').trim();
+          html+='<div class="diary-card">'
+            +'<div class="diary-card-head"><span class="diary-card-date">'+esc(e.d)+'</span>'
+            +'<span class="diary-card-meta">'+(pending?'待 WorkBuddy 处理':'已整理')+' · 更新 '+esc(e.updatedAt||'')+'</span>'
+            +'<span class="diary-card-actions"><button class="btn xs ghost" onclick="setCurrentDiary(\''+esc(e.id)+'\')">设为当前</button>'
+            +'<button class="btn xs ghost" onclick="copyDiaryPromptById(\''+esc(e.id)+'\')">复制处理</button>'
+            +'<button class="btn xs danger" onclick="deleteDiary(\''+esc(e.id)+'\')">删除</button></span></div>'
+            +'<div class="diary-cols">'
+            +'<div class="diary-col"><h3>Mochen\'s Dairy · 原文</h3>'+esc(e.original)+'</div>'
+            +'<div class="diary-col'+((e.improved||'').trim()?'':' pending')+'"><h3>Improved version</h3>'+(esc(e.improved)||'等待 WorkBuddy 优化…')+'</div>'
+            +'<div class="diary-col'+((e.letter||'').trim()?'':' pending')+'"><h3>Letter from Theo</h3>'+(esc(e.letter)||'等待回信…')+'</div>'
+            +((e.feedback||'').trim()?'<div class="diary-col feedback"><h3>整体写作反馈 · Theo</h3>'+esc(e.feedback)+'</div>':'')
+            +'</div></div>';
+        });
+      });
+      html+='</details>';
+    });
+    html+='</details>';
+  });
+  box.innerHTML=html;
+}
+function copyDiaryPromptById(id){
+  const e=diaryFind(id); if(!e)return;
+  diaryCopy(DIARY_PROMPT_HEAD+'\nDiary date: '+e.d+'\n\n'+(e.original||''),'已复制 '+e.d+' 的日记。');
+}
+
+function switchTimeMemoryTab(tab,adjustEditor=true,persist=true){
+  if(!['diary','fragments','capsule','wishes'].includes(tab))tab='diary';
+  S.uiPrefs=S.uiPrefs||{}; S.uiPrefs.memoryTab=tab;
+  document.querySelectorAll('#tmTabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.tm===tab));
+  ['diary','fragments','capsule','wishes'].forEach(k=>{
+    const el=document.getElementById('tm-'+k+'-pane');
+    if(el) el.style.display=(k===tab)?'block':'none';
+  });
+  const editor=document.getElementById('memoryEntry');
+  if(editor) editor.hidden=!(tab==='fragments'||tab==='capsule');
+  if(adjustEditor){
+    if(tab==='capsule')memoryEntryKind='letter';
+    else if(tab==='fragments'&&memoryEntryKind==='letter')memoryEntryKind='fragment';
+  }
+  const select=document.getElementById('memoryEntryKind'); if(select)select.value=memoryEntryKind;
+  document.querySelectorAll('[data-memory-form]').forEach(n=>n.hidden=n.dataset.memoryForm!==memoryEntryKind);
+  if(persist)save();
+}

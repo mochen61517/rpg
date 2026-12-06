@@ -741,6 +741,8 @@ function defaultState(){
     openerMode: 'mindful',         // 今日一句风格：mindful(正念) | faye(菲式)
     feiTrials: {},                 // 王菲·菲式历练完成标记：trialId -> true
     usefulLog: [],                 // v6.4.18 每日有用感：[{d:'YYYY-MM-DD', lines:[s,s,s], subj:n}]
+    // v6.12.0 时间记忆·日记：按 年→月→日 分层存储，每天可多篇
+    diary: { years: {} },          // {years:{'2026':{'12':{'06':[{id,d,original,improved,letter,feedback,createdAt,updatedAt}]}}}}
   };
 }
 
@@ -758,6 +760,8 @@ function makeSingYear(){
 }
 
 function migrate(){
+  // v6.12.0 时间记忆·日记：旧存档补空结构，不动已有数据
+  if(!S.diary || typeof S.diary!=='object' || !S.diary.years || typeof S.diary.years!=='object') S.diary={years:{}};
   // v6.0.53 主体性 / 今日一句风格 / 菲式历练：兼容旧存档
   if(typeof S.subjectivity!=='number' || isNaN(S.subjectivity)) S.subjectivity=0;
   if(!Array.isArray(S.subjectivityLog)) S.subjectivityLog=[];

@@ -1003,7 +1003,7 @@ function renderSupps(){
 }
 // ===== v6.0.77 今日小习惯：横排小图标（像补剂），完成即点亮 =====
 const DAILY_ICON={
-  '喝 8 杯水':'💧','饮食少油少盐':'🥗','早睡早起':'😴','做面部操':'💆','不要久坐':'🪑'
+  '喝 8 杯水':'💧','饮食少油少盐':'🥗','早睡早起':'😴','做面部操':'💆','不要久坐':'🪑','写日记':'📔'
 };
 function renderDailyIcons(){
   const el=document.getElementById('dailyList'); if(!el) return;
@@ -2870,6 +2870,7 @@ function renderCore(){
   try{ renderFortune(); }catch(e){ console.warn('fortune render',e); }
   // v5.19 互动版块渲染
   try{ renderDraw(); renderLetters(); renderEncounter(); renderBonds(); renderPet(); renderBirthday(); renderGarden(); renderCapsule(); renderCodex(); }catch(e){ console.warn('v5.19 render',e); }
+  try{ if(typeof renderDiary==='function') renderDiary(); }catch(e){ console.warn('diary',e); }
   // v5.34 周报/月报历史（周月分开放，自动留痕）
   try{ renderReportHistory(); }catch(e){ console.warn('v5.34 report render',e); }
   // v6.4.18 每日有用感
@@ -2997,7 +2998,7 @@ function layoutJourney(){
   const map={
     profile:['jpProfile','jpPet','jpBirthday','jpDemon'],
     destiny:['jpLiunian','jpDayun','jpBazi','jpXiuwei'],
-    memory:['jpCapsule','jpCodex','jpWishes','jpLoot']
+    memory:['jpCodex','jpLoot']
   };
   Object.keys(map).forEach(k=>{
     const pane=document.getElementById('jr-'+k+'-pane');
@@ -3194,6 +3195,7 @@ function showPage(p){
   }
   if(p==='growth'){ try{ if(!_isDeepLink) switchGrowthTab(S.gpTab||'compound'); }catch(e){} markBondsSeen(); }   // 恢复成长页子页
   if(p==='journey'){ try{ if(!_isDeepLink) switchJourneyTab(S.jrTab||'profile'); }catch(e){} }   // 打开角色设定页默认「角色档案」tab
+  if(p==='memory'){ try{ if(!_isDeepLink) switchTimeMemoryTab(S.uiPrefs?.memoryTab||'diary',false,false); renderDiary(); }catch(e){} }   // 时间记忆页：恢复上次 tab
   if(p==='longterm'){ try{ if(!_isDeepLink) switchLtTab(window._uxLtTab||'month'); }catch(e){} }   // 恢复本次会话的长期主线子页
   if(p==='dashboard'){ markSideSeen(); }
   if(p==='data'){ try{ fillProfileInputs(); }catch(e){} try{ syncPageVisibilityUI(); }catch(e){} }
