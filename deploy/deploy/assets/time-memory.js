@@ -40,6 +40,25 @@ function diaryStamp(){
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
 }
 
+/* v6.12.4 日记输入框随内容自动长高：无内部滚动条，高度 = 全文高度 */
+function autoGrowDiaryTA(el){
+  if(!el) return;
+  el.style.height='auto';
+  const cs=getComputedStyle(el);
+  const min=parseFloat(cs.minHeight)||0;
+  const bd=(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0);
+  el.style.height=Math.max(min, el.scrollHeight+bd)+'px';
+}
+function autoGrowDiaryBoxes(){
+  autoGrowDiaryTA(document.getElementById('diaryOriginal'));
+  autoGrowDiaryTA(document.getElementById('diaryAIBox'));
+}
+document.addEventListener('input',function(e){
+  if(e.target&&e.target.classList&&e.target.classList.contains('diary-ta')) autoGrowDiaryTA(e.target);
+});
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',autoGrowDiaryBoxes);
+else autoGrowDiaryBoxes();
+
 function saveDiary(){
   const dateEl=document.getElementById('diaryDate');
   const ta=document.getElementById('diaryOriginal');
@@ -65,6 +84,7 @@ function clearDiaryForm(){
   if(date)date.value=diaryNow();
   if(ta)ta.value='';
   if(box)box.value='';
+  autoGrowDiaryBoxes();
 }
 function setCurrentDiary(id){
   const e=diaryFind(id); if(!e)return;
@@ -73,6 +93,7 @@ function setCurrentDiary(id){
   if(date)date.value=e.d;
   if(ta)ta.value=e.original||'';
   switchTimeMemoryTab('diary');
+  autoGrowDiaryTA(ta);
   try{document.getElementById('diaryCompose')?.scrollIntoView({behavior:'smooth',block:'start'});}catch(_){}
 }
 function deleteDiary(id){
@@ -246,6 +267,7 @@ function switchTimeMemoryTab(tab,adjustEditor=true,persist=true){
   }
   const select=document.getElementById('memoryEntryKind'); if(select)select.value=memoryEntryKind;
   document.querySelectorAll('[data-memory-form]').forEach(n=>n.hidden=n.dataset.memoryForm!==memoryEntryKind);
+  if(tab==='diary'){ try{ autoGrowDiaryBoxes(); }catch(_){} }
   if(persist)save();
 }
 
