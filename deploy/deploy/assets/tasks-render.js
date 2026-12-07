@@ -2990,15 +2990,14 @@ function switchGrowthTab(tab){
   ['gpCompound','gpWishes','gpRewards'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=(id===map[tab])?'block':'none'; });
   save();
 }
-// v6.0.38 角色设定页三合一 tab：角色档案 / 命理与大运 / 时间记忆
+// v6.12.6 角色设定页两 tab：角色档案 / 命理与大运（时间记忆已独立成页）
 // 版块在 HTML 中带 id（jp*），首次渲染时整体移入对应 pane，之后仅切换 pane 显隐
 let _jrLaidOut=false;
 function layoutJourney(){
   if(_jrLaidOut) return;
   const map={
-    profile:['jpProfile','jpPet','jpBirthday','jpDemon'],
-    destiny:['jpLiunian','jpDayun','jpBazi','jpXiuwei'],
-    memory:['jpLoot']   // v6.12.3 人生收集册 jpCodex 已迁到独立「时间记忆」页的人生愿望 tab
+    profile:['jpProfile','jpPet','jpBirthday','jpDemon','jpLoot'],
+    destiny:['jpLiunian','jpDayun','jpBazi','jpXiuwei']
   };
   Object.keys(map).forEach(k=>{
     const pane=document.getElementById('jr-'+k+'-pane');
@@ -3008,9 +3007,10 @@ function layoutJourney(){
   _jrLaidOut=true;
 }
 function switchJourneyTab(tab){
+  if(!['profile','destiny'].includes(tab)) tab='profile';   // 旧存档里 S.jrTab='memory' 时兜底
   if(typeof S==='object' && S) S.jrTab=tab;
   document.querySelectorAll('#jrTabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.jr===tab));
-  ['profile','destiny','memory'].forEach(k=>{ const el=document.getElementById('jr-'+k+'-pane'); if(el) el.style.display=(k===tab)?'block':'none'; });
+  ['profile','destiny'].forEach(k=>{ const el=document.getElementById('jr-'+k+'-pane'); if(el) el.style.display=(k===tab)?'block':'none'; });
   if(typeof save==='function') save();
 }
 function renderRewards(){
