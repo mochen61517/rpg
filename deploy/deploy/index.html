@@ -3,27 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>人生修行录 · v6.13.1</title>
-<link rel="stylesheet" href="assets/life-rpg.css?v=20261207-2259">
-<link rel="stylesheet" href="assets/experience.css?v=20261207-2259">
-<link rel="stylesheet" href="assets/settings.css?v=20261207-2259">
-<link rel="stylesheet" href="assets/clarity.css?v=20261207-2259">
-<link rel="stylesheet" href="assets/hierarchy.css?v=20261207-2259">
-<link rel="stylesheet" href="assets/priority.css?v=20261207-2259">
-<link rel="stylesheet" href="assets/lightweight.css?v=20261207-2259">
-<link rel="stylesheet" href="assets/refinement.css?v=20261207-2259">
-<link rel="stylesheet" href="assets/goals.css?v=20261207-2259">
-<link rel="stylesheet" href="assets/exploration.css?v=20261207-2259">
-<link rel="stylesheet" href="assets/layout.css?v=20261207-2259">
-<link rel="stylesheet" href="assets/typography.css?v=20261207-2259">
-<link rel="stylesheet" href="assets/visual-system.css?v=20261207-2259">
-<link rel="stylesheet" href="assets/time-memory.css?v=20261207-2259">
+<title>人生修行录 · v6.14.0</title>
+<link rel="stylesheet" href="assets/life-rpg.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/experience.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/settings.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/clarity.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/hierarchy.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/priority.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/lightweight.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/refinement.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/goals.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/exploration.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/layout.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/typography.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/visual-system.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/time-memory.css?v=20261207-2319">
+<link rel="stylesheet" href="assets/guest-letters.css?v=20261207-2319">
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-t">人生修行录<span>v6.13.1 · 生活复利</span></div>
+      <div class="brand-t">人生修行录<span>v6.14.0 · 生活复利</span></div>
     </div>
     <nav class="nav">
       <a class="navitem cur" data-page="dashboard" onclick="showPage('dashboard')">🏠 仪表盘</a>
@@ -459,12 +460,23 @@
       <!-- ===== 江湖榜（江湖委托改为 tab 切换） ===== -->
       <div id="st-jianghu-pane" style="display:none">
         <div class="tabbar jh-tabs" id="jhTabs">
-          <button class="tab" data-jh="npc" onclick="switchJianghuTab('npc')">📜 江湖委托<span class="nav-badge" id="jhBadge-npc"></span></button>
-          <button class="tab on" data-jh="day" onclick="switchJianghuTab('day')">☀️ 江湖日榜<span class="nav-badge" id="jhBadge-day"></span></button>
-          <button class="tab" data-jh="week" onclick="switchJianghuTab('week')">📅 江湖周榜<span class="nav-badge" id="jhBadge-week"></span></button>
-          <button class="tab" data-jh="month" onclick="switchJianghuTab('month')">🌕 江湖月榜<span class="nav-badge" id="jhBadge-month"></span></button>
-          <button class="tab" data-jh="my" onclick="switchJianghuTab('my')">📌 我的揭榜<span class="nav-badge" id="jhBadge-my"></span></button>
+          <button class="tab on" data-jh="letter-day" onclick="switchJianghuTab('letter-day')">💌 今日来信<span class="nav-badge" id="jhBadge-letter-day"></span></button>
+          <button class="tab" data-jh="letter-week" onclick="switchJianghuTab('letter-week')">📜 本周来信<span class="nav-badge" id="jhBadge-letter-week"></span></button>
+          <button class="tab" data-jh="receipt" onclick="switchJianghuTab('receipt')">🧾 我的回执<span class="nav-badge" id="jhBadge-receipt"></span></button>
         </div>
+        <div id="jh-letter-day-pane">
+          <div class="panel"><div id="guestDayBox"></div></div>
+        </div>
+        <div id="jh-letter-week-pane" style="display:none">
+          <div class="panel"><div id="guestWeekBox"></div></div>
+        </div>
+        <div id="jh-receipt-pane" style="display:none">
+          <div class="panel">
+            <h2>🧾 我的回执</h2>
+            <div id="guestReceiptBox"></div>
+          </div>
+        </div>
+        <!-- 旧江湖榜 pane 保留 DOM 供历史渲染函数/深链兜底，界面不再展示 -->
         <div id="jh-npc-pane" style="display:none">
           <div class="panel">
             <h2>📜 江湖委托 <span class="tip" data-tip="每周一刷新 · 四位故人各留一言">ⓘ</span>
@@ -799,20 +811,21 @@
   <div id="pwdHint"></div>
 </div>
 
-<script defer src="assets/xlsx.full.min.js?v=20261207-2259"></script>
-<script src="assets/core-state.js?v=20261207-2259"></script>
-<script src="assets/tasks-render.js?v=20261207-2259"></script>
-<script src="assets/npc-stories.js?v=20261207-2259"></script>
-<script src="assets/calendar.js?v=20261207-2259"></script>
-<script src="assets/clarity.js?v=20261207-2259"></script>
-<script src="assets/interaction.js?v=20261207-2259"></script>
-<script src="assets/settings.js?v=20261207-2259"></script>
-<script src="assets/hierarchy.js?v=20261207-2259"></script>
-<script src="assets/lightweight.js?v=20261207-2259"></script>
-<script src="assets/refinement.js?v=20261207-2259"></script>
-<script src="assets/goals.js?v=20261207-2259"></script>
-<script src="assets/exploration.js?v=20261207-2259"></script>
-<script src="assets/systems.js?v=20261207-2259"></script>
-<script src="assets/time-memory.js?v=20261207-2259"></script>
+<script defer src="assets/xlsx.full.min.js?v=20261207-2319"></script>
+<script src="assets/core-state.js?v=20261207-2319"></script>
+<script src="assets/tasks-render.js?v=20261207-2319"></script>
+<script src="assets/npc-stories.js?v=20261207-2319"></script>
+<script src="assets/calendar.js?v=20261207-2319"></script>
+<script src="assets/clarity.js?v=20261207-2319"></script>
+<script src="assets/interaction.js?v=20261207-2319"></script>
+<script src="assets/settings.js?v=20261207-2319"></script>
+<script src="assets/hierarchy.js?v=20261207-2319"></script>
+<script src="assets/lightweight.js?v=20261207-2319"></script>
+<script src="assets/refinement.js?v=20261207-2319"></script>
+<script src="assets/goals.js?v=20261207-2319"></script>
+<script src="assets/exploration.js?v=20261207-2319"></script>
+<script src="assets/systems.js?v=20261207-2319"></script>
+<script src="assets/time-memory.js?v=20261207-2319"></script>
+<script src="assets/guest-letters.js?v=20261207-2319"></script>
 </body>
 </html>

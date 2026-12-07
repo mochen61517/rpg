@@ -1,0 +1,53 @@
+/* v6.14.0 故人来信：真人化委托信卡片 + 回执列表
+   遵循统一设计系统：页面浅蓝底 → panel 白 → 信纸用属性色的淡色内区；不把 panel 外层染色。 */
+.gl-letter{margin:0;border-radius:14px;padding:0;overflow:hidden}
+.gl-paper{
+  padding:18px 20px;border-radius:12px;border:1px solid var(--line);
+  background:linear-gradient(135deg,rgba(var(--a-base-rgb),.09),rgba(var(--a-base-rgb),.02));
+  position:relative;
+}
+.gl-paper:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--a-base)}
+.gl-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.gl-who-ic{font-size:26px;line-height:1;flex:none}
+.gl-head h3{font-size:16px;font-weight:700;color:var(--a-dark);margin:0 0 2px}
+.gl-role{font-size:12px;color:var(--t-note)}
+.gl-kind{margin-left:auto;font-size:11px;color:var(--t-note);border:1px solid var(--line);border-radius:10px;padding:3px 9px;white-space:nowrap}
+.gl-body{font-size:13.5px;line-height:1.85;color:var(--t-body);overflow-wrap:anywhere}
+.gl-para{margin:0 0 11px}
+.gl-para:last-child{margin-bottom:0}
+.gl-para-key{
+  padding:9px 12px;border-radius:9px;background:var(--panel);
+  border-left:2px solid var(--a-base);
+}
+.gl-para-key b{color:var(--a-dark);font-weight:700}
+.gl-sign{margin-top:14px;text-align:right;font-size:12px;color:var(--t-note);font-style:italic}
+.gl-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.gl-actions .btn{font-size:13px}
+.gl-followup{margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--panel2);font-size:12px;color:var(--t-body);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.gl-followup .text-action{margin-left:auto}
+.gl-followup .text-action+.text-action{margin-left:0}
+.gl-status{margin-top:14px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:9px;display:inline-block}
+.gl-status.gl-accepted{color:var(--c-tab2);background:rgba(58,158,122,.10)}
+.gl-status.gl-declined{color:var(--t-note);background:var(--panel2)}
+.gl-foot{margin-top:12px;font-size:11px;line-height:1.6;color:var(--t-note)}
+
+/* 回执 */
+.gl-receipt{
+  display:grid;grid-template-columns:88px minmax(100px,1fr) 74px 108px;gap:10px;
+  align-items:center;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:13px;
+}
+.gl-receipt:last-child{border-bottom:none}
+.gl-rc-date{font-size:12px;color:var(--t-note);font-variant-numeric:tabular-nums}
+.gl-rc-who{font-weight:600;color:var(--t-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl-rc-st{font-size:12px;padding:3px 8px;border-radius:8px;text-align:center}
+.gl-rc-st.ok{color:var(--c-tab2);background:rgba(58,158,122,.10)}
+.gl-rc-st.no{color:var(--t-note);background:var(--panel2)}
+.gl-rc-xp{font-size:12px;color:var(--t-note);text-align:right}
+
+@media(max-width:650px){
+  .gl-paper{padding:14px 15px}
+  .gl-body{font-size:13px}
+  .gl-actions .btn{flex:1 1 auto}
+  .gl-receipt{grid-template-columns:70px 1fr 66px;gap:6px}
+  .gl-rc-xp{grid-column:1/-1;text-align:left}
+}

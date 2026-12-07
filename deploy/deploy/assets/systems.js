@@ -1607,20 +1607,16 @@ function notifList(){
   const arr=[];
   if(S.enc && S.enc.cur && !S.enc.seen)
     arr.push({page:'dashboard', ic:'🪄', t:'江湖偶遇待回应', d:(S.enc.cur.who||'故人')+'在等你', key:'enc'});
-  if(S.npc && S.npc.week && S.npc.week!==S.npc.seenWeek && S.npc.active && S.npc.active.length)
-    arr.push({page:'action', st:'action', ic:'📜', t:'本周江湖委托已刷新', d:'四位故人各留一言 · 在今日行动页', key:'npc'});
+  // v6.14.0 故人来信：今日/本周各一封待回应时亮提醒
+  try{
+    const g=ensureGuestLetters();
+    if(g.day.status==='pending') arr.push({page:'action', tab:'letter-day', ic:'💌', t:'今日故人来信待拆', d:'有一位故人留了话给你', key:'guestday'});
+    if(g.week.status==='pending') arr.push({page:'action', tab:'letter-week', ic:'📜', t:'本周故人来信待拆', d:'这周的一封信，等你回应', key:'guestweek'});
+  }catch(e){}
   const lu=letterUnread();
   if(lu>0)
     arr.push({page:'map', ic:'✉️', t:lu+' 封远方来信未读', d:'点开看看', key:'letter'});
-  // 我的揭榜：仅「正常进行中（未过期）」的未完成任务才在「待你回应」提醒；已过期的不算
-  try{
-    const _now=Date.now();
-    const _mj=(S.myJianghu||[]).filter(function(e){return !e.done && (e.deadline>=_now);});
-    if(_mj.length){
-      _mj.sort(function(a,b){ return (a.deadline<b.deadline?-1:1); });
-      arr.push({page:'action', tab:'my', ic:'🗡️', t:'揭榜待完成 · 共 '+_mj.length+' 项', d:'去「我的揭榜」查看与完成', key:'myjianghu', scroll:'myJianghuBox'});
-    }
-  }catch(e){}
+  // v6.14.0 旧「我的揭榜」提醒已移除：故人来信取代每日/每周委托，回执在「我的回执」tab
   // 生日来信：临近窗口内未读的提醒进通知中心
   try{
     (S.birthdayReminders||[]).forEach(function(r){
@@ -1703,11 +1699,10 @@ function renderNavBadges(){
   try{ renderShortTaskBadges(); }catch(e){}
 }
 function shortTaskBadgeData(){
-  const hasNpc = !!(S.npc && S.npc.week && S.npc.week!==S.npc.seenWeek && S.npc.active && S.npc.active.length);
-  const now = Date.now();
-  // 只有未过期且未完成的揭榜才计入 badge/通知提示
-  const myUndone = (S.myJianghu||[]).filter(function(e){return !e.done && (e.deadline>=now);}).length;
-  return {hasNpc:hasNpc?1:0, myUndone:myUndone, total:(hasNpc?1:0)+myUndone};
+  // v6.14.0 顶层红点 = 待拆的今日/本周来信数量
+  let pending=0;
+  try{ const g=ensureGuestLetters(); pending=(g.day.status==='pending'?1:0)+(g.week.status==='pending'?1:0); }catch(e){}
+  return {hasNpc:0, myUndone:pending, total:pending};
 }
 function renderShortTaskBadges(){
   const d=shortTaskBadgeData();
@@ -1720,11 +1715,13 @@ function renderShortTaskBadges(){
   setBadge('stBadge-action',0);
   setBadge('stBadge-jianghu',d.total);
   setBadge('stBadge-week',0);
-  setBadge('jhBadge-npc',d.hasNpc);
-  setBadge('jhBadge-day',0);
-  setBadge('jhBadge-week',0);
-  setBadge('jhBadge-month',0);
-  setBadge('jhBadge-my',d.myUndone);
+  // v6.14.0 故人来信：待回应的信亮红点，回执有记录则不亮
+  try{
+    const g=ensureGuestLetters();
+    setBadge('jhBadge-letter-day',g.day.status==='pending'?1:0);
+    setBadge('jhBadge-letter-week',g.week.status==='pending'?1:0);
+    setBadge('jhBadge-receipt',0);
+  }catch(e){}
 }
 function markSideSeen(){
   let ch=false;

@@ -104,6 +104,8 @@ function setupMemoryBrowser(){
 }
 function openActiveTasks(){switchShortTaskTab('jianghu',false,'my');}
 function renderActiveCommissions(){
+  // v6.14.0 旧「我的揭榜」pane 已隐藏，不再主动注入旧委托块（故人来信已取代）
+  return;
   const host=document.getElementById('jh-my-pane');if(!host)return;
   let box=document.getElementById('activeCommissions');if(!box){box=document.createElement('div');box.id='activeCommissions';host.prepend(box);}
   const quests=(S.npc?.active||[]).filter(q=>!q.done);
@@ -112,8 +114,7 @@ function renderActiveCommissions(){
 }
 function setupHierarchy(){
   applyHabitManagement();setupMemoryBrowser();
-  const my=document.querySelector('[data-jh="my"]');if(my){my.childNodes[0].textContent='已揭榜 ';document.getElementById('jhTabs').prepend(my);}
-  const header=document.querySelector('#myJianghuBox')?.closest('.panel')?.querySelector('h2');if(header)header.textContent='已接榜任务 · 按截止时间';
+  // v6.14.0 旧「已揭榜」tab 已移除，不再重排/改名
   const weekTab=document.querySelector('[data-st="week"]');if(weekTab)weekTab.hidden=true;
   const tabs=document.getElementById('stTabs');
   if(tabs&&!document.getElementById('reviewAccess')){const b=document.createElement('button');b.id='reviewAccess';b.className='text-action review-access';b.textContent='历史与回顾';b.onclick=()=>switchShortTaskTab('week');tabs.after(b);}

@@ -745,6 +745,8 @@ function defaultState(){
     diary: { years: {} },          // {years:{'2026':{'12':{'06':[{id,d,original,improved,letter,feedback,createdAt,updatedAt}]}}}}
     // v6.12.3 节气心情记录：每个节气当天填写的心情与状态
     jieqiLog: {},                  // {'YYYY-MM-DD':{name,el,mood,text,ts}}
+    // v6.14.0 故人来信：每日/每周一封真人化委托信，含接受/婉拒/拉黑与回执
+    guestLetters: {day:{date:'',id:'',status:''},week:{date:'',id:'',status:''},blocked:[],history:[],seenFeedback:{}},
   };
 }
 
@@ -762,6 +764,9 @@ function makeSingYear(){
 }
 
 function migrate(){
+  // v6.14.0 故人来信：旧存档补空结构（用 ensureGuestLetters 兜底，这里只做浅层防崩）
+  if(!S.guestLetters||typeof S.guestLetters!=='object'||Array.isArray(S.guestLetters))
+    S.guestLetters={day:{date:'',id:'',status:''},week:{date:'',id:'',status:''},blocked:[],history:[],seenFeedback:{}};
   // v6.12.0 时间记忆·日记：旧存档补空结构，不动已有数据
   if(!S.diary || typeof S.diary!=='object' || !S.diary.years || typeof S.diary.years!=='object') S.diary={years:{}};
   // v6.12.3 节气心情记录：旧存档补空 + 从空壳 S.hist 迁移已有节气日（若有）

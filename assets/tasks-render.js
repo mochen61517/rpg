@@ -2858,10 +2858,8 @@ function renderCore(){
   renderWishes();
   renderTrendCard();
   try{ renderEnergy(); renderLiunian(); renderDayun(); renderNpc(); renderNpcRelics(); }catch(e){ console.warn('v5.17 render',e); }
-  try{ renderJianghu(); }catch(e){ console.warn('jianghu',e); }
-  try{ renderJianghuPeriod('week'); }catch(e){ console.warn('jianghu week',e); }
-  try{ renderJianghuPeriod('month'); }catch(e){ console.warn('jianghu month',e); }
-  try{ renderMyJianghu(); }catch(e){ console.warn('my jianghu',e); }
+  // v6.14.0 江湖榜已升级为故人来信；旧榜渲染保留定义但不调用（旧深链由 switchJianghuTab 兜底）
+  try{ renderGuestAll(); }catch(e){ console.warn('guest letters',e); }
   try{ if(typeof renderLifeCompound==='function') renderLifeCompound(); }catch(e){ console.warn('life compound',e); }
   try{ renderQuietMode(); }catch(e){}
   try{ renderSaveSafety(); }catch(e){}
@@ -3271,18 +3269,21 @@ function switchShortTaskTab(tab, resetSub, autoSub){
   document.querySelectorAll('#stTabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.st===tab));
   if(tab==='jianghu'){
     let sub;
-    if(resetSub) sub='my';
+    if(resetSub) sub='letter-day';
     else if(autoSub) sub=autoSub;
-    else sub=S.jhTab||'day';
+    else sub=S.jhTab||'letter-day';
     try{ switchJianghuTab(sub); }catch(e){}
   }
   try{ renderShortTaskBadges(); }catch(e){}
 }
 
-// 江湖榜内 tab 切换：委托 / 日榜 / 周榜 / 月榜 / 我的揭榜
+// 江湖榜 → 故人来信：今日来信 / 本周来信 / 我的回执
+// v6.14.0 旧 tab（npc/day/week/month/my）自动重定向：通知里的旧深链不会落到空白 pane。
 function switchJianghuTab(tab){
-  const order=['npc','day','week','month','my'];
-  if(!order.includes(tab)) tab='day';
+  const order=['letter-day','letter-week','receipt'];
+  const legacy={npc:'letter-day',day:'letter-day',week:'letter-week',month:'letter-week',my:'receipt'};
+  if(legacy[tab]) tab=legacy[tab];
+  if(!order.includes(tab)) tab='letter-day';
   if(typeof S==='object' && S) S.jhTab=tab;
   trackUsage('tab','江湖榜:'+tab);
   order.forEach(t=>{
@@ -3290,6 +3291,7 @@ function switchJianghuTab(tab){
     if(pane) pane.style.display=(t===tab?'block':'none');
   });
   document.querySelectorAll('#jhTabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.jh===tab));
+  try{ renderGuestAll(); }catch(e){}
   try{ renderShortTaskBadges(); }catch(e){}
 }
 
