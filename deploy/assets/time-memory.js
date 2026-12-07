@@ -358,19 +358,18 @@ function copyDiaryPromptById(id){
 }
 
 function switchTimeMemoryTab(tab,adjustEditor=true,persist=true){
-  if(!['diary','fragments','capsule','wishes'].includes(tab))tab='diary';
+  if(tab==='fragments')tab='diary';   // v6.13.0 时间碎片入口先隐藏，旧存档/调用兜底回日记
+  if(!['diary','capsule','wishes','profile','destiny'].includes(tab))tab='diary';
   S.uiPrefs=S.uiPrefs||{}; S.uiPrefs.memoryTab=tab;
   document.querySelectorAll('#tmTabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.tm===tab));
-  ['diary','fragments','capsule','wishes'].forEach(k=>{
-    const el=document.getElementById('tm-'+k+'-pane');
+  const panes={diary:'tm-diary-pane',capsule:'tm-capsule-pane',wishes:'tm-wishes-pane',profile:'jr-profile-pane',destiny:'jr-destiny-pane'};
+  Object.keys(panes).forEach(function(k){
+    const el=document.getElementById(panes[k]);
     if(el) el.style.display=(k===tab)?'block':'none';
   });
+  const frag=document.getElementById('tm-fragments-pane'); if(frag)frag.style.display='none';
   const editor=document.getElementById('memoryEntry');
-  if(editor) editor.hidden=!(tab==='fragments'||tab==='capsule');
-  if(adjustEditor){
-    if(tab==='capsule')memoryEntryKind='letter';
-    else if(tab==='fragments'&&memoryEntryKind==='letter')memoryEntryKind='fragment';
-  }
+  if(editor) editor.hidden=(tab!=='capsule');
   const select=document.getElementById('memoryEntryKind'); if(select)select.value=memoryEntryKind;
   document.querySelectorAll('[data-memory-form]').forEach(n=>n.hidden=n.dataset.memoryForm!==memoryEntryKind);
   if(tab==='diary'){ try{ autoGrowDiaryBoxes(); }catch(_){} }

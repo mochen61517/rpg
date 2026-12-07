@@ -2177,7 +2177,7 @@ function renderDashboardSummary(){
     {ic:'🎯',n:'今日主线',v:sel.length?(doneN+' / '+sel.length):'未选',s:sel.length?'今天认下的事 · 点击进入':'去挑今天想完成的事',p:'current'},
     {ic:'🗓️',n:'本周投入',v:h(wk),s:'四大领域累计 · 点击查看周复盘',p:'week'},
     {ic:'🔋',n:'当前精力',v:e.v,s:e.label+' · '+(e.v<50?'建议减量':'节奏正常'),p:'energy'},
-    {ic:'✦',n:'修行等级',v:'Lv.'+lv,s:Math.round(lr.xp)+' / '+Math.round(lr.need)+' XP',p:'growth'}
+    {ic:'✦',n:'修行等级',v:'Lv.'+lv,s:Math.round(lr.xp)+' / '+Math.round(lr.need)+' XP',p:'longterm'}
   ];
   el.innerHTML=cards.map(function(c){return '<button class="dks-card" onclick="showPage(\''+c.p+'\')"><div class="dks-top"><span>'+c.ic+' '+c.n+'</span><span class="dks-arrow">›</span></div><div class="dks-value">'+c.v+'</div><div class="dks-sub">'+c.s+'</div></button>';}).join('');
 }
@@ -2990,11 +2990,22 @@ function switchGrowthTab(tab){
   ['gpCompound','gpWishes','gpRewards'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=(id===map[tab])?'block':'none'; });
   save();
 }
-// v6.12.6 角色设定页两 tab：角色档案 / 命理与大运（时间记忆已独立成页）
-// 版块在 HTML 中带 id（jp*），首次渲染时整体移入对应 pane，之后仅切换 pane 显隐
+// v6.13.0 角色档案 / 命理与大运并入时间记忆页，作为第 4/5 个 tab。
+// 保留 pane id（jr-profile-pane / jr-destiny-pane）与 jp* 版块，运行时整体搬入时间记忆页。
 let _jrLaidOut=false;
+function relocateJourneyPanes(){
+  const host=document.getElementById('page-memory');
+  if(!host)return;
+  const oldTabs=document.getElementById('jrTabs'); if(oldTabs)oldTabs.remove();
+  ['jr-profile-pane','jr-destiny-pane'].forEach(function(id){
+    const pane=document.getElementById(id);
+    if(pane&&pane.parentElement!==host)host.appendChild(pane);
+  });
+  const oldPage=document.getElementById('page-journey'); if(oldPage)oldPage.style.display='none';
+}
 function layoutJourney(){
   if(_jrLaidOut) return;
+  try{ relocateJourneyPanes(); }catch(e){ console.warn('relocate journey',e); }
   const map={
     profile:['jpProfile','jpPet','jpBirthday','jpDemon','jpLoot'],
     destiny:['jpLiunian','jpDayun','jpBazi','jpXiuwei']
@@ -3007,11 +3018,13 @@ function layoutJourney(){
   _jrLaidOut=true;
 }
 function switchJourneyTab(tab){
-  if(!['profile','destiny'].includes(tab)) tab='profile';   // 旧存档里 S.jrTab='memory' 时兜底
+  if(!['profile','destiny'].includes(tab)) tab='profile';
   if(typeof S==='object' && S) S.jrTab=tab;
-  document.querySelectorAll('#jrTabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.jr===tab));
-  ['profile','destiny'].forEach(k=>{ const el=document.getElementById('jr-'+k+'-pane'); if(el) el.style.display=(k===tab)?'block':'none'; });
-  if(typeof save==='function') save();
+  try{ if(typeof switchTimeMemoryTab==='function') switchTimeMemoryTab(tab); }
+  catch(e){
+    ['profile','destiny'].forEach(function(k){ const el=document.getElementById('jr-'+k+'-pane'); if(el) el.style.display=(k===tab)?'block':'none'; });
+    if(typeof save==='function') save();
+  }
 }
 function renderRewards(){
   const el=document.getElementById('rewardList'); if(!el) return;
@@ -3168,7 +3181,13 @@ function renderQuietMode(){const b=document.getElementById('quietModeBtn'),t=doc
 // 多页路由：切换 page 显示 + 导航高亮 + 同步 hash（刷新/分享不丢当前页）
 var _isDeepLink=false;   // notifGo 深层链接期间为 true，期间不强制重置为第一个 tab
 function showPage(p){
-  if(p==='energy' && !optionalEnabled('recovery'))p='growth';
+  if(p==='energy' && !optionalEnabled('recovery'))p='longterm';
+  // v6.13.0 角色设定 / 修行成长已并入时间记忆 / 长期主线，旧入口重定向
+  if(p==='journey'){
+    p='memory';
+    if(typeof S==='object' && S){ S.uiPrefs=S.uiPrefs||{}; S.uiPrefs.memoryTab='profile'; }
+  }
+  if(p==='growth')p='longterm';
   rememberPagePosition();
   try{if(typeof trackUsage==='function')trackUsage('page',p);}catch(e){}
   // v6.0.37 默认隐藏的板块不可经导航/深链直接进入
@@ -3193,10 +3212,8 @@ function showPage(p){
     }catch(e){}
     markSideSeen();
   }
-  if(p==='growth'){ try{ if(!_isDeepLink) switchGrowthTab(S.gpTab||'compound'); }catch(e){} markBondsSeen(); }   // 恢复成长页子页
-  if(p==='journey'){ try{ if(!_isDeepLink) switchJourneyTab(S.jrTab||'profile'); }catch(e){} }   // 打开角色设定页默认「角色档案」tab
   if(p==='memory'){ try{ if(!_isDeepLink) switchTimeMemoryTab(S.uiPrefs?.memoryTab||'diary',false,false); renderDiary(); }catch(e){} try{ maybePromptJieqi(); }catch(e){} }   // 时间记忆页：恢复上次 tab + 节气当天弹窗提示
-  if(p==='longterm'){ try{ if(!_isDeepLink) switchLtTab(window._uxLtTab||'month'); }catch(e){} }   // 恢复本次会话的长期主线子页
+  if(p==='longterm'){ try{ if(!_isDeepLink) switchLtTab(window._uxLtTab||'month'); }catch(e){} try{ markBondsSeen(); }catch(e){} }   // 长期主线：复利轨道 / 灵圃已并入此处
   if(p==='dashboard'){ markSideSeen(); }
   if(p==='data'){ try{ fillProfileInputs(); }catch(e){} try{ syncPageVisibilityUI(); }catch(e){} }
   if(location.hash!=='#'+p){ try{ history.replaceState(null,'','#'+p); }catch(e){} }

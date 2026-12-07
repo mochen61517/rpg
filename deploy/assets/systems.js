@@ -1612,11 +1612,6 @@ function notifList(){
   const lu=letterUnread();
   if(lu>0)
     arr.push({page:'map', ic:'✉️', t:lu+' 封远方来信未读', d:'点开看看', key:'letter'});
-  // v5.45 嘉奖箱未兑换提醒
-  const _unclaim=(S.rewards&&S.rewards.drops||[]).filter(d=>!d.claimed).length;
-  if(_unclaim>0){
-    arr.push({page:'growth', ic:'🎁', t:'嘉奖箱有 '+_unclaim+' 个未享用', d:'去翻翻看 · 点选「我享用啦」封存', key:'reward', scroll:'rewardList'});
-  }
   // 我的揭榜：仅「正常进行中（未过期）」的未完成任务才在「待你回应」提醒；已过期的不算
   try{
     const _now=Date.now();
@@ -1630,7 +1625,7 @@ function notifList(){
   try{
     (S.birthdayReminders||[]).forEach(function(r){
       if(r.read) return;
-      arr.push({page:'journey', ic:'💌', t:(r.forName||'')+' 的生日来信', d:(r.daysLeft===0?'今天！':('还有 '+r.daysLeft+' 天')+' · 已备好江湖委托'), key:'bday_'+r.id, scroll:'birthdayBox'});
+      arr.push({page:'memory', ic:'💌', t:(r.forName||'')+' 的生日来信', d:(r.daysLeft===0?'今天！':('还有 '+r.daysLeft+' 天')+' · 已备好江湖委托'), key:'bday_'+r.id, scroll:'birthdayBox'});
     });
   }catch(e){}
   return arr;
@@ -1647,10 +1642,9 @@ function notifGo(el){
   }
   // 先切到目标页（滚动锚点可能在别的页面里）
   if(p && p!==getActivePage()){ showPage(p); }
-  // v5.51.20 嘉奖箱已并入修行成长页【嘉奖箱】tab：掉落奖励后切到该页并展开嘉奖 tab
-  if(s==='rewardList'){
-    try{ if(typeof showPage==='function') showPage('growth'); }catch(e){}
-    try{ if(typeof switchGrowthTab==='function') switchGrowthTab('rewards'); }catch(e){}
+  // 生日来信锚点已并入时间记忆页「角色档案」tab
+  if(s==='birthdayBox'){
+    try{ if(typeof switchTimeMemoryTab==='function') switchTimeMemoryTab('profile',false,false); }catch(e){}
   }
   if(s){
     const t=document.getElementById(s);
@@ -2243,11 +2237,11 @@ function reorganizeDetailPages(){
   const monthlyTitle=monthly&&monthly.querySelector('h2');
   if(monthlyTitle) monthlyTitle.innerHTML='🌙 月度挑战 <span class="tip" data-tip="每月 1 日刷新 · 区别于长期主线">ⓘ</span>';
 
-  // 低频独立页合并：保留完整功能和数据，只减少导航与页面切换。
+  // v6.13.0 修为账本随修行成长并入长期主线；总等级只保留在仪表盘。
   const xp=document.querySelector('#page-loot > .xp-ledger');
   if(xp){
-    const growthFirst=page('growth')?.querySelector(':scope > .panel');
-    growthFirst?.insertAdjacentElement('afterend',xp);
+    const garden=document.getElementById('gardenPanel');
+    if(garden) garden.insertAdjacentElement('afterend',xp);
   }
   // 技能树已移除：升级打怪改为按复利轨道总时长点亮武侠境界
   // v5.51.20 嘉奖箱已并入修行成长页【嘉奖箱】tab；装备库功能移除（角色设定的故人信物已承载故事收藏诉求）
@@ -2690,7 +2684,7 @@ function setupLifeCompoundUI(){
   try{ migrateBmMerge(); }catch(e){ console.warn('bm merge migrate',e); }
   try{ migrateBodySplit(); }catch(e){ console.warn('body split migrate',e); }
   try{ migrateUsefulIntoFragments(); }catch(e){ console.warn('useful->fragments migrate',e); }
-  if(!document.getElementById('longPracticeBox')){const p=document.createElement('div');p.className='panel long-practice';p.id='longPracticePanel';p.innerHTML='<div id="longPracticeBox"></div>';const xp=document.querySelector('#page-growth .xp-ledger');xp?.insertAdjacentElement('afterend',p);}
+  if(!document.getElementById('longPracticeBox')){const p=document.createElement('div');p.className='panel long-practice';p.id='longPracticePanel';p.innerHTML='<div id="longPracticeBox"></div>';const xp=document.querySelector('#page-longterm .xp-ledger');xp?.insertAdjacentElement('afterend',p);}
   renderLifeCompound();
 }
 
@@ -2917,9 +2911,10 @@ try{
   try{ render(); }catch(e){ _initErr('render', e); }
   try{ applyDashOrder(); }catch(e){}
   try{ initDashDrag(); }catch(e){}
-  const _validPages=['dashboard','journey','action','jianghu','longterm','growth','map','ledger','data'];
+  const _validPages=['dashboard','action','jianghu','longterm','energy','memory','map','ledger','data'];
   let _ip=(location.hash||'#dashboard').slice(1);
-  if(_ip==='loot') _ip='growth'; // 战利品页已并入修行页，旧 hash 防空白
+  if(_ip==='journey'){ _ip='memory'; S.uiPrefs=S.uiPrefs||{}; S.uiPrefs.memoryTab='profile'; }
+  if(_ip==='loot'||_ip==='growth') _ip='longterm'; // 旧 hash 防空白
   if(_validPages.indexOf(_ip)<0) _ip='dashboard';
   try{ showPage(_ip); }catch(e){ _initErr('showPage', e); }
   try{ maybeShowBrief(); }catch(e){}
