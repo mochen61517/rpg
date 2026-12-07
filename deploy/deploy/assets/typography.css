@@ -1,4 +1,8 @@
 /* A consistent type scale, independent of decorative theme headings. */
+/* 桌面端整体界面缩放（等效浏览器 95%），移动端/窄屏不受影响 */
+@media (min-width:900px) and (pointer:fine){
+  html{zoom:.95}
+}
 html body,html[data-theme] body{font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6}
 html body .content h1,html body .content .phead{font-family:inherit!important;font-size:24px!important;font-weight:650;line-height:1.35}
 html body .content h2{font-family:inherit!important;font-size:18px!important;font-weight:650;line-height:1.45;letter-spacing:0}
