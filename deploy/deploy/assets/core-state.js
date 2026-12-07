@@ -743,6 +743,8 @@ function defaultState(){
     usefulLog: [],                 // v6.4.18 每日有用感：[{d:'YYYY-MM-DD', lines:[s,s,s], subj:n}]
     // v6.12.0 时间记忆·日记：按 年→月→日 分层存储，每天可多篇
     diary: { years: {} },          // {years:{'2026':{'12':{'06':[{id,d,original,improved,letter,feedback,createdAt,updatedAt}]}}}}
+    // v6.12.3 节气心情记录：每个节气当天填写的心情与状态
+    jieqiLog: {},                  // {'YYYY-MM-DD':{name,el,mood,text,ts}}
   };
 }
 
@@ -762,6 +764,22 @@ function makeSingYear(){
 function migrate(){
   // v6.12.0 时间记忆·日记：旧存档补空结构，不动已有数据
   if(!S.diary || typeof S.diary!=='object' || !S.diary.years || typeof S.diary.years!=='object') S.diary={years:{}};
+  // v6.12.3 节气心情记录：旧存档补空 + 从空壳 S.hist 迁移已有节气日（若有）
+  // 注意：migrate 在本文件加载时即执行，此时 tasks-render.js 的 JIEQI 尚未定义，故内联月日表，不依赖它。
+  if(!S.jieqiLog || typeof S.jieqiLog!=='object' || Array.isArray(S.jieqiLog)) S.jieqiLog={};
+  if(Array.isArray(S.hist)){
+    const JQ_MD={'01-05':['小寒','水'],'01-20':['大寒','水'],'02-04':['立春','木'],'02-19':['雨水','木'],
+      '03-05':['惊蛰','木'],'03-20':['春分','木'],'04-05':['清明','木'],'04-20':['谷雨','土'],
+      '05-05':['立夏','火'],'05-21':['小满','火'],'06-06':['芒种','火'],'06-21':['夏至','火'],
+      '07-07':['小暑','火'],'07-23':['大暑','土'],'08-07':['立秋','金'],'08-23':['处暑','金'],
+      '09-07':['白露','金'],'09-23':['秋分','金'],'10-08':['寒露','金'],'10-23':['霜降','土'],
+      '11-07':['立冬','水'],'11-22':['小雪','水'],'12-07':['大雪','水'],'12-22':['冬至','水']};
+    S.hist.forEach(function(h){
+      const d=h&&h.d; if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d)||S.jieqiLog[d])return;
+      const hit=JQ_MD[d.slice(5)];
+      if(hit) S.jieqiLog[d]={name:hit[0],el:hit[1],mood:'',text:h.text||'',ts:h.ts||''};
+    });
+  }
   // v6.0.53 主体性 / 今日一句风格 / 菲式历练：兼容旧存档
   if(typeof S.subjectivity!=='number' || isNaN(S.subjectivity)) S.subjectivity=0;
   if(!Array.isArray(S.subjectivityLog)) S.subjectivityLog=[];

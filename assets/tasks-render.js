@@ -2998,7 +2998,7 @@ function layoutJourney(){
   const map={
     profile:['jpProfile','jpPet','jpBirthday','jpDemon'],
     destiny:['jpLiunian','jpDayun','jpBazi','jpXiuwei'],
-    memory:['jpCodex','jpLoot']
+    memory:['jpLoot']   // v6.12.3 人生收集册 jpCodex 已迁到独立「时间记忆」页的人生愿望 tab
   };
   Object.keys(map).forEach(k=>{
     const pane=document.getElementById('jr-'+k+'-pane');
@@ -3195,7 +3195,7 @@ function showPage(p){
   }
   if(p==='growth'){ try{ if(!_isDeepLink) switchGrowthTab(S.gpTab||'compound'); }catch(e){} markBondsSeen(); }   // 恢复成长页子页
   if(p==='journey'){ try{ if(!_isDeepLink) switchJourneyTab(S.jrTab||'profile'); }catch(e){} }   // 打开角色设定页默认「角色档案」tab
-  if(p==='memory'){ try{ if(!_isDeepLink) switchTimeMemoryTab(S.uiPrefs?.memoryTab||'diary',false,false); renderDiary(); }catch(e){} }   // 时间记忆页：恢复上次 tab
+  if(p==='memory'){ try{ if(!_isDeepLink) switchTimeMemoryTab(S.uiPrefs?.memoryTab||'diary',false,false); renderDiary(); }catch(e){} try{ maybePromptJieqi(); }catch(e){} }   // 时间记忆页：恢复上次 tab + 节气当天弹窗提示
   if(p==='longterm'){ try{ if(!_isDeepLink) switchLtTab(window._uxLtTab||'month'); }catch(e){} }   // 恢复本次会话的长期主线子页
   if(p==='dashboard'){ markSideSeen(); }
   if(p==='data'){ try{ fillProfileInputs(); }catch(e){} try{ syncPageVisibilityUI(); }catch(e){} }
@@ -3995,23 +3995,33 @@ function renderCodex(){
   const visited=(S.trips||[]).filter(t=>!t.wish).map(t=>t.name).filter(Boolean);
   const wishes=(S.wishes||[]).filter(w=>w.un).map(w=>w.t||w.n).filter(Boolean);
   const badges=(S.ach||[]).filter(a=>a.un).map(a=>(a.ic||'🏅')+' '+(a.n||''));
-  const yr=new Date().getFullYear();
-  const histDates=new Set((S.hist||[]).map(h=>h.d).filter(Boolean));
-  const jqHit=[];
-  if(typeof JIEQI!=='undefined'){ JIEQI.forEach(function(q){ const ds=yr+'-'+String(q[0]).padStart(2,'0')+'-'+String(q[1]).padStart(2,'0'); if(histDates.has(ds)) jqHit.push(q[2]); }); }
+  // v6.12.3 节气心情：改读 S.jieqiLog，chip 显示「节气名 + 心情」，点击可回看/补记
+  const jqLog=S.jieqiLog||{};
+  const jqHit=Object.keys(jqLog).sort().reverse().filter(d=>jqLog[d]&&jqLog[d].name).map(function(d){
+    const r=jqLog[d];
+    return {date:d, name:r.name, mood:r.mood||''};
+  });
   function sec(title,icon,items,empty,key){
     const fold = !!(S._codexFold && S._codexFold[key]);   // 未设置 → 展开
     const arrow = fold ? '▸' : '▾';
     const head = '<div class="codex-h codex-fold codex-'+key+'" onclick="toggleCodexSec(\''+key+'\')">'+arrow+' '+icon+' '+title+'(<span class="codex-n">'+items.length+'</span>)</div>';
     if(!items.length) return '<div class="codex-sec codex-sec-'+key+'">'+head+'<div class="hint">'+empty+'</div></div>';
     let h='<div class="codex-sec codex-sec-'+key+'">'+head;
-    if(!fold) h+='<div class="codex-chips codex-chips-'+key+'">'+items.map(function(s){return '<span class="codex-chip">'+escHtml(s)+'</span>';}).join('')+'</div>';
+    if(!fold) h+='<div class="codex-chips codex-chips-'+key+'">'+items.map(function(s){
+      if(key==='jq'){
+        const label=(s.mood?s.mood+' ':'')+s.name;
+        return '<span class="codex-chip codex-chip-jq" onclick="openJieqiModal(\''+s.date+'\')" title="'+escHtml(s.date)+' · 点击回看">'+escHtml(label)+'</span>';
+      }
+      return '<span class="codex-chip">'+escHtml(s)+'</span>';
+    }).join('')+'</div>';
     return h+'</div>';
   }
+  const jqEntry='<div class="codex-jq-entry"><button class="btn sm ghost" onclick="openJieqiModal()">🍂 记录节气心情</button><span class="hint">'+(todayJieqi()?('今日节气 · '+escHtml(todayJieqi().name)):'非节气日也可补记历过的节气')+'</span></div>';
   el.innerHTML=sec('走过的地方','🗺️',visited,'还没有记过「去过」的旅行脚印。','visited')
     +sec('点亮的人生愿望','🌟',wishes,'还没有点亮的人生愿望。','wishes')
     +sec('解锁的徽章','🏅',badges,'还没有解锁徽章。','badges')
-    +sec('走过的节气','🍂',jqHit,'今年还没在节气当天留下记录。','jq');
+    +sec('走过的节气','🍂',jqHit,'还没有在节气当天留下心情记录。','jq')
+    +jqEntry;
 }
 // 收集册子区块折叠/展开（折叠状态持久化到 S._codexFold）
 function toggleCodexSec(key){

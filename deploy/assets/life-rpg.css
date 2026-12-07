@@ -2016,6 +2016,24 @@ body[data-season="水"]::after{background:linear-gradient(90deg,#5bbcd6,#7fb0d8)
 #codexBox .codex-chips-wishes .codex-chip{background:rgba(240,178,76,.12);border-color:rgba(240,178,76,.35)}
 #codexBox .codex-chips-badges .codex-chip{background:rgba(165,139,232,.12);border-color:rgba(165,139,232,.35)}
 #codexBox .codex-chips-jq .codex-chip{background:rgba(224,98,90,.12);border-color:rgba(224,98,90,.35)}
+/* v6.12.3 节气心情：chip 可点击回看 + 常驻记录入口 */
+#codexBox .codex-chip-jq{cursor:pointer;transition:.15s}
+#codexBox .codex-chip-jq:hover{filter:brightness(.96);transform:translateY(-1px)}
+#codexBox .codex-jq-entry{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:10px;border-top:1px dashed var(--line);flex-wrap:wrap}
+#codexBox .codex-jq-entry .hint{margin:0}
+/* 节气心情弹窗 */
+.jq-modal .modal-h{font-size:16px;font-weight:700;color:var(--t-title,#2b2924)}
+.jq-modal .modal-sub{font-size:12px;color:var(--t-note,#9a9183);margin-bottom:14px}
+.jq-modal .jq-fields{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.jq-modal .jq-fields label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim);flex:1;min-width:150px}
+.jq-modal .jq-fields select,.jq-modal .jq-fields input{width:100%;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:inherit;font-size:13px}
+.jq-modal .jq-fields input[readonly]{opacity:.7}
+.jq-modal .jq-mood-label{font-size:12px;color:var(--dim);margin:6px 0 8px}
+.jq-modal .jq-moods{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.jq-modal .jq-mood{font-size:20px;line-height:1;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;transition:.15s}
+.jq-modal .jq-mood:hover{transform:translateY(-1px)}
+.jq-modal .jq-mood.on{border-color:var(--c-tab2,#2f9e78);background:rgba(47,158,120,.14);box-shadow:0 0 0 2px rgba(47,158,120,.18)}
+.jq-modal .jq-text{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:inherit;font-size:13px;resize:vertical;line-height:1.6}
 /* ===== v6.0.32 时间胶囊 ===== */
 #capsuleBox .cap-write{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 #capsuleBox textarea{width:100%;min-height:60px;max-height:240px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:8px;font-family:inherit;font-size:13px;resize:none;overflow-y:auto;transition:height .12s}
