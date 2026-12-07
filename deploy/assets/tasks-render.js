@@ -4009,14 +4009,14 @@ function renderCodex(){
     let h='<div class="codex-sec codex-sec-'+key+'">'+head;
     if(!fold) h+='<div class="codex-chips codex-chips-'+key+'">'+items.map(function(s){
       if(key==='jq'){
-        const label=(s.mood?s.mood+' ':'')+s.name;
+        const label=(s.mood?s.mood+' ':'')+s.date.slice(0,4)+' '+s.name;   // 年份 + 节气名，跨年不混淆
         return '<span class="codex-chip codex-chip-jq" onclick="openJieqiModal(\''+s.date+'\')" title="'+escHtml(s.date)+' · 点击回看">'+escHtml(label)+'</span>';
       }
       return '<span class="codex-chip">'+escHtml(s)+'</span>';
     }).join('')+'</div>';
     return h+'</div>';
   }
-  const jqEntry='<div class="codex-jq-entry"><button class="btn sm ghost" onclick="openJieqiModal()">🍂 记录节气心情</button><span class="hint">'+(todayJieqi()?('今日节气 · '+escHtml(todayJieqi().name)):'非节气日也可补记历过的节气')+'</span></div>';
+  const jqEntry='<div class="codex-jq-entry"><button class="btn sm ghost" onclick="openJieqiModal()">🍂 记录节气心情</button><span class="hint">'+(todayJieqi()?('今日节气 · '+new Date().getFullYear()+' '+escHtml(todayJieqi().name)):'非节气日也可补记历过的节气')+'</span></div>';
   el.innerHTML=sec('走过的地方','🗺️',visited,'还没有记过「去过」的旅行脚印。','visited')
     +sec('点亮的人生愿望','🌟',wishes,'还没有点亮的人生愿望。','wishes')
     +sec('解锁的徽章','🏅',badges,'还没有解锁徽章。','badges')

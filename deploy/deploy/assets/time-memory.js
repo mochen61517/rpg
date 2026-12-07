@@ -350,7 +350,7 @@ function openJieqiModal(dateStr){
   const moodBtns=JIEQI_MOODS.map(x=>'<button type="button" class="jq-mood'+(log.mood===x?' on':'')+'" data-mood="'+x+'" onclick="pickJieqiMood(this)">'+x+'</button>').join('');
   const dateOpts=buildJieqiDateOptions(d);
   const html='<div class="jq-modal">'
-    +'<div class="modal-h" style="margin-bottom:4px">🍂 '+(isJieqi?'今日节气 · ':'记录节气心情 · ')+escHtml(name||'选一个节气')+'</div>'
+    +'<div class="modal-h" style="margin-bottom:4px">🍂 '+(isJieqi?'今日节气 · ':'记录节气心情 · ')+escHtml(d.slice(0,4)+' '+(name||'选一个节气'))+'</div>'
     +'<div class="modal-sub">'+(isJieqi?'今天是节气。留一句此刻的心情，给这一季做个记号。':'非节气日也能补记：选日期与节气，写下当天状态。')+'</div>'
     +'<div class="jq-fields">'
     +'<label>日期 <select id="jqDate" onchange="onJieqiDateChange()">'+dateOpts+'</select></label>'
