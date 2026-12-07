@@ -216,15 +216,78 @@ function setDiaryView(id,view){
   host.querySelectorAll('.diary-view').forEach(function(n){n.hidden=n.dataset.view!==view;});
   host.querySelectorAll('.diary-view-btn').forEach(function(b){b.classList.toggle('on',b.dataset.view===view);});
 }
-// 把原文/优化版按「一段原文 → 一段优化」拆块；中文批注行并入上一段
-function diaryBlocks(s){
-  const lines=String(s||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
+// v6.12.9 对照：把中文批注从优化段落里拆出；原文/优化版按内容相似度对齐
+function diarySplitLine(line){
+  const s=String(line||'').replace(/\r/g,'').trim();
+  if(!s)return {text:'',notes:[]};
+  const re=/(?:语法与搭配|表达与语气|搭配|表达|说明|语法)[｜|]/g;
+  const at=[];let m;
+  while((m=re.exec(s))!==null)at.push(m.index);
+  const text=(at.length?s.slice(0,at[0]):s).trim();
+  const notes=[];
+  for(let i=0;i<at.length;i++)notes.push(s.slice(at[i],i+1<at.length?at[i+1]:s.length).trim());
+  return {text:text,notes:notes.filter(Boolean)};
+}
+function diaryTokens(s){
+  const words=String(s||'').toLowerCase().match(/[a-z][a-z'-]{2,}/g)||[];
+  const stop={the:1,and:1,for:1,was:1,were:1,are:1,with:1,that:1,this:1,but:1,had:1,have:1,has:1,not:1,you:1,your:1,me:1,it:1,its:1,to:1,of:1,in:1,on:1,at:1,be:1,been:1,as:1,so:1,if:1,or:1,from:1,about:1,when:1,what:1,how:1,they:1,them:1,their:1,he:1,she:1,his:1,her:1,we:1,our:1,us:1,all:1,one:1,two:1,very:1,just:1,now:1,than:1,then:1,could:1,would:1,should:1,will:1,can:1,did:1,does:1,do:1};
+  const set=new Set();
+  words.forEach(function(w){if(!stop[w])set.add(w);});
+  return set;
+}
+function diarySim(a,b){
+  if(!a.size||!b.size)return 0;
+  let inter=0; a.forEach(function(w){if(b.has(w))inter++;});
+  return inter/Math.max(a.size,b.size,2);
+}
+// 原文段落少于优化段落时，把较长的原文按句拆成相近数量的块，便于逐段对照
+function diarySplitOriginal(orig,impr){
+  if(!orig.length||orig.length>=impr.length)return orig;
+  const weights=orig.map(function(x){return Math.max(x.text.length,1);});
+  const total=weights.reduce(function(a,b){return a+b;},0);
+  const counts=orig.map(function(_,i){return Math.max(1,Math.floor(impr.length*weights[i]/total));});
+  let sum=counts.reduce(function(a,b){return a+b;},0);
+  const order=orig.map(function(_,i){return i;}).sort(function(a,b){return (impr.length*weights[a]/total%1)-(impr.length*weights[b]/total%1);}).reverse();
+  for(let k=0;sum<impr.length;k++,sum++)counts[order[k%order.length]]++;
   const out=[];
-  lines.forEach(function(line){
-    if(/^(搭配|表达|说明|语法|语法与搭配)[｜|]/.test(line)&&out.length) out[out.length-1]+='\n'+line;
-    else out.push(line);
+  orig.forEach(function(block,i){
+    const k=Math.min(counts[i],6);
+    const sents=block.text.split(/(?<=[.!?])\s+/).filter(Boolean);
+    if(k<=1||sents.length<=k){out.push(block);return;}
+    const groups=[];for(let g=0;g<k;g++)groups.push([]);
+    sents.forEach(function(s,si){groups[Math.floor(si*k/sents.length)].push(s);});
+    groups.forEach(function(g){if(g.join(' ').trim())out.push({text:g.join(' ').trim(),notes:[]});});
   });
   return out;
+}
+function diaryAlign(orig,impr){
+  const n=orig.length,m=impr.length;
+  const dp=[];
+  for(let i=0;i<=n;i++)dp[i]=new Float64Array(m+1);
+  for(let i=0;i<=n;i++)dp[i][0]=-0.18*i;
+  for(let j=0;j<=m;j++)dp[0][j]=-0.18*j;
+  const ta=orig.map(function(x){return diaryTokens(x.text);});
+  const tb=impr.map(function(x){return diaryTokens(x.text);});
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){
+    const sc=diarySim(ta[i-1],tb[j-1])-0.18;
+    dp[i][j]=Math.max(dp[i-1][j-1]+sc,dp[i-1][j]-0.18,dp[i][j-1]-0.18);
+  }
+  const pairs=[];let i=n,j=m;
+  while(i>0||j>0){
+    if(i>0&&j>0&&Math.abs(dp[i][j]-(dp[i-1][j-1]+diarySim(ta[i-1],tb[j-1])-0.18))<1e-6){
+      pairs.unshift({o:orig[i-1],p:impr[j-1]});i--;j--;
+    }else if(i>0&&Math.abs(dp[i][j]-(dp[i-1][j]-0.18))<1e-6){
+      pairs.unshift({o:orig[i-1],p:null});i--;
+    }else{
+      pairs.unshift({o:null,p:impr[j-1]});j--;
+    }
+  }
+  return pairs;
+}
+function diaryBlocks(s){
+  return String(s||'').replace(/\r/g,'').split('\n').map(function(x){return x.trim();})
+    .filter(function(x){return x&&!/^整体写作反馈\s*·\s*Theo/.test(x);})
+    .map(diarySplitLine).filter(function(x){return x.text;});
 }
 function renderDiary(){
   const box=document.getElementById('diaryArchive'); if(!box)return;
@@ -247,16 +310,20 @@ function renderDiary(){
         (years[y][m][d]||[]).slice().reverse().forEach(e=>{
           const pending=!(e.improved||'').trim()||!(e.letter||'').trim();
           const v=diaryViewState[e.id]||'compare';
-          const origBlocks=diaryBlocks(e.original), imprBlocks=diaryBlocks(e.improved);
-          const n=Math.max(origBlocks.length,imprBlocks.length,1);
+          const imprBlocks=diaryBlocks(e.improved);
+          const aligned=diaryAlign(diarySplitOriginal(diaryBlocks(e.original),imprBlocks),imprBlocks);
+          const n=Math.max(aligned.length,1);
           let pairs='';
-          for(let i=0;i<n;i++){
-            const ot=origBlocks[i]||'', it=imprBlocks[i]||'';
+          aligned.forEach(function(row,i){
+            const ot=row.o?row.o.text:'', it=row.p?row.p.text:'', notes=row.p?row.p.notes:[];
             pairs+='<div class="diary-pair">'
               +'<div class="diary-pair-cell orig"><span class="diary-pair-h">原文'+(n>1?' '+(i+1):'')+'</span>'+(esc(ot)||'—')+'</div>'
               +'<div class="diary-pair-cell impr'+(it?'':' pending')+'"><span class="diary-pair-h">优化版'+(n>1?' '+(i+1):'')+'</span>'
-              +(it?esc(it):(i===0&&!(e.improved||'').trim()?'等待 WorkBuddy 优化…':'—'))+'</div></div>';
-          }
+              +(it?'<div class="diary-impr-text">'+esc(it)+'</div>':(i===0&&!(e.improved||'').trim()?'等待 WorkBuddy 优化…':'—'))
+              +(notes.length?'<div class="diary-notes">'+notes.map(function(x){return '<div>'+esc(x)+'</div>';}).join('')+'</div>':'')
+              +'</div></div>';
+          });
+          if(!n)pairs='<div class="diary-pair"><div class="diary-pair-cell orig">—</div><div class="diary-pair-cell impr pending">等待 WorkBuddy 优化…</div></div>';
           const compare=pairs+((e.feedback||'').trim()
             ?'<details class="diary-feedback-fold"><summary>整体写作反馈 · Theo</summary><div>'+esc(e.feedback)+'</div></details>':'');
           const letter='<div class="diary-letter'+((e.letter||'').trim()?'':' pending')+'">'

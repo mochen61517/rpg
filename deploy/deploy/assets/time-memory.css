@@ -54,6 +54,9 @@
 .diary-pair-cell.impr{border-left:3px solid var(--c-tab2)}
 .diary-pair-cell.pending{color:var(--dim);font-style:italic}
 .diary-pair-h{display:block;margin-bottom:5px;font-size:11px;font-weight:700;color:var(--dim);font-style:normal}
+.diary-impr-text{color:var(--c-tab2);font-weight:500}
+.diary-notes{margin-top:11px;padding-top:9px;border-top:1px dashed var(--line);font-size:12px;line-height:1.6;color:var(--t-note);font-weight:400;font-style:normal}
+.diary-notes>div+div{margin-top:3px}
 .diary-letter{
   white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px;border:1px solid var(--line);
   border-radius:10px;background:var(--panel);font-size:13px;line-height:1.7;color:var(--txt);
