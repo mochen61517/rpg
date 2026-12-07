@@ -151,6 +151,40 @@ function importDiaryAI(){
   alert('已把优化版与回信填回 '+e.d+'。');
 }
 
+// 从飞书《Mochen's Dairy》等历史 JSON 批量导入：[{d,original,improved,letter,feedback}]
+// 去重键：日期 + 原文前 80 字。重复导入不会生成双份。
+function importDiaryHistory(input){
+  const f=input&&input.files&&input.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    let rows;
+    try{ rows=JSON.parse(rd.result); }catch(e){ alert('文件不是有效的 JSON。'); input.value=''; return; }
+    if(!Array.isArray(rows)){ alert('文件格式应为日记数组。'); input.value=''; return; }
+    const stamp=diaryStamp();
+    let added=0,skipped=0;
+    rows.forEach(r=>{
+      const d=String(r.d||''), orig=String(r.original||'').trim();
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!orig){ skipped++; return; }
+      const sig=o=>String(o||'').trim().slice(0,80);
+      const exists=diaryAll().some(x=>x.d===d&&sig(x.original)===sig(orig));
+      if(exists){ skipped++; return; }
+      diarySet({
+        id:'diary:history:'+Date.now()+':'+Math.random().toString(36).slice(2,7),
+        d, original:orig,
+        improved:String(r.improved||'').trim(),
+        letter:String(r.letter||'').trim(),
+        feedback:String(r.feedback||'').trim(),
+        createdAt:stamp, updatedAt:stamp
+      });
+      added++;
+    });
+    input.value='';
+    if(added){ save(); render(); }
+    alert('历史日记导入完成：新增 '+added+' 篇，跳过 '+skipped+' 篇（重复或格式不符）。');
+  };
+  rd.readAsText(f,'utf-8');
+}
+
 function renderDiary(){
   const box=document.getElementById('diaryArchive'); if(!box)return;
   const dateEl=document.getElementById('diaryDate'); if(dateEl&&!dateEl.value)dateEl.value=diaryNow();
