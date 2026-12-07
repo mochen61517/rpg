@@ -51,5 +51,25 @@ html body #page-dashboard .panel{margin-bottom:0;min-height:0}
 @media(max-width:850px){#page-dashboard.dash-grid{grid-template-columns:minmax(0,1fr)}#page-dashboard>.hero-row,#page-dashboard>.mainrow{grid-template-columns:minmax(0,1fr)!important}#page-dashboard>#fortuneBox,#page-dashboard>#quoteBanner,#page-dashboard>#lifeBanner{grid-column:1;grid-row:auto}}
 @media(max-width:650px){html body .content .phead{font-size:22px!important}html body .content h2{font-size:17px!important}}
 
+/* v6.13.1 仪表盘「本周复利投入」卡片：右栏与「待你回应」上下堆叠，点击进长期复利轨道 */
+#page-dashboard .dash-row.mainrow .main-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+#page-dashboard .dash-row.mainrow .main-right>.panel{margin-bottom:0}
+#dashTrackWeek{cursor:pointer}
+#dashTrackWeek:hover{border-color:var(--c-tab2)}
+#dashTrackWeek h2{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#dashTrackWeek .dtw-arrow{color:var(--c-tab2);font-size:18px;font-weight:400;line-height:1}
+.dtw-total{display:flex;align-items:baseline;gap:6px;margin:8px 0 12px;flex-wrap:wrap}
+.dtw-num{font-size:28px;font-weight:700;line-height:1.2;color:var(--t-title);font-variant-numeric:tabular-nums}
+.dtw-unit{font-size:13px;color:var(--t-body)}
+.dtw-meta{font-size:12px;color:var(--t-note);margin-left:auto}
+.dtw-list{display:flex;flex-direction:column;gap:6px}
+.dtw-row{display:grid;grid-template-columns:18px minmax(58px,86px) 1fr 44px;gap:8px;align-items:center;padding:4px 7px;border-radius:7px;background:rgba(var(--a-base-rgb),.09)}
+.dtw-row .dtw-ic{font-size:14px;text-align:center}
+.dtw-row .dtw-name{font-size:12px;color:var(--a-dark);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtw-row .dtw-bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.dtw-row .dtw-bar i{display:block;height:100%;border-radius:4px;background:var(--a-base)}
+.dtw-row .dtw-h{font-size:12px;text-align:right;color:var(--t-body);font-variant-numeric:tabular-nums}
+.dtw-empty{padding:18px 0;text-align:center;color:var(--t-note);font-size:12px}
+
 #page-dashboard #dashYear .pill{font-size:13px;line-height:1.6}
 #page-dashboard .dash-row{border-bottom:0;padding:0}

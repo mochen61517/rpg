@@ -2168,6 +2168,7 @@ function renderTodayCockpit(force){
   renderDashboardSummary();
 }
 function renderDashboardSummary(){
+  try{ if(typeof renderDashTrackWeek==='function') renderDashTrackWeek(); }catch(e){ console.warn('dash track week',e); }
   const el=document.getElementById('dashKeySummary'); if(!el) return;
   const sel=todayMainKeys();
   const doneN=sel.filter(function(k){ const t=LIFE_TRACKS[k]; const m=(typeof practiceViewMinutes==='function')?practiceViewMinutes(k):0; return m>=(t.rec||20); }).length;

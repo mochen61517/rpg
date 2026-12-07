@@ -150,3 +150,30 @@ function renderTrackOverview(){
   host.innerHTML='<div class="track-overview-head"><h2>长期复利轨道</h2>'+clarityFold('track-settings','选择重点', '<div class="track-picks">'+preferences+'</div><p class="hint">最多两个；未选择时，突出近 28 天投入天数最多的方向。</p>')+'</div>'+(featured.length?'<div class="track-focus-label">'+(chosen.length?'我的重点':'近期常练 · 按近 28 天投入天数')+'</div><div class="track-features">'+featured.map(card).join('')+'</div>':'')+'<div class="track-categories">'+['运动健康','职业生涯','文学艺术'].map(group=>{const members=ranked.filter(k=>!featured.includes(k)&&(['badminton','stretch','strength','meditation'].includes(k)?'运动健康':['singing','reading','piano'].includes(k)?'文学艺术':'职业生涯')===group).sort((a,b)=>data(b).total-data(a).total);return members.length?'<section class="track-category"><h3>'+group+'</h3><div class="track-list">'+members.map(row).join('')+'</div></section>':'';}).join('')+'</div>';
   if(typeof renderExplorationOverview==='function')renderExplorationOverview();
 }
+// v6.13.1 仪表盘「本周复利投入」：直接复用长期复利轨道的周时长口径，点击进长期复利轨道。
+function renderDashTrackWeek(){
+  const host=document.getElementById('dashTrackWeekBody'); if(!host) return;
+  const keys=Object.keys(LIFE_TRACKS).filter(k=>!LIFE_TRACKS[k].paused);
+  const start=monday(), end=(typeof shiftDate==='function')?shiftDate(start,6):start;
+  const logs=(S.lifeCompound&&Array.isArray(S.lifeCompound.logs))?S.lifeCompound.logs:[];
+  const rows=keys.map(function(k){ return {k:k,t:LIFE_TRACKS[k],min:practiceWeekMinutes(k)}; })
+    .filter(function(x){ return x.min>0; }).sort(function(a,b){ return b.min-a.min; });
+  if(!rows.length){ host.innerHTML='<div class="dtw-empty">本周还没有复利投入记录，从今天的一个小动作开始。</div>'; return; }
+  const total=rows.reduce(function(s,x){return s+x.min;},0);
+  const days=new Set();
+  logs.forEach(function(x){ if(keys.indexOf(x.key)>=0&&x.d>=start&&x.d<=end&&Number(x.min)>0) days.add(x.d); });
+  const max=rows[0].min;
+  host.innerHTML='<div class="dtw-total"><span class="dtw-num">'+(total/60).toFixed(1)+'</span><span class="dtw-unit">小时</span><span class="dtw-meta">'+days.size+' 天有投入 · '+rows.length+' 条轨道</span></div>'
+    +'<div class="dtw-list">'+rows.map(function(x){
+      const pct=Math.max(6,Math.round(x.min/max*100));
+      const cls='a-'+String(x.t.a||'MIND').toLowerCase();
+      return '<div class="dtw-row '+cls+'"><span class="dtw-ic">'+x.t.ic+'</span><span class="dtw-name">'+escHtml(x.t.n)+'</span><span class="dtw-bar"><i style="width:'+pct+'%"></i></span><span class="dtw-h">'+(x.min/60).toFixed(1)+'h</span></div>';
+    }).join('')+'</div>';
+}
+function gotoCompoundTrack(){
+  showPage('longterm');
+  setTimeout(function(){
+    const el=document.getElementById('longPracticeBox')||document.getElementById('gpCompound');
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+  },120);
+}
