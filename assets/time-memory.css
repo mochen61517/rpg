@@ -41,10 +41,9 @@
 .diary-chip-meta{font-size:11px;color:var(--dim)}
 .diary-card-body{padding:12px 14px;border-top:1px solid var(--line)}
 .diary-card-head{display:flex;justify-content:flex-end;margin-bottom:8px}
-.diary-card-actions{display:flex;flex-wrap:wrap;gap:6px}
-.diary-view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.diary-card-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .diary-view-btn{border-color:var(--line);background:var(--panel);color:var(--dim)}
-.diary-view-btn.on{background:var(--c-tab2);border-color:var(--c-tab2);color:var(--c-btn-text);font-weight:700}
+.diary-view-btn.on{background:transparent;border-color:var(--c-tab2);color:var(--c-tab2)}
 .diary-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:9px}
 .diary-pair-cell{
   min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;
