@@ -18,10 +18,10 @@ html body .navitem{font-size:14px!important}
 /* Put the actionable overview first; short readings share the next row. */
 #page-dashboard.dash-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
 #page-dashboard>.hero-row{grid-column:1/-1;grid-row:1;grid-template-columns:1.2fr 1fr!important;gap:14px}
-#page-dashboard>.mainrow{grid-column:1/-1;grid-row:2;grid-template-columns:1.2fr 1fr;gap:14px}
-#page-dashboard>#fortuneBox{grid-column:1;grid-row:3/5}
-#page-dashboard>#quoteBanner{grid-column:2;grid-row:3}
-#page-dashboard>#lifeBanner{grid-column:2;grid-row:4}
+#page-dashboard>.mainrow{grid-column:1/-1;grid-row:2;grid-template-columns:1.2fr 1fr;gap:14px;align-items:start}
+/* v6.15 两列各自 flex 堆叠，版块间距统一 14px，消除跨行定位造成的大片空白 */
+#page-dashboard .dash-row.mainrow .main-left{display:flex;flex-direction:column;gap:14px;min-width:0}
+#page-dashboard .dash-row.mainrow .main-left>.panel{margin-bottom:0;min-height:0}
 html body #page-dashboard .panel{margin-bottom:0;min-height:0}
 #page-dashboard .hero-avatar{width:44px;height:44px}
 #page-dashboard .hero-top{gap:10px}
@@ -48,7 +48,7 @@ html body #page-dashboard .panel{margin-bottom:0;min-height:0}
 #page-dashboard #lifeBanner .lb-poem{border:0;background:none;padding:0;font-size:14px;line-height:1.7;gap:8px}
 #page-dashboard #lifeBanner .lb-foot{margin-top:10px;font-size:12px;color:var(--dim);text-align:left}
 #page-dashboard #lifeBanner .lb-notes{margin:8px 0 0;gap:6px}
-@media(max-width:850px){#page-dashboard.dash-grid{grid-template-columns:minmax(0,1fr)}#page-dashboard>.hero-row,#page-dashboard>.mainrow{grid-template-columns:minmax(0,1fr)!important}#page-dashboard>#fortuneBox,#page-dashboard>#quoteBanner,#page-dashboard>#lifeBanner{grid-column:1;grid-row:auto}}
+@media(max-width:850px){#page-dashboard.dash-grid{grid-template-columns:minmax(0,1fr)}#page-dashboard>.hero-row,#page-dashboard>.mainrow{grid-template-columns:minmax(0,1fr)!important}}
 @media(max-width:650px){html body .content .phead{font-size:22px!important}html body .content h2{font-size:17px!important}}
 
 /* v6.13.1 仪表盘「本周复利投入」卡片：右栏与「待你回应」上下堆叠，点击进长期复利轨道 */

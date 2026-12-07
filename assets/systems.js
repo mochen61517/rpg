@@ -2251,7 +2251,7 @@ function reorganizeDetailPages(){
 
   setupUsageTracking();
   setupLifeCompoundUI();
-  try{ switchGrowthTab('compound'); }catch(e){ console.warn('init growth tab',e); }
+  // v6.15 长期复利轨道已并入长期主线 tab（switchLtTab('compound')），不再由旧成长页 switchGrowthTab 控制显隐
 
   setHead('energy','精力 · 恢复','今日状态优先 · 身体指标 · 趋势放后');
   setHead('ledger','钱庄 · 金币人生','目标与资产优先 · 记录与分析随后');

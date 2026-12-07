@@ -111,13 +111,18 @@ function deleteDiary(id){
 const DIARY_PROMPT_HEAD=[
   "请按飞书文档《Mochen's Dairy》的处理方式，处理下面的英文日记。",
   "",
-  "1) Improved version：用 native、口语化的英文整段优化，保留原意、语气和事实，不新增经历；把生硬直译换成自然搭配。关键改写处用简短中文批注：搭配｜… 或 表达｜…。",
+  "1) Improved version：用 native、口语化的英文逐段优化，保留原意、语气和事实，不新增经历；把生硬直译换成自然搭配。**每一段优化后紧跟一小段中文解释**，说明：原表达的问题在哪、为什么这样改更好。批注按四类打标签：",
+  "   - 固定搭配｜…（自然搭配、词组，如 be swamped with / pay off）",
+  "   - 重要表达｜…（关键句型、更地道的说法，以及原文的语法错误纠正）",
+  "   - 俚语｜…（口语化俚语/习语；没有就写「本篇无典型俚语」或不标）",
+  "   - 说明｜…（时态、语气等其它需要解释的地方）",
+  "   若一段里有多处，分行写多条批注；务必让每条解释都能对应到它上面的那段英文。",
   "2) 整体写作反馈·Theo：中文，按「整体表现 / 与之前相比 / 下次两点」写；信息不足以比较时直说无法判断，不夸大进步。",
   "3) Letter from Theo：英文，以积极心理学教练 / 咨询师身份回信。先接住感受，区分事实 / 感受 / 推测；不评判、不承诺结果、不把情绪变成待办。语气温和有边界，结尾 Good night, Mochen. / Theo。",
   "",
   "请严格按下面标记输出，方便我一键导入：",
   "===IMPROVED===",
-  "（优化后的英文，含简短中文批注）",
+  "（逐段英文优化，每段后紧跟中文分类批注，一段可多条）",
   "===FEEDBACK===",
   "（中文整体写作反馈）",
   "===LETTER===",
@@ -216,11 +221,22 @@ function setDiaryView(id,view){
   host.querySelectorAll('.diary-view').forEach(function(n){n.hidden=n.dataset.view!==view;});
   host.querySelectorAll('.diary-view-btn').forEach(function(b){b.classList.toggle('on',b.dataset.view===view);});
 }
-// v6.12.9 对照：把中文批注从优化段落里拆出；原文/优化版按内容相似度对齐
+// v6.15 对照：把中文批注拆出并分类（固定搭配 / 重要表达 / 俚语 / 语法说明）
+// 批注可能紧跟在英文段后，也可能独占一行；两类都要正确归属，绝不丢弃。
+function diaryNoteKind(note){
+  const s=String(note||'');
+  if(/^(重要表达|重点表达|表达与语气|表达｜|表达\|)/.test(s))return 'expr';
+  if(/^(固定搭配|词组搭配|搭配｜|搭配\|)/.test(s))return 'colloc';
+  if(/^(俚语|习语|口语表达|俗语)/.test(s))return 'slang';
+  if(/^(语法与搭配|语法｜|语法\|)/.test(s))return 'colloc';
+  if(/^(说明|语法)/.test(s))return 'note';
+  return 'note';
+}
+const DIARY_NOTE_LABEL={expr:'重要表达',colloc:'固定搭配',slang:'俚语',note:'说明'};
 function diarySplitLine(line){
   const s=String(line||'').replace(/\r/g,'').trim();
   if(!s)return {text:'',notes:[]};
-  const re=/(?:语法与搭配|表达与语气|搭配|表达|说明|语法)[｜|]/g;
+  const re=/(?:语法与搭配|表达与语气|固定搭配|重要表达|重点表达|词组搭配|口语表达|搭配|表达|俚语|习语|俗语|说明|语法)[｜|]/g;
   const at=[];let m;
   while((m=re.exec(s))!==null)at.push(m.index);
   const text=(at.length?s.slice(0,at[0]):s).trim();
@@ -260,6 +276,42 @@ function diarySplitOriginal(orig,impr){
   });
   return out;
 }
+// v6.15 以优化版段落为主轴构建对照：为每个优化段分配语义最相近的原文句子组（保持顺序、不重复）。
+// 这样每段优化版都有对应原文，不再出现「优化版N —」的错位。
+function diarySentences(origBlocks){
+  const out=[];
+  origBlocks.forEach(function(b){
+    String(b.text||'').split(/(?<=[.!?])\s+/).map(function(x){return x.trim();}).filter(Boolean)
+      .forEach(function(t){out.push({text:t,used:false});});
+  });
+  return out;
+}
+function diaryBuildPairs(origBlocks,imprBlocks){
+  if(!imprBlocks.length)return origBlocks.map(function(o){return {o:o,p:null};});
+  const sents=diarySentences(origBlocks);
+  let cursor=0;
+  return imprBlocks.map(function(p){
+    // 在当前游标之后的句子里找与该优化段最相近的一句；找不到就顺延一句，保证顺序
+    let best=-1,bestScore=-1;
+    const tb=diaryTokens(p.text);
+    for(let i=cursor;i<sents.length;i++){
+      const sc=diarySim(tb,diaryTokens(sents[i].text));
+      if(sc>bestScore){bestScore=sc;best=i;}
+      if(i-cursor>40)break;
+    }
+    let picked=[];
+    if(best>=0 && bestScore>0.12){
+      // 取 cursor..best 之间尚未使用的句子作为该段原文（覆盖被合并的内容）
+      for(let i=cursor;i<=best;i++){ if(!sents[i].used){picked.push(sents[i].text);sents[i].used=true;} }
+      cursor=best+1;
+    }else if(cursor<sents.length){
+      // 语义匹配弱：按位置顺延一句，避免空行
+      while(cursor<sents.length&&sents[cursor].used)cursor++;
+      if(cursor<sents.length){picked.push(sents[cursor].text);sents[cursor].used=true;cursor++;}
+    }
+    return {o:picked.length?{text:picked.join(' ')}:null,p:p};
+  });
+}
 function diaryAlign(orig,impr){
   const n=orig.length,m=impr.length;
   const dp=[];
@@ -284,10 +336,29 @@ function diaryAlign(orig,impr){
   }
   return pairs;
 }
+// 把 improved 文本切成「段落」数组，每段={text, notes}。
+// 关键修复：独占一行的中文批注（搭配｜… / 表达｜…）此前会被 .filter(x=>x.text) 丢掉，
+// 导致「解释/标记」全部消失。现在把纯批注行归属到它前面最近的一个段落。
+const DIARY_NOTE_LINE=/^(?:语法与搭配|表达与语气|固定搭配|重要表达|重点表达|词组搭配|口语表达|搭配|表达|俚语|习语|俗语|说明|语法)[｜|]/;
 function diaryBlocks(s){
-  return String(s||'').replace(/\r/g,'').split('\n').map(function(x){return x.trim();})
-    .filter(function(x){return x&&!/^整体写作反馈\s*·\s*Theo/.test(x);})
-    .map(diarySplitLine).filter(function(x){return x.text;});
+  const lines=String(s||'').replace(/\r/g,'').split('\n').map(function(x){return x.trim();})
+    .filter(function(x){return x&&!/^整体写作反馈\s*·\s*Theo/.test(x);});
+  const out=[];
+  lines.forEach(function(line){
+    // 纯批注行（整行就是 搭配｜… ）→ 挂到上一段
+    if(DIARY_NOTE_LINE.test(line)){
+      if(out.length) out[out.length-1].notes.push(line);
+      else out.push({text:'',notes:[line]});
+      return;
+    }
+    const parsed=diarySplitLine(line);
+    if(parsed.text){
+      out.push({text:parsed.text,notes:parsed.notes.slice()});
+    }else if(parsed.notes.length&&out.length){
+      parsed.notes.forEach(function(n){out[out.length-1].notes.push(n);});
+    }
+  });
+  return out.filter(function(b){return b.text||b.notes.length;});
 }
 function renderDiary(){
   const box=document.getElementById('diaryArchive'); if(!box)return;
@@ -311,16 +382,25 @@ function renderDiary(){
           const pending=!(e.improved||'').trim()||!(e.letter||'').trim();
           const v=diaryViewState[e.id]||'compare';
           const imprBlocks=diaryBlocks(e.improved);
-          const aligned=diaryAlign(diarySplitOriginal(diaryBlocks(e.original),imprBlocks),imprBlocks);
+          const aligned=diaryBuildPairs(diaryBlocks(e.original),imprBlocks);
           const n=Math.max(aligned.length,1);
           let pairs='';
           aligned.forEach(function(row,i){
             const ot=row.o?row.o.text:'', it=row.p?row.p.text:'', notes=row.p?row.p.notes:[];
+            // 批注按类型渲染：固定搭配 / 重要表达 / 俚语 / 说明，各自的解释单独一行
+            let notesHtml='';
+            if(notes.length){
+              notesHtml='<div class="diary-notes">'+notes.map(function(x){
+                const body=x.replace(/^(?:语法与搭配|表达与语气|固定搭配|重要表达|重点表达|词组搭配|口语表达|搭配|表达|俚语|习语|俗语|说明|语法)[｜|]\s*/,'');
+                const kind=diaryNoteKind(x);
+                return '<div class="diary-note n-'+kind+'"><span class="diary-note-tag">'+DIARY_NOTE_LABEL[kind]+'</span><span class="diary-note-body">'+esc(body)+'</span></div>';
+              }).join('')+'</div>';
+            }
             pairs+='<div class="diary-pair">'
-              +'<div class="diary-pair-cell orig"><span class="diary-pair-h">原文'+(n>1?' '+(i+1):'')+'</span>'+(esc(ot)||'—')+'</div>'
+              +'<div class="diary-pair-cell orig"><span class="diary-pair-h">原文'+(n>1?' '+(i+1):'')+'</span>'+(esc(ot)||'<span class="diary-pair-na">—</span>')+'</div>'
               +'<div class="diary-pair-cell impr'+(it?'':' pending')+'"><span class="diary-pair-h">优化版'+(n>1?' '+(i+1):'')+'</span>'
-              +(it?'<div class="diary-impr-text">'+esc(it)+'</div>':(i===0&&!(e.improved||'').trim()?'等待 WorkBuddy 优化…':'—'))
-              +(notes.length?'<div class="diary-notes">'+notes.map(function(x){return '<div>'+esc(x)+'</div>';}).join('')+'</div>':'')
+              +(it?'<div class="diary-impr-text">'+esc(it)+'</div>':(i===0&&!(e.improved||'').trim()?'等待 WorkBuddy 优化…':'<span class="diary-pair-na">—</span>'))
+              +notesHtml
               +'</div></div>';
           });
           if(!n)pairs='<div class="diary-pair"><div class="diary-pair-cell orig">—</div><div class="diary-pair-cell impr pending">等待 WorkBuddy 优化…</div></div>';

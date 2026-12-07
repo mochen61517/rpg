@@ -55,8 +55,17 @@
 .diary-pair-cell.pending{color:var(--dim);font-style:italic}
 .diary-pair-h{display:block;margin-bottom:5px;font-size:11px;font-weight:700;color:var(--dim);font-style:normal}
 .diary-impr-text{color:var(--c-tab2);font-weight:500}
-.diary-notes{margin-top:11px;padding-top:9px;border-top:1px dashed var(--line);font-size:12px;line-height:1.6;color:var(--t-note);font-weight:400;font-style:normal}
-.diary-notes>div+div{margin-top:3px}
+.diary-notes{margin-top:11px;padding-top:9px;border-top:1px dashed var(--line);font-size:12px;line-height:1.7;color:var(--t-note);font-weight:400;font-style:normal;white-space:normal}
+.diary-note{display:flex;gap:7px;align-items:baseline;margin-top:5px}
+.diary-note:first-child{margin-top:0}
+.diary-note-tag{flex:0 0 auto;font-size:10px;font-weight:700;line-height:1.5;padding:1px 7px;border-radius:5px;white-space:nowrap}
+.diary-note-body{flex:1 1 auto;overflow-wrap:anywhere}
+/* 四类批注用属性色语义编码：固定搭配=蓝(业道) / 重要表达=紫(灵台) / 俚语=橙(羽道) / 说明=灰 */
+.diary-note.n-colloc .diary-note-tag{background:rgba(91,188,214,.16);color:#3a93b0}
+.diary-note.n-expr .diary-note-tag{background:rgba(168,155,230,.18);color:#7c6dc8}
+.diary-note.n-slang .diary-note-tag{background:rgba(255,159,107,.18);color:#cc6b2a}
+.diary-note.n-note .diary-note-tag{background:rgba(154,145,131,.16);color:#9a9183}
+.diary-pair-na{color:var(--dim)}
 .diary-letter{
   white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px;border:1px solid var(--line);
   border-radius:10px;background:var(--panel);font-size:13px;line-height:1.7;color:var(--txt);

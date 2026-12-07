@@ -1,0 +1,67 @@
+/* v6.15.0 精力管理（今日行动 → 精力管理 tab） */
+#energyCareRoot{display:flex;flex-direction:column;gap:16px}
+.ec-panel{padding:16px}
+.ec-panel h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ec-panel h2 .hint{font-weight:400;font-size:12px}
+.ec-panel h3{font-size:13px;font-weight:700;color:var(--t-sub,#3d3a34);margin:0 0 8px}
+.ec-lead{margin:6px 0 14px;font-size:12px;color:var(--t-note,#9a9183);line-height:1.7}
+
+/* 顶部双分值 */
+.ec-scores{display:flex;align-items:center;justify-content:space-around;gap:18px;flex-wrap:wrap}
+.ec-ring{width:132px;height:132px;border-radius:50%;position:relative;flex:0 0 auto;
+  background:conic-gradient(var(--ec-color) var(--ec-pct),rgba(0,0,0,.07) 0);
+  display:flex;align-items:center;justify-content:center}
+.ec-ring-in{width:104px;height:104px;border-radius:50%;background:var(--panel,#fff);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.ec-ring-in b{font-size:34px;font-weight:700;color:var(--ec-color);font-variant-numeric:tabular-nums}
+.ec-ring-in span{font-size:11px;color:var(--t-note,#9a9183);margin-top:2px}
+.ec-ring-lab{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:12px;font-weight:600;color:var(--t-sub,#3d3a34);white-space:nowrap}
+.ec-score-mid{flex:1 1 220px;min-width:180px;max-width:340px}
+.ec-mid-t{font-size:12px;color:var(--dim);margin-bottom:10px;text-align:center}
+.ec-mid-bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:8px}
+.ec-mid-bar i{display:block;height:100%;background:#3fa578;border-radius:5px}
+.ec-mid-bar.str i{background:#e8932f}
+.ec-mid-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--t-body);margin-top:2px}
+
+/* 建议 */
+.ec-advice{display:flex;flex-direction:column;gap:11px;margin-top:8px}
+.ec-tip{display:flex;gap:11px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel2,rgba(0,0,0,.02))}
+.ec-tip-ic{font-size:20px;flex:0 0 auto;line-height:1.3}
+.ec-tip b{font-size:13px;color:var(--t-title,#2b2924)}
+.ec-tip p{margin:4px 0 0;font-size:12px;line-height:1.7;color:var(--t-body)}
+
+/* 加减分明细 */
+.ec-bd-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:8px}
+.ec-bd-head,.ec-bd-row{display:grid;grid-template-columns:1fr 42px 1fr 38px 40px;gap:8px;align-items:center;font-size:12px}
+.ec-bd-head{color:var(--dim);font-size:11px;font-weight:700;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ec-bd-row{padding:7px 0;border-bottom:1px dashed var(--line)}
+.ec-bd-n{color:var(--t-body);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec-bd-w{color:var(--dim);text-align:center}
+.ec-bd-bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.ec-bd-bar i{display:block;height:100%;border-radius:4px;background:var(--c-progress,#f0b24c)}
+.ec-bd-s,.ec-bd-d{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.ec-bd-s.up,.ec-bd-d.up{color:#3fa578}
+.ec-bd-s.down,.ec-bd-d.down{color:#d9534f}
+.ec-footnote{font-size:11px;line-height:1.7;color:var(--t-note,#9a9183);margin:12px 0 0}
+
+/* 睡眠录入 */
+.ec-sf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:8px}
+.ec-sf-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
+.ec-sf-grid input{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel,#fff);color:var(--txt);font-size:13px;width:100%;box-sizing:border-box}
+.ec-sf-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.ec-sf-actions .hint{margin:0}
+
+/* 趋势 */
+.ec-range-switch{display:flex;gap:8px;margin:8px 0 12px}
+.ec-spark{display:block;width:100%;height:auto;max-width:720px;margin:0 auto;overflow:visible}
+.ec-legend{display:flex;justify-content:center;gap:20px;font-size:12px;color:var(--t-body);margin-top:6px}
+.ec-legend span{display:inline-flex;align-items:center;gap:6px}
+.ec-legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
+
+@media(max-width:760px){
+  .ec-bd-cols{grid-template-columns:1fr}
+  .ec-scores{gap:28px}
+  .ec-ring{width:116px;height:116px}
+  .ec-ring-in{width:90px;height:90px}
+  .ec-ring-in b{font-size:28px}
+}

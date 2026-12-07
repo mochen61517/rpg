@@ -1928,9 +1928,10 @@ function renderLongterm(){
 }
 function switchLtTab(tab){
   window._uxLtTab=tab;
-  const order=['month','year','decade'];
+  const order=['month','year','compound','decade'];
+  const paneId=t=>t==='compound'?'gpCompound':('lt'+t.charAt(0).toUpperCase()+t.slice(1));
   order.forEach(t=>{
-    const p=document.getElementById('lt'+t.charAt(0).toUpperCase()+t.slice(1));
+    const p=document.getElementById(paneId(t));
     if(p) p.style.display=(t===tab)?'block':'none';
   });
   // tab on-state：先清全部，再给当前加；避免累积选择
@@ -2713,6 +2714,8 @@ function renderCore(){
 
   // dashboard 摘要卡片
   try{ renderTodayCockpit(); }catch(e){ console.warn('today cockpit',e); }
+  // v6.15 精力管理：打开该子页时随主渲染一起刷新分值
+  try{ if(S.stTab==='energy'&&typeof renderEnergyCare==='function') renderEnergyCare(); }catch(e){ console.warn('energyCare',e); }
   const mq=[...S.daily,...S.weekly].find(x=>x.id===S.mainQ);
   const d=todayStr();
   const wk=S.week.items||[], wkDone=wk.filter(x=>isDoneEver(x)).length;
@@ -2868,7 +2871,7 @@ function renderCore(){
   // v5.39 今日运势 · 天象 · 宜忌（干支为真实推算，天气来自 Open-Meteo）
   try{ renderFortune(); }catch(e){ console.warn('fortune render',e); }
   // v5.19 互动版块渲染
-  try{ renderDraw(); renderLetters(); renderEncounter(); renderBonds(); renderPet(); renderBirthday(); renderGarden(); renderCapsule(); renderCodex(); }catch(e){ console.warn('v5.19 render',e); }
+  try{ renderDraw(); renderLetters(); renderEncounter(); renderBonds(); renderPet(); renderBirthday(); renderGarden(); renderCapsule(); renderCodex(); renderJieqiBox(); }catch(e){ console.warn('v5.19 render',e); }
   try{ if(typeof renderDiary==='function') renderDiary(); }catch(e){ console.warn('diary',e); }
   // v5.34 周报/月报历史（周月分开放，自动留痕）
   try{ renderReportHistory(); }catch(e){ console.warn('v5.34 report render',e); }
@@ -3206,7 +3209,7 @@ function showPage(p){
     try{
       // 打开短期任务页：恢复上次子页，通知可指定目标子页。
       // 保留上次子页；未读消息只在通知入口跳转，不抢占导航。
-      const st=['action','jianghu','week','calendar'].includes(S.stTab)?S.stTab:'action';
+      const st=['action','energy','jianghu','week','calendar'].includes(S.stTab)?S.stTab:'action';
       switchShortTaskTab(st, false);
     }catch(e){}
     markSideSeen();
@@ -3258,13 +3261,16 @@ function switchShortTaskTab(tab, resetSub, autoSub){
   const jianghuPane=document.getElementById('st-jianghu-pane');
   const weekPane=document.getElementById('st-week-pane');
   const calendarPane=document.getElementById('st-calendar-pane');
+  const energyPane=document.getElementById('st-energy-pane');
   if(!actionPane || !jianghuPane || !weekPane) return;
   if(typeof S==='object' && S) S.stTab=tab;
   actionPane.style.display=tab==='action'?'block':'none';
   jianghuPane.style.display=tab==='jianghu'?'block':'none';
   weekPane.style.display=tab==='week'?'block':'none';
   if(calendarPane)calendarPane.style.display=tab==='calendar'?'block':'none';
+  if(energyPane)energyPane.style.display=tab==='energy'?'block':'none';
   if(tab==='calendar')renderCalendar();
+  if(tab==='energy'){ try{ renderEnergyCare(); }catch(e){ console.warn('energyCare',e); } }
   trackUsage('tab','短期任务:'+tab);
   document.querySelectorAll('#stTabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.st===tab));
   if(tab==='jianghu'){
@@ -4015,12 +4021,6 @@ function renderCodex(){
   const visited=(S.trips||[]).filter(t=>!t.wish).map(t=>t.name).filter(Boolean);
   const wishes=(S.wishes||[]).filter(w=>w.un).map(w=>w.t||w.n).filter(Boolean);
   const badges=(S.ach||[]).filter(a=>a.un).map(a=>(a.ic||'🏅')+' '+(a.n||''));
-  // v6.12.3 节气心情：改读 S.jieqiLog，chip 显示「节气名 + 心情」，点击可回看/补记
-  const jqLog=S.jieqiLog||{};
-  const jqHit=Object.keys(jqLog).sort().reverse().filter(d=>jqLog[d]&&jqLog[d].name).map(function(d){
-    const r=jqLog[d];
-    return {date:d, name:r.name, mood:r.mood||''};
-  });
   function sec(title,icon,items,empty,key){
     const fold = !!(S._codexFold && S._codexFold[key]);   // 未设置 → 展开
     const arrow = fold ? '▸' : '▾';
@@ -4028,20 +4028,29 @@ function renderCodex(){
     if(!items.length) return '<div class="codex-sec codex-sec-'+key+'">'+head+'<div class="hint">'+empty+'</div></div>';
     let h='<div class="codex-sec codex-sec-'+key+'">'+head;
     if(!fold) h+='<div class="codex-chips codex-chips-'+key+'">'+items.map(function(s){
-      if(key==='jq'){
-        const label=(s.mood?s.mood+' ':'')+s.date.slice(0,4)+' '+s.name;   // 年份 + 节气名，跨年不混淆
-        return '<span class="codex-chip codex-chip-jq" onclick="openJieqiModal(\''+s.date+'\')" title="'+escHtml(s.date)+' · 点击回看">'+escHtml(label)+'</span>';
-      }
       return '<span class="codex-chip">'+escHtml(s)+'</span>';
     }).join('')+'</div>';
     return h+'</div>';
   }
-  const jqEntry='<div class="codex-jq-entry"><button class="btn sm ghost" onclick="openJieqiModal()">🍂 记录节气心情</button><span class="hint">'+(todayJieqi()?('今日节气 · '+new Date().getFullYear()+' '+escHtml(todayJieqi().name)):'非节气日也可补记历过的节气')+'</span></div>';
   el.innerHTML=sec('走过的地方','🗺️',visited,'还没有记过「去过」的旅行脚印。','visited')
     +sec('点亮的人生愿望','🌟',wishes,'还没有点亮的人生愿望。','wishes')
-    +sec('解锁的徽章','🏅',badges,'还没有解锁徽章。','badges')
-    +sec('走过的节气','🍂',jqHit,'还没有在节气当天留下心情记录。','jq')
-    +jqEntry;
+    +sec('解锁的徽章','🏅',badges,'还没有解锁徽章。','badges');
+}
+// v6.15 「走过的节气」从人生收集册拆出，独立展示在时间记忆·时间胶囊下方
+function renderJieqiBox(){
+  const el=document.getElementById('jieqiBox'); if(!el) return;
+  const jqLog=S.jieqiLog||{};
+  const hits=Object.keys(jqLog).sort().reverse().filter(d=>jqLog[d]&&jqLog[d].name).map(function(d){
+    return {date:d,name:jqLog[d].name,mood:jqLog[d].mood||''};
+  });
+  const chips=hits.length
+    ? '<div class="jq-chips">'+hits.map(function(s){
+        const label=(s.mood?s.mood+' ':'')+s.date.slice(0,4)+' '+s.name;
+        return '<span class="jq-chip" onclick="openJieqiModal(\''+s.date+'\')" title="'+escHtml(s.date)+' · 点击回看">'+escHtml(label)+'</span>';
+      }).join('')+'</div>'
+    : '<div class="hint">还没有在节气当天留下心情记录。</div>';
+  const entry='<div class="jq-entry"><button class="btn sm ghost" onclick="openJieqiModal()">🍂 记录节气心情</button><span class="hint">'+(typeof todayJieqi==='function'&&todayJieqi()?('今日节气 · '+new Date().getFullYear()+' '+escHtml(todayJieqi().name)):'非节气日也可补记历过的节气')+'</span></div>';
+  el.innerHTML=chips+entry;
 }
 // 收集册子区块折叠/展开（折叠状态持久化到 S._codexFold）
 function toggleCodexSec(key){

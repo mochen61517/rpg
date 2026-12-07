@@ -173,6 +173,7 @@ function renderDashTrackWeek(){
 }
 function gotoCompoundTrack(){
   showPage('longterm');
+  try{ switchLtTab('compound'); }catch(e){}
   setTimeout(function(){
     const el=document.getElementById('longPracticeBox')||document.getElementById('gpCompound');
     if(el) el.scrollIntoView({behavior:'smooth',block:'start'});

@@ -747,6 +747,9 @@ function defaultState(){
     jieqiLog: {},                  // {'YYYY-MM-DD':{name,el,mood,text,ts}}
     // v6.14.0 故人来信：每日/每周一封真人化委托信，含接受/婉拒/拉黑与回执
     guestLetters: {day:{date:'',id:'',status:''},week:{date:'',id:'',status:''},blocked:[],history:[],seenFeedback:{}},
+    // v6.15.0 精力管理：睡眠手动录入 + 活力值/体力值加权计算
+    // sleeps: {'YYYY-MM-DD':{bed,wake,hours,deep,awakeN,awakeMin,quality}}
+    energyCare: {sleeps:{}},
   };
 }
 
@@ -767,6 +770,17 @@ function migrate(){
   // v6.14.0 故人来信：旧存档补空结构（用 ensureGuestLetters 兜底，这里只做浅层防崩）
   if(!S.guestLetters||typeof S.guestLetters!=='object'||Array.isArray(S.guestLetters))
     S.guestLetters={day:{date:'',id:'',status:''},week:{date:'',id:'',status:''},blocked:[],history:[],seenFeedback:{}};
+  // v6.15.0 精力管理：旧存档补空结构；顺带把 bioAge.sleepLog 的单值睡眠迁移为 hours
+  if(!S.energyCare||typeof S.energyCare!=='object'||Array.isArray(S.energyCare)) S.energyCare={sleeps:{}};
+  if(!S.energyCare.sleeps||typeof S.energyCare.sleeps!=='object'||Array.isArray(S.energyCare.sleeps)) S.energyCare.sleeps={};
+  try{
+    const old=(S.bioAge&&S.bioAge.sleepLog)||{};
+    Object.keys(old).forEach(function(d){
+      if(S.energyCare.sleeps[d])return;
+      const h=Number(old[d]); if(!isFinite(h)||h<=0)return;
+      S.energyCare.sleeps[d]={bed:'',wake:'',hours:h,deep:null,awakeN:null,awakeMin:null,quality:''};
+    });
+  }catch(e){}
   // v6.12.0 时间记忆·日记：旧存档补空结构，不动已有数据
   if(!S.diary || typeof S.diary!=='object' || !S.diary.years || typeof S.diary.years!=='object') S.diary={years:{}};
   // v6.12.3 节气心情记录：旧存档补空 + 从空壳 S.hist 迁移已有节气日（若有）

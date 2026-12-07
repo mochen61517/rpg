@@ -3,28 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>人生修行录 · v6.14.0</title>
-<link rel="stylesheet" href="assets/life-rpg.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/experience.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/settings.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/clarity.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/hierarchy.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/priority.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/lightweight.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/refinement.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/goals.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/exploration.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/layout.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/typography.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/visual-system.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/time-memory.css?v=20261207-2319">
-<link rel="stylesheet" href="assets/guest-letters.css?v=20261207-2319">
+<title>人生修行录 · v6.15.0</title>
+<link rel="stylesheet" href="assets/life-rpg.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/experience.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/settings.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/clarity.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/hierarchy.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/priority.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/lightweight.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/refinement.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/goals.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/exploration.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/layout.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/typography.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/visual-system.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/time-memory.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/guest-letters.css?v=20261207-2339">
+<link rel="stylesheet" href="assets/energy-care.css?v=20261207-2339">
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-t">人生修行录<span>v6.14.0 · 生活复利</span></div>
+      <div class="brand-t">人生修行录<span>v6.15.0 · 生活复利</span></div>
     </div>
     <nav class="nav">
       <a class="navitem cur" data-page="dashboard" onclick="showPage('dashboard')">🏠 仪表盘</a>
@@ -66,9 +67,6 @@
         </div>
       </div>
   </div>
-<div class="panel quote-postcard" id="quoteBanner"></div>
-<div class="panel fortune-panel" id="fortuneBox"></div>
-<div class="panel life-banner" id="lifeBanner"></div>
 <div class="dash-row mainrow">
   <div class="main-left">
     <div class="panel dash-card col6" data-dash-id="year" onclick="showPage('longterm')">
@@ -76,6 +74,7 @@
         <div id="dashYear">加载中…</div>
         <div class="hint" style="margin:8px 0 0">点击进入长期主线</div>
       </div>
+    <div class="panel fortune-panel" id="fortuneBox"></div>
   </div>
   <div class="main-right">
     <div class="panel notif-panel" id="notifBox"></div>
@@ -84,6 +83,8 @@
       <div id="dashTrackWeekBody"></div>
       <div class="hint" style="margin:8px 0 0">点击进入长期复利轨道</div>
     </div>
+    <div class="panel quote-postcard" id="quoteBanner"></div>
+    <div class="panel life-banner" id="lifeBanner"></div>
   </div>
 </div>
 <div class="panel dash-card col6" data-dash-id="daily" onclick="showPage('action')">
@@ -390,6 +391,10 @@
           <h2>⏳ 时间胶囊 <span class="tip" data-tip="写给未来的自己">ⓘ</span></h2>
           <div id="capsuleBox"></div>
         </div>
+        <div class="panel" id="jpJieqi">
+          <h2>🍂 走过的节气 <span class="tip" data-tip="每个节气当天留下一句心情，回看一年四季的自己">ⓘ</span></h2>
+          <div id="jieqiBox"></div>
+        </div>
       </div>
       <div id="tm-wishes-pane" style="display:none">
         <div class="panel" id="jpWishes">
@@ -409,6 +414,7 @@
       <div class="phead">短期任务<span class="psub">今日行动 · 江湖榜 · 本周卷册 · 周期揭榜</span></div>
       <div class="tabbar st-tabs" id="stTabs">
         <button class="tab on" data-st="action" onclick="switchShortTaskTab('action')">📿 今日行动<span class="nav-badge" id="stBadge-action"></span></button>
+        <button class="tab" data-st="energy" onclick="switchShortTaskTab('energy')">⚡ 精力管理</button>
         <button class="tab" data-st="jianghu" onclick="switchShortTaskTab('jianghu', true)">🗡️ 江湖榜<span class="nav-badge" id="stBadge-jianghu"></span></button>
         <button class="tab" data-st="calendar" onclick="switchShortTaskTab('calendar')">📅 日历安排</button>
         <button class="tab" data-st="week" onclick="switchShortTaskTab('week')">📜 本周卷册<span class="nav-badge" id="stBadge-week"></span></button>
@@ -455,6 +461,11 @@
         <div class="hint" style="margin-top:8px">睡前想规划明天的事？填一句直接点「添加」即可，默认记到「灵台」+10 XP（可点 ✎ 改分类/经验值）。</div>
       </div>
       <!-- 江湖委托 / WEEKLY CHRONICLE / 周报月报 已移至江湖榜左栏与本周卷册子tab -->
+      </div>
+
+      <!-- ===== 精力管理（v6.15） ===== -->
+      <div id="st-energy-pane" style="display:none">
+        <div id="energyCareRoot"></div>
       </div>
 
       <!-- ===== 江湖榜（江湖委托改为 tab 切换） ===== -->
@@ -543,6 +554,7 @@
       <div class="tabbar" id="ltTabs">
         <button class="tab on" onclick="switchLtTab('month')">📅 主题月</button>
         <button class="tab" onclick="switchLtTab('year')">🎯 年度主线</button>
+        <button class="tab" onclick="switchLtTab('compound')">📈 长期复利轨道</button>
         <button class="tab" onclick="switchLtTab('decade')">🗺️ 10年大运</button>
       </div>
       <div class="panel lt-pane" id="ltMonth">
@@ -559,7 +571,7 @@
         </div>
         <div class="hint">年 / 月 / 周主线都是「大任务」清单：每条拆成可勾选的关键步骤，经验值高（≈周 / 月任务难度）。步骤分两种模式——<b>时间驱动</b>：填本次实际分钟数，经验 = 分钟 × 版块权重；<b>固定 XP</b>：勾了给固定经验（用于「拿到 offer」「入职」这类事件型步骤）。点击文字重命名；休眠项（生涯教练）默认折叠、不计入进度，展开后可自行勾选（不加分）。周 / 月主线每周一 / 每月初自动清零步骤进度。</div>
       </div>
-      <div class="gp-pane on" id="gpCompound"><div id="longPracticeBox"></div></div>
+      <div class="panel lt-pane" id="gpCompound" style="display:none"><div id="longPracticeBox"></div></div>
       <div class="panel lt-pane" id="ltDecade" style="display:none">
         <h2>🗺️ 十年大运 · 每岁主线</h2>
         <div class="hint">当前正行「乙酉运（约 2022–2032）」：金旺为喜用，宜静守精进、稳健积累；忌冲动扩张、为他人背书、高风险投机。</div>
@@ -811,21 +823,22 @@
   <div id="pwdHint"></div>
 </div>
 
-<script defer src="assets/xlsx.full.min.js?v=20261207-2319"></script>
-<script src="assets/core-state.js?v=20261207-2319"></script>
-<script src="assets/tasks-render.js?v=20261207-2319"></script>
-<script src="assets/npc-stories.js?v=20261207-2319"></script>
-<script src="assets/calendar.js?v=20261207-2319"></script>
-<script src="assets/clarity.js?v=20261207-2319"></script>
-<script src="assets/interaction.js?v=20261207-2319"></script>
-<script src="assets/settings.js?v=20261207-2319"></script>
-<script src="assets/hierarchy.js?v=20261207-2319"></script>
-<script src="assets/lightweight.js?v=20261207-2319"></script>
-<script src="assets/refinement.js?v=20261207-2319"></script>
-<script src="assets/goals.js?v=20261207-2319"></script>
-<script src="assets/exploration.js?v=20261207-2319"></script>
-<script src="assets/systems.js?v=20261207-2319"></script>
-<script src="assets/time-memory.js?v=20261207-2319"></script>
-<script src="assets/guest-letters.js?v=20261207-2319"></script>
+<script defer src="assets/xlsx.full.min.js?v=20261207-2339"></script>
+<script src="assets/core-state.js?v=20261207-2339"></script>
+<script src="assets/tasks-render.js?v=20261207-2339"></script>
+<script src="assets/npc-stories.js?v=20261207-2339"></script>
+<script src="assets/calendar.js?v=20261207-2339"></script>
+<script src="assets/clarity.js?v=20261207-2339"></script>
+<script src="assets/interaction.js?v=20261207-2339"></script>
+<script src="assets/settings.js?v=20261207-2339"></script>
+<script src="assets/hierarchy.js?v=20261207-2339"></script>
+<script src="assets/lightweight.js?v=20261207-2339"></script>
+<script src="assets/refinement.js?v=20261207-2339"></script>
+<script src="assets/goals.js?v=20261207-2339"></script>
+<script src="assets/exploration.js?v=20261207-2339"></script>
+<script src="assets/systems.js?v=20261207-2339"></script>
+<script src="assets/time-memory.js?v=20261207-2339"></script>
+<script src="assets/guest-letters.js?v=20261207-2339"></script>
+<script src="assets/energy-care.js?v=20261207-2339"></script>
 </body>
 </html>
