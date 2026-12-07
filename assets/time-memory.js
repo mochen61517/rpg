@@ -206,6 +206,26 @@ function importDiaryHistory(input){
   rd.readAsText(f,'utf-8');
 }
 
+/* 归档卡片 UI 态：默认按日期折叠；展开后两个视图（原文对照 / Theo 回信） */
+const diaryOpenIds={};    // {entryId:true} 当前展开的日期
+const diaryViewState={};  // {entryId:'compare'|'letter'}
+function rememberDiaryOpen(id,el){ diaryOpenIds[id]=!!el.open; }
+function setDiaryView(id,view){
+  diaryViewState[id]=view;
+  const host=document.getElementById('diaryView-'+id); if(!host)return;
+  host.querySelectorAll('.diary-view').forEach(function(n){n.hidden=n.dataset.view!==view;});
+  host.querySelectorAll('.diary-view-btn').forEach(function(b){b.classList.toggle('on',b.dataset.view===view);});
+}
+// 把原文/优化版按「一段原文 → 一段优化」拆块；中文批注行并入上一段
+function diaryBlocks(s){
+  const lines=String(s||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const out=[];
+  lines.forEach(function(line){
+    if(/^(搭配|表达|说明|语法|语法与搭配)[｜|]/.test(line)&&out.length) out[out.length-1]+='\n'+line;
+    else out.push(line);
+  });
+  return out;
+}
 function renderDiary(){
   const box=document.getElementById('diaryArchive'); if(!box)return;
   const dateEl=document.getElementById('diaryDate'); if(dateEl&&!dateEl.value)dateEl.value=diaryNow();
@@ -226,18 +246,39 @@ function renderDiary(){
       days.forEach(d=>{
         (years[y][m][d]||[]).slice().reverse().forEach(e=>{
           const pending=!(e.improved||'').trim()||!(e.letter||'').trim();
-          html+='<div class="diary-card">'
-            +'<div class="diary-card-head"><span class="diary-card-date">'+esc(e.d)+'</span>'
-            +'<span class="diary-card-meta">'+(pending?'待 WorkBuddy 处理':'已整理')+' · 更新 '+esc(e.updatedAt||'')+'</span>'
-            +'<span class="diary-card-actions"><button class="btn xs ghost" onclick="setCurrentDiary(\''+esc(e.id)+'\')">设为当前</button>'
+          const v=diaryViewState[e.id]||'compare';
+          const origBlocks=diaryBlocks(e.original), imprBlocks=diaryBlocks(e.improved);
+          const n=Math.max(origBlocks.length,imprBlocks.length,1);
+          let pairs='';
+          for(let i=0;i<n;i++){
+            const ot=origBlocks[i]||'', it=imprBlocks[i]||'';
+            pairs+='<div class="diary-pair">'
+              +'<div class="diary-pair-cell orig"><span class="diary-pair-h">原文'+(n>1?' '+(i+1):'')+'</span>'+(esc(ot)||'—')+'</div>'
+              +'<div class="diary-pair-cell impr'+(it?'':' pending')+'"><span class="diary-pair-h">优化版'+(n>1?' '+(i+1):'')+'</span>'
+              +(it?esc(it):(i===0&&!(e.improved||'').trim()?'等待 WorkBuddy 优化…':'—'))+'</div></div>';
+          }
+          const compare=pairs+((e.feedback||'').trim()
+            ?'<details class="diary-feedback-fold"><summary>整体写作反馈 · Theo</summary><div>'+esc(e.feedback)+'</div></details>':'');
+          const letter='<div class="diary-letter'+((e.letter||'').trim()?'':' pending')+'">'
+            +(esc(e.letter)||'等待回信…')+'</div>';
+          html+='<details class="diary-card"'+(diaryOpenIds[e.id]?' open':'')
+            +' ontoggle="rememberDiaryOpen(\''+esc(e.id)+'\',this)">'
+            +'<summary class="diary-chip"><span class="diary-chip-date">'+esc(e.d)+'</span>'
+            +'<span class="diary-chip-meta">'+(pending?'待 WorkBuddy 处理':'已整理')+' · 更新 '+esc(e.updatedAt||'')+'</span>'
+            +'</summary>'
+            +'<div class="diary-card-body" id="diaryView-'+esc(e.id)+'">'
+            +'<div class="diary-card-head"><span class="diary-card-actions">'
+            +'<button class="btn xs ghost" onclick="setCurrentDiary(\''+esc(e.id)+'\')">设为当前</button>'
             +'<button class="btn xs ghost" onclick="copyDiaryPromptById(\''+esc(e.id)+'\')">复制处理</button>'
-            +'<button class="btn xs danger" onclick="deleteDiary(\''+esc(e.id)+'\')">删除</button></span></div>'
-            +'<div class="diary-cols">'
-            +'<div class="diary-col"><h3>Mochen\'s Dairy · 原文</h3>'+esc(e.original)+'</div>'
-            +'<div class="diary-col'+((e.improved||'').trim()?'':' pending')+'"><h3>Improved version</h3>'+(esc(e.improved)||'等待 WorkBuddy 优化…')+'</div>'
-            +'<div class="diary-col'+((e.letter||'').trim()?'':' pending')+'"><h3>Letter from Theo</h3>'+(esc(e.letter)||'等待回信…')+'</div>'
-            +((e.feedback||'').trim()?'<div class="diary-col feedback"><h3>整体写作反馈 · Theo</h3>'+esc(e.feedback)+'</div>':'')
-            +'</div></div>';
+            +'<button class="btn xs danger" onclick="deleteDiary(\''+esc(e.id)+'\')">删除</button>'
+            +'</span></div>'
+            +'<div class="diary-view-tabs">'
+            +'<button type="button" class="btn xs diary-view-btn'+(v==='compare'?' on':'')+'" data-view="compare" onclick="setDiaryView(\''+esc(e.id)+'\',\'compare\')">📖 原文 · 对照</button>'
+            +'<button type="button" class="btn xs diary-view-btn'+(v==='letter'?' on':'')+'" data-view="letter" onclick="setDiaryView(\''+esc(e.id)+'\',\'letter\')">💌 Theo 的回信</button>'
+            +'</div>'
+            +'<div class="diary-view" data-view="compare"'+(v==='compare'?'':' hidden')+'>'+compare+'</div>'
+            +'<div class="diary-view" data-view="letter"'+(v==='letter'?'':' hidden')+'>'+letter+'</div>'
+            +'</div></details>';
         });
       });
       html+='</details>';

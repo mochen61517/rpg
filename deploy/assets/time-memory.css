@@ -25,27 +25,47 @@
 .diary-year>summary,.diary-month>summary{cursor:pointer;font-weight:700;color:var(--txt);font-size:15px}
 .diary-month{margin-left:10px;padding:8px 0 0}
 .diary-month>summary{font-size:13px;color:var(--dim)}
+/* v6.12.5 归档：日期小标签，默认折叠；展开后「原文对照 / Theo 回信」两视图 */
 .diary-card{
-  border:1px solid var(--line);border-radius:12px;background:var(--panel2);
-  padding:13px 15px;margin:10px 0;
+  border:1px solid var(--line);border-radius:10px;background:var(--panel2);
+  margin:8px 0;overflow:hidden;
 }
-.diary-card-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
-.diary-card-date{font-size:13px;font-weight:700;color:var(--txt)}
-.diary-card-meta{font-size:11px;color:var(--dim)}
+.diary-chip{
+  list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  padding:9px 12px;background:var(--panel);font-size:13px;
+}
+.diary-chip::-webkit-details-marker{display:none}
+.diary-chip::before{content:'▸';font-size:11px;color:var(--dim)}
+.diary-card[open]>.diary-chip::before{content:'▾'}
+.diary-chip-date{font-weight:700;color:var(--txt)}
+.diary-chip-meta{font-size:11px;color:var(--dim)}
+.diary-card-body{padding:12px 14px;border-top:1px solid var(--line)}
+.diary-card-head{display:flex;justify-content:flex-end;margin-bottom:8px}
 .diary-card-actions{display:flex;flex-wrap:wrap;gap:6px}
-.diary-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.diary-col{
-  min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+.diary-view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.diary-view-btn{border-color:var(--line);background:var(--panel);color:var(--dim)}
+.diary-view-btn.on{background:var(--c-tab2);border-color:var(--c-tab2);color:var(--c-btn-text);font-weight:700}
+.diary-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:9px}
+.diary-pair-cell{
+  min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;
   background:var(--panel);white-space:pre-wrap;overflow-wrap:anywhere;
-  font-size:13px;line-height:1.65;color:var(--txt);
+  font-size:13px;line-height:1.6;color:var(--txt);
 }
-.diary-col h3{margin:0 0 7px;font-size:12px;font-weight:700;color:var(--dim)}
-.diary-col.pending{color:var(--dim);font-style:italic}
-.diary-col.feedback{grid-column:1/-1;background:var(--panel2)}
+.diary-pair-cell.orig{border-left:3px solid var(--c-tab1)}
+.diary-pair-cell.impr{border-left:3px solid var(--c-tab2)}
+.diary-pair-cell.pending{color:var(--dim);font-style:italic}
+.diary-pair-h{display:block;margin-bottom:5px;font-size:11px;font-weight:700;color:var(--dim);font-style:normal}
+.diary-letter{
+  white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel);font-size:13px;line-height:1.7;color:var(--txt);
+}
+.diary-letter.pending{color:var(--dim);font-style:italic}
+.diary-feedback-fold{margin-top:10px;border-top:1px solid var(--line);padding-top:9px;font-size:12px;color:var(--dim)}
+.diary-feedback-fold summary{cursor:pointer;font-weight:700;color:var(--dim)}
+.diary-feedback-fold div{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 0;color:var(--txt);line-height:1.65}
 
 @media(max-width:900px){
-  .diary-cols{grid-template-columns:1fr}
-  .diary-col.feedback{grid-column:auto}
+  .diary-pair{grid-template-columns:1fr}
 }
 @media(max-width:650px){
   .diary-compose-grid{align-items:stretch}
