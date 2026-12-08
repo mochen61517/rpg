@@ -749,7 +749,7 @@ function defaultState(){
     guestLetters: {day:{date:'',id:'',status:''},week:{date:'',id:'',status:''},blocked:[],history:[],seenFeedback:{}},
     // v6.15.0 精力管理：睡眠手动录入 + 活力值/体力值加权计算
     // sleeps: {'YYYY-MM-DD':{bed,wake,hours,deep,awakeN,awakeMin,quality}}
-    energyCare: {sleeps:{}},
+    energyCare: {sleeps:{},done:{}},
   };
 }
 
@@ -771,8 +771,10 @@ function migrate(){
   if(!S.guestLetters||typeof S.guestLetters!=='object'||Array.isArray(S.guestLetters))
     S.guestLetters={day:{date:'',id:'',status:''},week:{date:'',id:'',status:''},blocked:[],history:[],seenFeedback:{}};
   // v6.15.0 精力管理：旧存档补空结构；顺带把 bioAge.sleepLog 的单值睡眠迁移为 hours
-  if(!S.energyCare||typeof S.energyCare!=='object'||Array.isArray(S.energyCare)) S.energyCare={sleeps:{}};
+  if(!S.energyCare||typeof S.energyCare!=='object'||Array.isArray(S.energyCare)) S.energyCare={sleeps:{},done:{}};
   if(!S.energyCare.sleeps||typeof S.energyCare.sleeps!=='object'||Array.isArray(S.energyCare.sleeps)) S.energyCare.sleeps={};
+  // v6.16.0 精力建议：当天已完成的建议 id（{date:[id,...]}），跨天自动失效
+  if(!S.energyCare.done||typeof S.energyCare.done!=='object'||Array.isArray(S.energyCare.done)) S.energyCare.done={};
   try{
     const old=(S.bioAge&&S.bioAge.sleepLog)||{};
     Object.keys(old).forEach(function(d){

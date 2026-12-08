@@ -119,52 +119,78 @@
     return {t:'透支',cls:'bad'};
   }
 
+  // ---------- 预估完成某建议后的分值增益 ----------
+  // 模拟往当天日志注入 minutes 后重算 cfg 分值，返回增量（与实际完成时口径一致）
+  function gainOf(cfg,key,minutes,dates){
+    const before=computeScore(cfg,dates).value;
+    const d=dates[dates.length-1];
+    const fake={key:key,d:d,min:minutes,src:'preview',a:''};
+    logs().push(fake);
+    const after=computeScore(cfg,dates).value;
+    logs().pop();
+    return after-before;
+  }
+  // 某维度离周目标还差多少分钟（用于建议按钮上写明「完成 X 分钟」）
+  function gapMin(key){
+    const goal=TRACK_GOAL[key]||60;
+    const have=minutesBetween(weekDates(),key);
+    return Math.max(5,Math.round(goal-have));
+  }
+  // 已完成建议（按当天，跨天自动失效）
+  function doneIds(){
+    const d=todayStr(),done=(S.energyCare&&S.energyCare.done)||{};
+    return Array.isArray(done[d])?done[d]:[];
+  }
+  function isDoneTip(id){ return doneIds().indexOf(id)>=0; }
+
   // ---------- 建议生成 ----------
+  // 每条建议带动作元数据：act=track(记复利时间)|sleep(去录睡眠)|ack(知道了)
+  // track 类：key=轨道 key，val=vit|str，min=单次建议分钟数；点击「完成」走 addLifePractice 同步成长值+复利轨道
   function makeAdvice(vit,str,dates){
     const tips=[];
     const find=(res,key)=>res.details.filter(function(x){return x.key===key;})[0];
-    const sleep=find(vit,'sleep');
     const ss=sleepScore(dates);
     if(!ss){
-      tips.push({ic:'😴',t:'补录睡眠',d:'还没有睡眠记录。建议录入近几天的入睡/起床时间、深睡时长与清醒次数——睡眠同时是活力值和体力值的最大权重项（40% / 30%），不录会明显拉低判断准确度。'});
+      tips.push({id:'sleep-miss',act:'sleep',ic:'😴',t:'补录睡眠',d:'还没有睡眠记录。建议录入近几天的入睡/起床时间、深睡时长与清醒次数——睡眠同时是活力值和体力值的最大权重项（40% / 30%），不录会明显拉低判断准确度。'});
     }else if(ss.score<60){
-      tips.push({ic:'😴',t:'优先修复睡眠',d:'近 '+ss.count+' 天睡眠得分 '+Math.round(ss.score)+'，偏低。目标：每天 7–7.5 小时、深睡占比 ≥20%、夜醒不超过 1 次。稳定的深睡是体力和情绪恢复的地基，比多打卡任何一项都划算。'});
+      tips.push({id:'sleep-low',act:'sleep',ic:'😴',t:'优先修复睡眠',d:'近 '+ss.count+' 天睡眠得分 '+Math.round(ss.score)+'，偏低。目标：每天 7–7.5 小时、深睡占比 ≥20%、夜醒不超过 1 次。稳定的深睡是体力和情绪恢复的地基，比多打卡任何一项都划算。'});
     }
     // 活力侧
     const sing=find(vit,'singing'), read=find(vit,'reading'), med=find(vit,'meditation');
     if(med&&med.attain<0.6){
-      tips.push({ic:'🧘',t:'加冥想/呼吸',d:'近一周冥想或呼吸练习不足。建议每天 10–15 分钟腹式呼吸或正念冥想，每周至少 4 次——规律的低强度呼吸训练能降低交感神经张力，对压力期的情绪稳定有直接帮助。'});
+      tips.push({id:'meditation',act:'track',key:'meditation',val:'vit',min:15,ic:'🧘',t:'加冥想/呼吸',d:'近一周冥想或呼吸练习不足。建议每天 10–15 分钟腹式呼吸或正念冥想，每周至少 4 次——规律的低强度呼吸训练能降低交感神经张力，对压力期的情绪稳定有直接帮助。'});
     }
     if(read&&read.attain<0.6){
-      tips.push({ic:'📖',t:'恢复阅读节奏',d:'近一周阅读不足 '+TRACK_GOAL.reading+' 分钟。建议每天 15–20 分钟、每周累计 2 小时以上——轻量阅读是低成本的精神恢复方式，尤其适合用脑过载后的切换。'});
+      tips.push({id:'reading',act:'track',key:'reading',val:'vit',min:20,ic:'📖',t:'恢复阅读节奏',d:'近一周阅读不足 '+TRACK_GOAL.reading+' 分钟。建议每天 15–20 分钟、每周累计 2 小时以上——轻量阅读是低成本的精神恢复方式，尤其适合用脑过载后的切换。'});
     }
     if(sing&&sing.attain<0.6){
-      tips.push({ic:'🎤',t:'开嗓放松',d:'近一周唱歌不足。建议每周 1–2 次、每次 15 分钟以上——唱歌同时锻炼呼吸肌和释放情绪，对你这样的高压备考/工作期是很好的免费调节。'});
+      tips.push({id:'singing',act:'track',key:'singing',val:'vit',min:15,ic:'🎤',t:'开嗓放松',d:'近一周唱歌不足。建议每周 1–2 次、每次 15 分钟以上——唱歌同时锻炼呼吸肌和释放情绪，对你这样的高压备考/工作期是很好的免费调节。'});
     }
     // 体力侧
     const st=find(str,'strength'), bad=find(str,'badminton'), str2=find(str,'stretch');
     if(st&&st.attain<0.6){
-      tips.push({ic:'🏋️',t:'补力量训练',d:'近一周力量训练不足 '+TRACK_GOAL.strength+' 分钟。建议每周 2 次、每次 30–45 分钟——维持肌肉量和基础代谢，是长期体力和体态的根基，也支撑你的羽毛球表现。'});
+      tips.push({id:'strength',act:'track',key:'strength',val:'str',min:30,ic:'🏋️',t:'补力量训练',d:'近一周力量训练不足 '+TRACK_GOAL.strength+' 分钟。建议每周 2 次、每次 30–45 分钟——维持肌肉量和基础代谢，是长期体力和体态的根基，也支撑你的羽毛球表现。'});
     }else if(st&&st.attain>1.1){
-      tips.push({ic:'🏋️',t:'力量略过量',d:'本周力量训练已达标的 120% 以上。高强度力量后需 48 小时恢复，注意别连着两天练同一肌群，避免累积疲劳。'});
+      tips.push({id:'strength-over',act:'ack',ic:'🏋️',t:'力量略过量',d:'本周力量训练已达标的 120% 以上。高强度力量后需 48 小时恢复，注意别连着两天练同一肌群，避免累积疲劳。'});
     }
     if(bad&&bad.attain<0.6){
-      tips.push({ic:'🏸',t:'增加羽毛球',d:'近一周羽毛球不足 '+TRACK_GOAL.badminton+' 分钟。建议每周至少 1–2 次、每次 60 分钟——作为高强度有氧，它能维持心肺功能，也是你情绪和社交的正向来源。'});
+      tips.push({id:'badminton',act:'track',key:'badminton',val:'str',min:60,ic:'🏸',t:'增加羽毛球',d:'近一周羽毛球不足 '+TRACK_GOAL.badminton+' 分钟。建议每周至少 1–2 次、每次 60 分钟——作为高强度有氧，它能维持心肺功能，也是你情绪和社交的正向来源。'});
     }
     if(str2&&str2.attain<0.6){
-      tips.push({ic:'🤸',t:'加拉伸',d:'近一周拉伸不足。建议每天 5–10 分钟、重点颈肩髋——力量与羽毛球日尤其要拉伸，能缓解僵硬、降低伤病概率。'});
+      tips.push({id:'stretch',act:'track',key:'stretch',val:'str',min:10,ic:'🤸',t:'加拉伸',d:'近一周拉伸不足。建议每天 5–10 分钟、重点颈肩髋——力量与羽毛球日尤其要拉伸，能缓解僵硬、降低伤病概率。'});
     }
     // 补剂
     const sup=find(str,'supps');
     if(sup&&sup.attain<0.6){
-      tips.push({ic:'💊',t:'补剂规律',d:'近一周补剂打卡不足 6 天。补剂的效果依赖长期稳定摄入，漏服比剂量不足更影响结果——把打卡绑在固定时点（如早餐后）最容易坚持。'});
+      tips.push({id:'supps',act:'ack',ic:'💊',t:'补剂规律',d:'近一周补剂打卡不足 6 天。补剂的效果依赖长期稳定摄入，漏服比剂量不足更影响结果——把打卡绑在固定时点（如早餐后）最容易坚持。'});
     }
     // 综合：两项都低
     if(vit.value<60&&str.value<60){
-      tips.unshift({ic:'🌿',t:'先做减法',d:'活力与体力都偏低，说明近期负荷大于恢复。这周先不新增任务，把睡眠、1 次力量、1 次羽毛球、每天 10 分钟呼吸做到即可，其余允许放下。'});
+      tips.unshift({id:'balance',act:'ack',ic:'🌿',t:'先做减法',d:'活力与体力都偏低，说明近期负荷大于恢复。这周先不新增任务，把睡眠、1 次力量、1 次羽毛球、每天 10 分钟呼吸做到即可，其余允许放下。'});
     }
-    if(!tips.length)tips.push({ic:'✅',t:'保持节奏',d:'各项都在合理区间，没有明显短板。维持现在的睡眠、运动和休息节律就好，不必再加码。'});
-    return tips;
+    if(!tips.length)tips.push({id:'keep',act:'ack',ic:'✅',t:'保持节奏',d:'各项都在合理区间，没有明显短板。维持现在的睡眠、运动和休息节律就好，不必再加码。'});
+    // 过滤当天已完成的
+    return tips.filter(function(t){return !isDoneTip(t.id);});
   }
 
   // ---------- 趋势数据（按周 / 月切片） ----------
@@ -237,6 +263,34 @@
           +'</div>';
       }).join('');
   }
+  function adviceHint(tips){
+    const done=doneIds().length, n=tips.length;
+    if(!n) return '今天的建议都处理完了 ✓';
+    return '共 '+n+' 条'+(done?(' · 今天已完成 '+done+' 条'):'')+' · 完成后记录时间并同步成长值';
+  }
+  function adviceCard(t,vit,str,dates){
+    let op='';
+    if(t.act==='track'){
+      const cfg=t.val==='vit'?VITAL:STRENGTH;
+      const gain=gainOf(cfg,t.key,t.min,dates);
+      const vname=t.val==='vit'?'活力':'体力';
+      const f=(t.val==='vit'?VITAL:STRENGTH).filter(function(x){return x.key===t.key;})[0];
+      const tname=f?f.n:t.key;
+      const a=(typeof LIFE_TRACKS!=='undefined'&&LIFE_TRACKS[t.key]||{}).a;
+      const bonus=(typeof equipBonusFor==='function'?equipBonusFor(a):0)+(typeof skillBonusFor==='function'?skillBonusFor(a):0);
+      const xp=Math.round(t.min*(1+bonus));
+      op='<div class="ec-tip-op">'
+        +'<button class="ec-tip-go" onclick="ecDoneTip(\''+t.id+'\')">✅ 完成 '+esc(tname)+' '+t.min+' 分钟 · '+vname+' +'+Math.max(1,gain)+' 分</button>'
+        +'<span class="ec-tip-gain">约 +'+xp+' 成长值 · 同步复利轨道</span></div>';
+    }else if(t.act==='sleep'){
+      op='<div class="ec-tip-op"><button class="ec-tip-go alt" onclick="ecGoSleep()">🛏️ 去录入睡眠</button>'
+        +'<button class="ec-tip-skip" onclick="ecDoneTip(\''+t.id+'\')">今天已处理</button></div>';
+    }else{
+      op='<div class="ec-tip-op"><button class="ec-tip-skip" onclick="ecDoneTip(\''+t.id+'\')">知道了，今天先这样</button></div>';
+    }
+    return '<div class="ec-tip" data-tip="'+t.id+'"><span class="ec-tip-ic">'+t.ic+'</span>'
+      +'<div class="ec-tip-body"><b>'+esc(t.t)+'</b><p>'+esc(t.d)+'</p>'+op+'</div></div>';
+  }
   function sleepForm(){
     const sleeps=(S.energyCare&&S.energyCare.sleeps)||{};
     const d=todayStr(), s=sleeps[d]||{};
@@ -276,17 +330,15 @@
       +'</div>'
       +'</div>'
       +'<div class="panel ec-panel">'
-      +'<h2>💡 整体建议</h2>'
-      +'<div class="ec-advice">'+tips.map(function(t){
-        return '<div class="ec-tip"><span class="ec-tip-ic">'+t.ic+'</span><div><b>'+esc(t.t)+'</b><p>'+esc(t.d)+'</p></div></div>';
-      }).join('')+'</div>'
+      +'<h2>💡 整体建议 <span class="hint" id="ecTipHint">'+adviceHint(tips)+'</span></h2>'
+      +'<div class="ec-advice" id="ecAdvice">'+tips.map(function(t){return adviceCard(t,vit,str,dates);}).join('')+'</div>'
       +'</div>'
       +'<div class="panel ec-panel">'
       +'<h2>🔍 加减分明细 <span class="hint">统计范围：'+dates[0]+' 至 '+dates[6]+'</span></h2>'
       +'<div class="ec-bd-cols"><div><h3>活力值构成（精神）</h3>'+breakdownTable(vit)+'</div><div><h3>体力值构成（身体）</h3>'+breakdownTable(str)+'</div></div>'
       +'<p class="ec-footnote">达成度＝近 7 天实际 / 周目标（封顶 120%）；睡眠无记录按基准 85% 处理。「影响」＝该项偏离基准 70 分后按权重折算的分值。</p>'
       +'</div>'
-      +'<div class="panel ec-panel">'
+      +'<div class="panel ec-panel" id="sleepFormAnchor">'
       +'<h2>😴 睡眠录入 <span class="hint">'+(ss?('近 '+ss.count+' 天有记录 · 平均得分 '+Math.round(ss.score)):'近 7 天暂无记录')+'</span></h2>'
       +sleepForm()
       +'</div>'
@@ -302,6 +354,46 @@
 
   // ---------- 交互 ----------
   window.ecSetRange=function(mode){ careRange=mode; renderEnergyCare(); };
+  // 找到建议元数据（重新生成一次当前建议列表，按 id 取）
+  function findTip(id){
+    const dates=weekDates();
+    const vit=computeScore(VITAL,dates), str=computeScore(STRENGTH,dates);
+    const all=makeAdvice(vit,str,dates);
+    // makeAdvice 已过滤已完成的；未找到说明它本就不在当前列表，仍允许标记完成
+    return all.filter(function(t){return t.id===id;})[0]||null;
+  }
+  window.ecDoneTip=function(id){
+    const tip=findTip(id);
+    const card=document.querySelector('#ecAdvice .ec-tip[data-tip="'+id+'"]');
+    // 滑动删除动画：先滑出，动画结束后落数据（track 类同步记录时间/成长值）
+    function commit(){
+      // 先标记当天完成，避免 addLifePractice 内部的 render 让建议重现
+      try{
+        S.energyCare=S.energyCare||{};S.energyCare.done=S.energyCare.done||{};
+        const d=todayStr(); if(!Array.isArray(S.energyCare.done[d]))S.energyCare.done[d]=[];
+        if(S.energyCare.done[d].indexOf(id)<0)S.energyCare.done[d].push(id);
+      }catch(e){}
+      try{
+        if(tip&&tip.act==='track'&&tip.key){
+          if(typeof addLifePractice==='function') addLifePractice(tip.key,tip.min);
+          else{ // 兜底：直接写复利轨道
+            S.lifeCompound=S.lifeCompound||{logs:[]};S.lifeCompound.logs=S.lifeCompound.logs||[];
+            S.lifeCompound.logs.push({id:'manual:'+Date.now()+':'+tip.key,key:tip.key,d:todayStr(),min:tip.min,src:'energy',a:(LIFE_TRACKS[tip.key]||{}).a||''});
+            if(typeof grant==='function')grant((LIFE_TRACKS[tip.key]||{}).a||'BODY',tip.min,false);
+          }
+        }
+      }catch(e){ console.warn('ecDoneTip action',e); }
+      try{ if(typeof save==='function')save(); }catch(e){}
+      renderEnergyCare();
+    }
+    if(card){ card.classList.add('ec-tip-out'); setTimeout(commit,320); }
+    else commit();
+  };
+  window.ecGoSleep=function(){
+    const el=document.getElementById('sleepFormAnchor')||document.getElementById('ecSleepDate');
+    if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+    setTimeout(function(){ const b=document.getElementById('ecBed'); if(b){try{b.focus();}catch(e){}} },380);
+  };
   // 入睡/起床填好后实时推算总时长（跨天自动 +1 天）
   window.ecAutoHours=function(){
     const g=id=>{const el=document.getElementById(id);return el?el.value.trim():'';};
