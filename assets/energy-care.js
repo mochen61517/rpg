@@ -244,15 +244,15 @@
     return '<div class="ec-sleep-form">'
       +'<div class="ec-sf-grid">'
       +'<label>日期<input type="date" id="ecSleepDate" value="'+d+'" onchange="ecLoadSleep()"></label>'
-      +'<label>入睡<input type="time" id="ecBed" value="'+val('bed')+'"></label>'
-      +'<label>起床<input type="time" id="ecWake" value="'+val('wake')+'"></label>'
+      +'<label>入睡<input type="time" id="ecBed" value="'+val('bed')+'" oninput="ecAutoHours()" onchange="ecAutoHours()"></label>'
+      +'<label>起床<input type="time" id="ecWake" value="'+val('wake')+'" oninput="ecAutoHours()" onchange="ecAutoHours()"></label>'
       +'<label>总时长(h)<input type="number" id="ecHours" step="0.1" min="0" max="24" value="'+val('hours')+'" placeholder="7.5"></label>'
       +'<label>深睡(h)<input type="number" id="ecDeep" step="0.1" min="0" max="24" value="'+val('deep')+'" placeholder="1.5"></label>'
       +'<label>清醒次数<input type="number" id="ecAwakeN" min="0" max="20" value="'+val('awakeN')+'" placeholder="1"></label>'
       +'<label>清醒时长(min)<input type="number" id="ecAwakeMin" min="0" max="300" value="'+val('awakeMin')+'" placeholder="10"></label>'
       +'</div>'
       +'<div class="ec-sf-actions"><button class="btn sm" onclick="ecSaveSleep()">💾 保存睡眠</button>'
-      +'<span class="hint">时长可由入睡/起床自动推算；深睡与清醒记录用于更精确的睡眠质量评分。</span></div>'
+      +'<span class="hint">填好入睡/起床后总时长会自动算出（跨天也能算）；深睡与清醒记录用于更精确的睡眠质量评分。</span></div>'
       +'</div>';
   }
 
@@ -302,6 +302,15 @@
 
   // ---------- 交互 ----------
   window.ecSetRange=function(mode){ careRange=mode; renderEnergyCare(); };
+  // 入睡/起床填好后实时推算总时长（跨天自动 +1 天）
+  window.ecAutoHours=function(){
+    const g=id=>{const el=document.getElementById(id);return el?el.value.trim():'';};
+    const bed=g('ecBed'),wake=g('ecWake'),hEl=document.getElementById('ecHours');
+    if(!hEl||!bed||!wake)return;
+    const toMin=t=>{const p=t.split(':');return (+p[0])*60+(+p[1]);};
+    let diff=toMin(wake)-toMin(bed); if(diff<=0)diff+=1440;
+    hEl.value=Math.round(diff/60*10)/10;
+  };
   window.ecLoadSleep=function(){
     const d=(document.getElementById('ecSleepDate')||{}).value; if(!d)return;
     const s=((S.energyCare&&S.energyCare.sleeps)||{})[d]||{};
