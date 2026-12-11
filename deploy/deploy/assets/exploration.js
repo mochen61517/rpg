@@ -76,7 +76,7 @@ function renderMonthPlanEdit(){
 function renderExplorationOverview(){
   const host=document.getElementById('longPracticeBox');if(!host)return;
   const rows=explorationTotals().filter(([,n])=>n>0);let section=document.getElementById('explorationOverview');if(!section){section=document.createElement('section');section.id='explorationOverview';host.append(section);}
-  section.innerHTML='<h2>探索 · 主题累计</h2><p class="hint">各期投入按主题累加，与长期练习分别统计。</p>'+(rows.length?rows.map(([title,n])=>'<div class="exploration-total"><span>'+escHtml(title)+'</span><strong>'+(n/60).toFixed(2)+'h</strong></div>').join(''):'<p class="hint">主题月记录投入后，会在这里按分类累计。</p>');
+  section.innerHTML='<h2>探索 · 主题累计</h2><p class="hint">各期投入按主题累加，含换主题前的历史记录；与主题月「本期」口径不同，与长期练习分别统计。</p>'+(rows.length?rows.map(([title,n])=>'<div class="exploration-total"><span>'+escHtml(title)+'</span><strong>'+(n/60).toFixed(2)+'h</strong></div>').join(''):'<p class="hint">主题月记录投入后，会在这里按分类累计。</p>');
 }
 
 function rerollExploration(cycleId){
