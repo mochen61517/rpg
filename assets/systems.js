@@ -1192,7 +1192,7 @@ function savePetProfile(i){
 }
 
 // ===== 重要日子 · 生日提醒 + 自动江湖委托 =====
-const BIRTHDAY_LEAD_DAYS = 3;     // 生日提前 N 天来信通知 + 安排江湖委托
+const BIRTHDAY_LEAD_DAYS = 14;    // 生日提前 N 天来信通知 + 安排江湖委托（v6.16.2 从 3 天放宽到 14 天，静态页只在加载时检查，窗口太窄几乎撞不上）
 // 阴历→阳历换算表（1900-2100，标准 lunarInfo，来源 solarlunar）
 const LUNAR_INFO=[0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x05ac0,0x0ab60,0x096d5,0x092e0,0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,0x092e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a4d0,0x0d150,0x0f252,0x0d520];
 function lunarLeapMonth(y){ return LUNAR_INFO[y-1900]&0xf; }
@@ -1249,28 +1249,50 @@ function birthdayQuestTitle(e){
   if(e.rel==='母亲') return '🎂 给妈妈的生日：做顿饭 / 买束花 / 视频通话';
   return '🎂 给'+e.name+'的生日：发一句祝福，约个见面';
 }
+// 生成一封生日来信 + 对应委托（force=true 时忽略窗口/去重，供手动「立即寄信」用）
+function birthdayMakeLetter(e, nowStr, force){
+  nowStr=nowStr||todayStr();
+  const occ=nextOccurrence(e, nowStr);
+  if(!force && (occ.daysLeft<0 || occ.daysLeft>BIRTHDAY_LEAD_DAYS)) return false;   // 仅临近窗口内（提前 N 天 ~ 当天）
+  const key=e.uid+'#'+occ.year;
+  const si=+e.uid.split('_')[1];
+  const storeObj = e.type==='pet' ? (S.pets||[])[si] : (S.birthdays||[])[si];
+  if(!force && storeObj && storeObj.remindKey===key) return false;                  // 今年已提醒过
+  if(storeObj) storeObj.remindKey=key;
+  const id='bdr_'+e.uid+'_'+occ.year;
+  const old=(S.birthdayReminders||[]).find(function(r){return r.id===id;});
+  const body=birthdayReminderText(e,occ);
+  if(old){ old.body=body; old.daysLeft=occ.daysLeft; old.read=false; }              // 手动重寄：复用同一封、重置为未读
+  else (S.birthdayReminders=S.birthdayReminders||[]).push({id:id,forName:e.name,rel:e.rel,type:e.type,solarDate:occ.solar,daysLeft:occ.daysLeft,body:body,year:occ.year,read:false,questId:'bdq_'+e.uid+'_'+occ.year});
+  const qid='bdq_'+e.uid+'_'+occ.year;
+  const quests=S.birthdayQuests=S.birthdayQuests||[];
+  if(!quests.some(function(q){return q.id===qid;})){
+    quests.push({id:qid,icon:'🎂',forName:e.name,rel:e.rel,type:e.type,title:birthdayQuestTitle(e),a:'MIND',xp:(e.type==='pet'?25:(e.name==='我自己'?30:25)),due:occ.solar,done:false,year:occ.year,bdayLabel:occ.label});
+  }
+  return true;
+}
 function birthdayCheck(nowStr){
   nowStr=nowStr||todayStr();
   let created=0;
   birthdayEntities().forEach(function(e){
-    const occ=nextOccurrence(e, nowStr);
-    if(occ.daysLeft<0 || occ.daysLeft>BIRTHDAY_LEAD_DAYS) return;   // 仅临近窗口内（提前 N 天 ~ 当天）
-    const key=e.uid+'#'+occ.year;
-    const si=+e.uid.split('_')[1];
-    const storeObj = e.type==='pet' ? (S.pets||[])[si] : (S.birthdays||[])[si];
-    if(storeObj && storeObj.remindKey===key) return;                // 今年已提醒过
-    if(storeObj) storeObj.remindKey=key;
-    const id='bdr_'+e.uid+'_'+occ.year;
-    (S.birthdayReminders=S.birthdayReminders||[]).push({id:id,forName:e.name,rel:e.rel,type:e.type,solarDate:occ.solar,daysLeft:occ.daysLeft,body:birthdayReminderText(e,occ),year:occ.year,read:false,questId:'bdq_'+e.uid+'_'+occ.year});
-    const qid='bdq_'+e.uid+'_'+occ.year;
-    const quests=S.birthdayQuests=S.birthdayQuests||[];
-    if(!quests.some(function(q){return q.id===qid;})){
-      quests.push({id:qid,icon:'🎂',forName:e.name,rel:e.rel,type:e.type,title:birthdayQuestTitle(e),a:'MIND',xp:(e.type==='pet'?25:(e.name==='我自己'?30:25)),due:occ.solar,done:false,year:occ.year,bdayLabel:occ.label});
-    }
-    created++;
+    if(birthdayMakeLetter(e,nowStr,false)) created++;
   });
   if(created) save();
   return created;
+}
+// 手动立即寄信（用户在生日卡片上点「此刻就寄」）
+function birthdaySendNow(uid){
+  const e=birthdayEntities().filter(function(x){return x.uid===uid;})[0];
+  if(!e) return;
+  if(birthdayMakeLetter(e,todayStr(),true)){
+    save(); render();
+    try{ celebrateTask('💌 已寄出给 '+e.name+' 的生日信'); }catch(err){}
+  }
+}
+// 标记生日来信为已读（由通知点击/用户主动触发，不在渲染时偷偷标记）
+function birthdayRead(id){
+  const r=(S.birthdayReminders||[]).find(function(x){return x.id===id;});
+  if(r && !r.read){ r.read=true; save(); try{ renderNotifications(); }catch(e){} }
 }
 function birthdayQuestRowsHtml(){
   const qs=(S.birthdayQuests||[]).filter(function(q){return !q.done;});
@@ -1302,7 +1324,6 @@ function renderBirthday(){
   const items=ents.map(function(e){
     return { e:e, occ:nextOccurrence(e, now) };
   }).sort(function(a,b){ return a.occ.daysLeft - b.occ.daysLeft; });
-  let anyUnread=false;
   let h='';
   items.forEach(function(it){
     const e=it.e;
@@ -1310,7 +1331,6 @@ function renderBirthday(){
     const qid='bdq_'+e.uid+'_'+occ.year;
     const q=(S.birthdayQuests||[]).find(function(x){return x.id===qid;});
     const rem=(S.birthdayReminders||[]).find(function(x){return x.id==='bdr_'+e.uid+'_'+occ.year;});
-    if(rem && !rem.read){ rem.read=true; anyUnread=true; }
     const cnt = occ.daysLeft===0?'🎉 今天！':('还有 '+occ.daysLeft+' 天');
     const icon = e.type==='pet'?'🐱':(e.rel==='自己'?'🎂':(e.rel==='父亲'?'👨':(e.rel==='母亲'?'👩':'💛')));
     const yrTag = occ.year>new Date(now+'T00:00:00').getFullYear() ? '（明年）' : '';
@@ -1320,18 +1340,24 @@ function renderBirthday(){
       +'<div class="bday-date">下一次生日：'+escapeHtml(occ.label)+yrTag+' · <b>'+cnt+'</b></div>';
     if(rem){
       card+='<div class="bday-letter">'+escapeHtml(rem.body).replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>')+'</p></div>';
+      card+='<div class="bday-letter-actions">'
+        +'<button class="btn xs ghost" onclick="birthdaySendNow(\''+e.uid+'\')">✉️ 再寄一次</button>'
+        +(rem.read?'<span class="bday-read-tag">已读</span>':'<button class="btn xs ghost" onclick="birthdayRead(\''+rem.id+'\')">✓ 标记已读</button>')
+        +'</div>';
     } else {
-      card+='<div class="bday-letter muted">生日临近（提前 '+BIRTHDAY_LEAD_DAYS+' 天）时会自动寄来一封信，并为你安排一份生日江湖委托。</div>';
+      card+='<div class="bday-letter muted">生日临近（提前 '+BIRTHDAY_LEAD_DAYS+' 天）时会自动寄来一封信，并为你安排一份生日江湖委托。等不及？可以直接寄一封信。</div>';
+      card+='<div class="bday-letter-actions"><button class="btn xs primary" onclick="birthdaySendNow(\''+e.uid+'\')">✉️ 此刻就寄一封信</button></div>';
     }
     if(q){
       card+='<div class="bday-quest-row"><span>🎂 '+escapeHtml(q.title)+'</span>'
         +'<button class="btn xs '+(q.done?'ghost':'primary')+'" onclick="birthdayQuestToggle(\''+q.id+'\')">'+(q.done?'已完成 ✓':'完成 +'+q.xp)+'</button></div>';
+    } else {
+      card+='<div class="bday-quest-row muted">📭 生日临近时会自动安排一份江湖委托</div>';
     }
     card+='</div></div>';
     h+=card;
   });
   el.innerHTML=h;
-  if(anyUnread){ try{ save(); }catch(e){} }
 }
 
 // —— ④ 江湖偶遇 ——

@@ -684,8 +684,11 @@
   .bday-letter.muted{background:var(--panel2);border-style:dashed;color:var(--dim);}
   .bday-letter p{margin:0 0 8px;}
   .bday-letter p:last-child{margin-bottom:0;}
+  .bday-letter-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:9px;}
+  .bday-read-tag{font-size:12px;color:var(--dim);}
   .bday-quest-row{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;}
   .bday-quest-row span{flex:1 1 auto;min-width:0;}
+  .bday-quest-row.muted{color:var(--dim);font-size:12px;}
   /* 生日江湖委托（在江湖委托 npc 页内） */
   .npcq.bday-quest-head{background:linear-gradient(180deg,rgba(212,168,75,.10),rgba(212,168,75,.03));border-color:rgba(212,168,75,.4);}
   .npcq.bday-quest{border-color:rgba(212,168,75,.3);}
