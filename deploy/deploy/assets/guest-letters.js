@@ -535,17 +535,26 @@ function guestPick(kind){
   return null;
 }
 
+// 信库签名：扩充/更换周信库后，让本周“尚未接受”的信重新按新库抽取。
+// 已接受的信保留（属性与回执已发放，重抽会导致重复领取）；日信不参与此检测。
+function guestLibSig(kind){
+  return (GUEST_LETTERS[kind]||[]).map(x=>x.id).join('|');
+}
 function guestCurrent(kind){
   const g=ensureGuestLetters(),slot=g[kind];
   const key=kind==='day'?todayStr():guestWeekKey();
-  if(slot.date!==key||!slot.id||!slot.status){
+  const sig=guestLibSig(kind);
+  const libChanged = kind==='week' && slot.sig!==sig && slot.status!=='accepted';
+  if(slot.date!==key||!slot.id||!slot.status||libChanged){
     const pick=guestPick(kind);
     slot.date=key; slot.id=pick?pick.id:''; slot.status=pick?'pending':'skipped';
+    if(kind==='week') slot.sig=sig;
   }
   const letter=(GUEST_LETTERS[kind]||[]).find(x=>x.id===slot.id);
   if(!letter||g.blocked.indexOf(letter.id)>=0){
     const pick=guestPick(kind);
     slot.id=pick?pick.id:''; slot.status=pick?'pending':'skipped';
+    if(kind==='week') slot.sig=sig;
   }
   return (GUEST_LETTERS[kind]||[]).find(x=>x.id===slot.id)||null;
 }
