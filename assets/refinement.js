@@ -2,7 +2,7 @@
 let memoryEntryKind='fragment';
 function selectMemoryEntry(kind){
   memoryEntryKind=kind;
-  switchTimeMemoryTab(kind==='letter'?'capsule':'fragments',false);
+  if(typeof switchTimeMemoryTab==='function') switchTimeMemoryTab(kind==='letter'?'capsule':'fragments',false);
 }
 function setupMemoryEntry(){
   const slot=document.getElementById('tmEditorSlot');if(!slot)return;
@@ -62,9 +62,9 @@ function ensurePracticalNpcTasks(){
 
 function setupMemoryTabs(){
   const tabs=document.getElementById('tmTabs');if(!tabs)return;
-  switchTimeMemoryTab(S.uiPrefs?.memoryTab||'diary',true,false);
+  if(typeof switchTimeMemoryTab==='function') switchTimeMemoryTab(S.uiPrefs?.memoryTab||'diary',true,false);
 }
 // 兼容旧调用：旧三 tab 已升级为「时间记忆」四 tab
 function switchMemoryTab(tab,adjustEditor=true,persist=true){
-  switchTimeMemoryTab(tab,adjustEditor,persist);
+  if(typeof switchTimeMemoryTab==='function') switchTimeMemoryTab(tab,adjustEditor,persist);
 }
