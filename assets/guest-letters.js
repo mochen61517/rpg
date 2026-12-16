@@ -158,11 +158,19 @@ function guestWeekKey(dateStr){
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
 }
 
+// 用「距 epoch 的天数」做轮转序号：日信相邻差 1 天、周信相邻差 7 天，
+// 与池长 12 / 8 互质，保证相邻周期必不同且能轮遍全部；旧的 FNV 取模会因日期低位模式连续撞车。
 function guestPickIndex(poolLen,seedStr){
-  let h=2166136261>>>0;
+  if(!(poolLen>0))return 0;
   const s=String(seedStr||'');
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if(m){
+    const day=Math.floor(Date.UTC(+m[1],+m[2]-1,+m[3])/86400000);
+    return ((day%poolLen)+poolLen)%poolLen;
+  }
+  let h=2166136261>>>0;
   for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; }
-  return poolLen>0 ? (h%poolLen) : 0;
+  return h%poolLen;
 }
 
 // 当日/当周固定一封；若该 id 被拉黑，顺延到下一个未拉黑的。
