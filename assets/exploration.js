@@ -1,5 +1,5 @@
 /* Exploration is stored separately from long-term practice and legacy monthly plans. */
-const EXPLORATION_THEMES=['积极心理学','法律','摇滚民谣','古典乐','乐器','健身解剖','经济学','金融','佛学','道教','基督教','人物传记','哲学','英语','粤语','日语'];
+const EXPLORATION_THEMES=['积极心理学','法律','摇滚民谣','古典乐','乐器','健身解剖','经济学','金融','佛学','道教','基督教','人物传记','哲学','英语','粤语','日语','经典电影','经典话剧歌剧','经典文学'];
 const EXPLORATION_OPTIONS=[['book','读一本相关书籍'],['video1','看一段相关科普视频'],['video2','再看一段相关科普视频'],['film','看一部职业相关电影']];
 let explorationPeriod='';
 function explorationStore(){S.exploration||={cycles:[]};return S.exploration;}
