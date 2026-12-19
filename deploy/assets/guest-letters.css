@@ -26,6 +26,9 @@
 .gl-followup{margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--panel2);font-size:12px;color:var(--t-body);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .gl-followup .text-action{margin-left:auto}
 .gl-followup .text-action+.text-action{margin-left:0}
+.gl-status-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.gl-status-row .gl-status{margin-top:0}
+.gl-status-row .btn{font-size:12.5px}
 .gl-status{margin-top:14px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:9px;display:inline-block}
 .gl-status.gl-accepted{color:var(--c-tab2);background:rgba(58,158,122,.10)}
 .gl-status.gl-declined{color:var(--t-note);background:var(--panel2)}

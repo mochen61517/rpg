@@ -2788,6 +2788,30 @@ function guestDecline(kind){
   save(); render();
 }
 
+// 撤回已接下/已婉拒：属性经验扣回、经验流水与回执移除、拉黑解除、回到待回应。
+function guestUndo(kind){
+  const g=ensureGuestLetters(),letter=guestCurrent(kind),slot=g[kind];
+  if(!letter)return;
+  const st=slot.status;
+  if(st!=='accepted'&&st!=='declined')return;
+  if(st==='accepted'){
+    grant(letter.attr,letter.xp,true);           // 与发放时用同一加成系数扣回
+    const prefix='💌 接受 '+letter.who+' 的来信';
+    if(Array.isArray(S.history)){
+      for(let i=S.history.length-1;i>=0;i--){
+        if(String(S.history[i].text||'').indexOf(prefix)===0){ S.history.splice(i,1); break; }
+      }
+    }
+  }
+  const hi=(g.history||[]).findIndex(h=>h.id===letter.id&&h.status===st);
+  if(hi>=0)g.history.splice(hi,1);
+  const bi=g.blocked.indexOf(letter.id);
+  if(bi>=0)g.blocked.splice(bi,1);               // 婉拒后点过「不再收到」也一并解除
+  delete g.seenFeedback[letter.id];
+  slot.status='pending';
+  save(); render();
+}
+
 function guestBlock(id,keepGetting){
   const g=ensureGuestLetters();
   const i=g.blocked.indexOf(id);
@@ -2815,7 +2839,9 @@ function guestLetterCard(letter,kind){
       +'<button class="btn sm ghost" onclick="guestDecline(\''+kind+'\')">婉拒</button></div>';
   }else{
     const label=st==='accepted'?'已接下 · 属性 +'+letter.xp:(st==='declined'?'已婉拒':'今日无信');
-    actions='<div class="gl-status gl-'+st+'">'+label+'</div>';
+    actions='<div class="gl-status-row"><div class="gl-status gl-'+st+'">'+label+'</div>'
+      +((st==='accepted'||st==='declined')?'<button class="btn sm ghost" onclick="guestUndo(\''+kind+'\')">↩ 撤回</button>':'')
+      +'</div>';
   }
   // 婉拒后询问是否继续收信（与 status 无关，独立显示）
   if(g.seenFeedback[letter.id]==='asked'){
