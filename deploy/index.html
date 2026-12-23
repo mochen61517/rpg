@@ -3,29 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>人生修行录 · v6.25.0</title>
-<link rel="stylesheet" href="assets/life-rpg.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/experience.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/settings.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/clarity.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/hierarchy.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/priority.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/lightweight.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/refinement.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/goals.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/exploration.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/layout.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/typography.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/visual-system.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/time-memory.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/guest-letters.css?v=20261223-2356">
-<link rel="stylesheet" href="assets/energy-care.css?v=20261223-2356">
+<title>人生修行录 · v6.26.0</title>
+<link rel="stylesheet" href="assets/life-rpg.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/experience.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/settings.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/clarity.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/hierarchy.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/priority.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/lightweight.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/refinement.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/goals.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/exploration.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/layout.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/typography.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/visual-system.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/time-memory.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/guest-letters.css?v=20261224-0001">
+<link rel="stylesheet" href="assets/energy-care.css?v=20261224-0001">
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-t">人生修行录<span>v6.25.0 · 生活复利</span></div>
+      <div class="brand-t">人生修行录<span>v6.26.0 · 生活复利</span></div>
     </div>
     <nav class="nav">
       <a class="navitem cur" data-page="dashboard" onclick="showPage('dashboard')">🏠 仪表盘</a>
@@ -423,47 +423,56 @@
       <div id="st-calendar-pane" style="display:none"><div class="panel"><div id="calendarRoot"></div></div></div>
       <!-- ===== 今日行动 ===== -->
       <div id="st-action-pane">
-        <div class="panel today-cockpit today-detail-cockpit" id="todayDetailCockpit"></div>
-      <!-- 「生活碎片」面板由 systems.js 动态插入到 todayDetailCockpit 之前（页面最顶部，主线上方） -->
-      <div class="panel">
-        <h2>🌙 今日小习惯</h2>
-        <div class="subh">只打勾、不计时 <span class="tip" data-tip="羽毛球/力量/拉伸/阅读等计时项，请在上方「复利轨道」直接填时间">ⓘ</span></div>
-        <div id="dailyList"></div>
-        <div class="addrow">
-          <input type="text" id="dText" placeholder="新日常任务…">
-          <select id="dAttr" title="经验值归属"></select>
-          <input type="number" id="dXp" value="10" min="1" title="XP" style="width:60px">
-          <button class="btn sm" onclick="addQuest('daily')">+ 添加</button>
-          <span class="hint" style="padding:0">记录明日 todo 习惯完成时固定灵台 +10 XP</span>
+        <div class="tabbar at-tabs" id="atTabs">
+          <button class="tab on" data-at="time" onclick="switchActionTab('time')">⏱️ 时间投入</button>
+          <button class="tab" data-at="habit" onclick="switchActionTab('habit')">🌙 生活习惯</button>
+          <button class="tab" data-at="task" onclick="switchActionTab('task')">✅ 待办任务</button>
         </div>
-        <div class="suppwrap">
-          <div class="subh">💊 每日补剂 <span class="tip" data-tip="勾选已服用，每日重置">ⓘ</span></div>
-          <div id="suppList"></div>
-          <div class="addrow">
-            <input type="text" id="sText" placeholder="新补剂…">
-            <select id="sAttr"></select>
-            <input type="number" id="sXp" value="5" min="1" title="XP">
-            <button class="btn sm" onclick="addQuest('supps')">+ 添加</button>
+        <div id="at-time-pane">
+          <div class="panel today-cockpit today-detail-cockpit" id="todayDetailCockpit"></div>
+        </div>
+        <div id="at-habit-pane" style="display:none">
+          <div class="panel">
+            <h2>🌙 今日小习惯</h2>
+            <div class="subh">只打勾、不计时 <span class="tip" data-tip="羽毛球/力量/拉伸/阅读等计时项，请在「时间投入」的复利轨道里直接填时间">ⓘ</span></div>
+            <div id="dailyList"></div>
+            <div class="addrow">
+              <input type="text" id="dText" placeholder="新日常任务…">
+              <select id="dAttr" title="经验值归属"></select>
+              <input type="number" id="dXp" value="10" min="1" title="XP" style="width:60px">
+              <button class="btn sm" onclick="addQuest('daily')">+ 添加</button>
+              <span class="hint" style="padding:0">记录明日 todo 习惯完成时固定灵台 +10 XP</span>
+            </div>
+            <div class="suppwrap">
+              <div class="subh">💊 每日补剂 <span class="tip" data-tip="勾选已服用，每日重置">ⓘ</span></div>
+              <div id="suppList"></div>
+              <div class="addrow">
+                <input type="text" id="sText" placeholder="新补剂…">
+                <select id="sAttr"></select>
+                <input type="number" id="sXp" value="5" min="1" title="XP">
+                <button class="btn sm" onclick="addQuest('supps')">+ 添加</button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-      <!-- 今日任务：独立色块，置于「每日补剂」之后 -->
-      <div class="panel today-task-panel">
-        <div class="subh">待办任务 <span class="tip" data-tip="临时任务·可加截止日期与经验值·完成即隐藏·未完持续显示">ⓘ</span></div>
-        <div id="dayTaskList"></div>
-        <div class="addrow">
-          <input type="text" id="dayTaskText" placeholder="加一个今日任务…（如 去按摩）">
-          <select id="dayTaskAttr" title="经验值归属属性"></select>
-          <input type="date" id="dayTaskDue" title="最晚完成日期（可选）" aria-label="最晚完成日期">
-          <input type="number" id="dayTaskXp" value="10" min="1" title="完成经验值 XP（默认10）" style="width:60px">
-          <button class="btn xs" onclick="addDayTask()">添加</button>
+        <div id="at-task-pane" style="display:none">
+          <div class="panel today-task-panel">
+            <div class="subh">待办任务 <span class="tip" data-tip="临时任务·可加截止日期与经验值·完成即隐藏·未完持续显示">ⓘ</span></div>
+            <div id="dayTaskList"></div>
+            <div class="addrow">
+              <input type="text" id="dayTaskText" placeholder="加一个今日任务…（如 去按摩）">
+              <select id="dayTaskAttr" title="经验值归属属性"></select>
+              <input type="date" id="dayTaskDue" title="最晚完成日期（可选）" aria-label="最晚完成日期">
+              <input type="number" id="dayTaskXp" value="10" min="1" title="完成经验值 XP（默认10）" style="width:60px">
+              <button class="btn xs" onclick="addDayTask()">添加</button>
+            </div>
+            <div class="hint" style="margin-top:8px">睡前想规划明天的事？填一句直接点「添加」即可，默认记到「灵台」+10 XP（可点 ✎ 改分类/经验值）。</div>
+          </div>
         </div>
-        <div class="hint" style="margin-top:8px">睡前想规划明天的事？填一句直接点「添加」即可，默认记到「灵台」+10 XP（可点 ✎ 改分类/经验值）。</div>
-      </div>
       <!-- 江湖委托 / WEEKLY CHRONICLE / 周报月报 已移至江湖榜左栏与本周卷册子tab -->
       </div>
 
-      <!-- ===== 精力管理（v6.25.0） ===== -->
+      <!-- ===== 精力管理（v6.26.0） ===== -->
       <div id="st-energy-pane" style="display:none">
         <div id="energyCareRoot"></div>
       </div>
@@ -823,22 +832,22 @@
   <div id="pwdHint"></div>
 </div>
 
-<script defer src="assets/xlsx.full.min.js?v=20261223-2356"></script>
-<script src="assets/core-state.js?v=20261223-2356"></script>
-<script src="assets/tasks-render.js?v=20261223-2356"></script>
-<script src="assets/npc-stories.js?v=20261223-2356"></script>
-<script src="assets/calendar.js?v=20261223-2356"></script>
-<script src="assets/clarity.js?v=20261223-2356"></script>
-<script src="assets/interaction.js?v=20261223-2356"></script>
-<script src="assets/settings.js?v=20261223-2356"></script>
-<script src="assets/hierarchy.js?v=20261223-2356"></script>
-<script src="assets/lightweight.js?v=20261223-2356"></script>
-<script src="assets/refinement.js?v=20261223-2356"></script>
-<script src="assets/goals.js?v=20261223-2356"></script>
-<script src="assets/exploration.js?v=20261223-2356"></script>
-<script src="assets/systems.js?v=20261223-2356"></script>
-<script src="assets/time-memory.js?v=20261223-2356"></script>
-<script src="assets/guest-letters.js?v=20261223-2356"></script>
-<script src="assets/energy-care.js?v=20261223-2356"></script>
+<script defer src="assets/xlsx.full.min.js?v=20261224-0001"></script>
+<script src="assets/core-state.js?v=20261224-0001"></script>
+<script src="assets/tasks-render.js?v=20261224-0001"></script>
+<script src="assets/npc-stories.js?v=20261224-0001"></script>
+<script src="assets/calendar.js?v=20261224-0001"></script>
+<script src="assets/clarity.js?v=20261224-0001"></script>
+<script src="assets/interaction.js?v=20261224-0001"></script>
+<script src="assets/settings.js?v=20261224-0001"></script>
+<script src="assets/hierarchy.js?v=20261224-0001"></script>
+<script src="assets/lightweight.js?v=20261224-0001"></script>
+<script src="assets/refinement.js?v=20261224-0001"></script>
+<script src="assets/goals.js?v=20261224-0001"></script>
+<script src="assets/exploration.js?v=20261224-0001"></script>
+<script src="assets/systems.js?v=20261224-0001"></script>
+<script src="assets/time-memory.js?v=20261224-0001"></script>
+<script src="assets/guest-letters.js?v=20261224-0001"></script>
+<script src="assets/energy-care.js?v=20261224-0001"></script>
 </body>
 </html>

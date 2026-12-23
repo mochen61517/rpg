@@ -21,8 +21,8 @@ function clarityWrap(node,title,key){
   const sum=document.createElement('summary');sum.textContent=title;node.before(fold);fold.append(sum,node);
 }
 function setupClarity(){
-  const cockpit=document.getElementById('todayDetailCockpit'),tasks=document.querySelector('#st-action-pane .today-task-panel');
-  if(cockpit&&tasks&&cockpit.nextElementSibling!==tasks)document.getElementById('st-action-pane').append(tasks);
+  const taskPane=document.getElementById('at-task-pane'),tasks=document.querySelector('#st-action-pane .today-task-panel');
+  if(taskPane&&tasks&&tasks.parentElement!==taskPane)taskPane.append(tasks);
   clarityWrap(document.querySelector('.xp-ledger'),'修为账本 · 查看奖励明细','xp');
   const energy=document.getElementById('page-energy');
   if(energy)Array.from(energy.children).filter(n=>n.classList.contains('panel')).forEach(n=>clarityWrap(n,'身体指标 · 需要时更新','body-metrics'));

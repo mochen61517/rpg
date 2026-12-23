@@ -43,7 +43,7 @@ function setupRefinement(){
     card.innerHTML='<img src="assets/pet-mudan.jpg" alt="牡丹"><div><div class="pet-name">牡丹</div><div class="pet-meta">母猫 · 英短 · 约 '+petAgeInfo(mudan).catYears+' 岁</div></div>';pets.append(card);
   }
   document.getElementById('growthSubjectivity')?.remove();
-  const tasks=document.querySelector('#st-action-pane .today-task-panel');if(tasks)document.getElementById('st-action-pane').append(tasks);
+  const tasks=document.querySelector('#st-action-pane .today-task-panel'),taskPane=document.getElementById('at-task-pane');if(tasks&&taskPane&&tasks.parentElement!==taskPane)taskPane.append(tasks);
   document.getElementById('activeCommissions')?.remove();
 }
 const PRACTICAL_NPC_TASKS={

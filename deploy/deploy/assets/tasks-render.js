@@ -3305,6 +3305,20 @@ function currentPage(){
   return cur ? cur.id.replace(/^page-/, '') : 'dashboard';
 }
 
+// 今日行动页内二级 tab：时间投入 / 生活习惯 / 待办任务（v6.26.0）
+function switchActionTab(tab){
+  if(!['time','habit','task'].includes(tab)) tab='time';
+  if(typeof S==='object' && S) S.actionTab=tab;
+  document.querySelectorAll('#atTabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.at===tab));
+  const panes={time:'at-time-pane',habit:'at-habit-pane',task:'at-task-pane'};
+  Object.keys(panes).forEach(function(k){
+    const el=document.getElementById(panes[k]);
+    if(el) el.style.display=(k===tab?'block':'none');
+  });
+  try{ trackUsage('tab','今日行动:'+tab); }catch(e){}
+  try{ save(); }catch(e){}
+}
+
 // 短期任务页内 tab 切换：今日行动 / 江湖榜 / 本周卷册
 // resetSub=true 表示用户主动点击「江湖榜」父 tab，需把嵌套子 tab 重置到第一个（日榜）
 // autoSub 为自动定位的子 tab（如 'npc'/'my'），优先级低于 resetSub
@@ -3324,6 +3338,7 @@ function switchShortTaskTab(tab, resetSub, autoSub){
   if(energyPane)energyPane.style.display=tab==='energy'?'block':'none';
   if(tab==='calendar')renderCalendar();
   if(tab==='energy'){ try{ renderEnergyCare(); }catch(e){ console.warn('energyCare',e); } }
+  if(tab==='action'){ try{ switchActionTab(S.actionTab||'time'); }catch(e){} }
   trackUsage('tab','短期任务:'+tab);
   document.querySelectorAll('#stTabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.st===tab));
   if(tab==='jianghu'){

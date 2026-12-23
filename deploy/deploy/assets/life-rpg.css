@@ -1508,7 +1508,12 @@ html[data-theme="dark"] .ledger-cat-bar div{background:var(--career);}
 .jr-tabs .tab.on::before,
 #ltTabs .tab.on::before{ content:''; position:absolute; left:10px; top:50%; transform:translateY(-50%); width:4px; height:16px; border-radius:4px; background:#fff; }
 /* 二级 tab：浅绿底+深绿字小 chip，13px */
-.jh-tabs .tab.on{ background:rgba(47,158,120,.12); color:#237a5c; border-color:rgba(47,158,120,.45); font-weight:700; box-shadow:none; }
+.jh-tabs .tab.on,
+.at-tabs .tab.on{ background:rgba(47,158,120,.12); color:#237a5c; border-color:rgba(47,158,120,.45); font-weight:700; box-shadow:none; }
+/* 今日行动二级 tab：比一级更小的 chip，用下边框与一级分层 */
+.tabbar.at-tabs{ background:transparent; border-radius:0; border-bottom:1px solid var(--line); padding:0 0 8px; margin-bottom:14px; }
+.tabbar.at-tabs .tab{ font-size:13px; min-height:34px; padding:6px 14px; border-radius:16px; }
+.tabbar.at-tabs .tab.on{ box-shadow:none; }
 .lt-form{ display:flex; flex-direction:column; gap:4px; }
 .lt-lab{ font-size:12px; color:var(--dim); margin-top:8px; }
 .lt-ta{ width:100%; min-height:60px; resize:vertical; padding:9px 11px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--txt); font-family:inherit; font-size:13px; box-sizing:border-box; }
