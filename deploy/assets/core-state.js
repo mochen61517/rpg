@@ -114,7 +114,7 @@ const ATTRS = {
 // v6.22 今日主线一级标签分组（展示层正交维度，不改 ATTRS 四属性/成长值）
 const TRACK_GROUPS = {
   expression:{ic:'✍️',n:'食伤输出',wx:'食伤·泄秀',desc:'写/说/唱/弹/录，表达本身就是泄秀',keys:['content','singing','piano']},
-  wealth:{ic:'💰',n:'财富管理',wx:'财·稳健',desc:'职业发展 / AI提效 / 理财研究',keys:['career','ai']},
+  wealth:{ic:'💰',n:'财富管理',wx:'财·稳健',desc:'职业发展 / AI提效 / 理财分析',keys:['career','ai','finance']},
   health:{ic:'💪',n:'健康管理',wx:'水金·养护',desc:'力量 / 拉伸 / 羽毛球 / 冥想 / 瑜伽游泳',keys:['strength','stretch','badminton','meditation']},
   learning:{ic:'📖',n:'学习输入',wx:'印·滋养',desc:'阅读 / 播客 / 纪录片 / 电影',keys:['reading']}
 };
@@ -123,9 +123,9 @@ const WATCH_RULES = [
   {id:'expression',n:'食伤表达',ic:'✍️',keys:['content','singing','piano'],min:10,days:2,
     taskIds:['jh_output_line','jh_output_publish'],
     tip:'没让表达出来。今天写一小段、唱一首，或弹一个乐句就够——不必成品，只为不憋着。'},
-  {id:'wealth',n:'理财规划',ic:'💰',keys:[],min:10,days:2,
+  {id:'wealth',n:'理财规划',ic:'💰',keys:['finance'],min:10,days:2,
     taskIds:['jh_finance_review','jh_finance_study'],
-    tip:'没碰到财务。过一眼账目、记一笔收支，或看十分钟理财研究，让「财」保持流动。'},
+    tip:'没碰到财务。过一眼账目、记一笔收支，或做十分钟理财分析，让「财」保持流动。'},
   {id:'watergold',n:'水金养护（拉伸/冥想）',ic:'💧',keys:['stretch','meditation'],min:10,days:2,
     taskIds:['jh_quiet10','jh_meditation10'],
     tip:'没给身体做水金养护。拉伸十分钟、安静待一会儿，降降木火燥气。'}

@@ -1879,6 +1879,7 @@ html[data-theme="dark"] .ledger-cat-bar div{background:var(--career);}
   .tm-group-wx{font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(63,169,191,.14);color:var(--accent)}
   .tm-group-desc{font-size:11px;color:var(--dim)}
   .tm-group .lc-ic-row{margin-bottom:0}
+  .tm-group .lc-expand{margin:12px 0 2px}
   @media(max-width:640px){.tm-group{padding:10px}}
   .tm-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
     border:1px solid var(--line);background:var(--panel2);color:var(--dim);cursor:pointer;font-size:13px;

@@ -2123,6 +2123,12 @@ function renderTodayCockpit(force){
       +(m?'<button class="btn xs ghost lc-undo" onclick="undoLastLifePractice(\''+k+'\')" title="仅撤销当天最近一次手动记录">撤销上次</button>':'')
       +'</div>'+(m?'<details class="hint"><summary>更多记录操作</summary><button class="btn ghost" onclick="confirmClearLifeToday(\''+k+'\')">清除当天手动记录</button></details>':'')+'</div>';
   })():'';
+  // 时间录入卡片跟随当前选中的分组，插在该组 chip 行下面，不再统一堆到页面最底
+  let expandPlaced=false;
+  const expandIn=function(ks){
+    if(_lcOpenTrack && ks.indexOf(_lcOpenTrack)>=0){ expandPlaced=true; return expandHtml; }
+    return '';
+  };
   const groupHtml=(typeof TRACK_GROUPS!=='undefined')?(function(){
         const G=TRACK_GROUPS, used={}, out=[];
         for(const gid in G){ if(!G.hasOwnProperty(gid)) continue;
@@ -2134,14 +2140,19 @@ function renderTodayCockpit(force){
             +'<span class="tm-group-n">'+escHtml(G[gid].n)+'</span>'
             +(G[gid].wx?'<span class="tm-group-wx">'+escHtml(G[gid].wx)+'</span>':'')
             +'<span class="tm-group-desc">'+escHtml(G[gid].desc||'')+'</span></div>'
-            +'<div class="lc-ic-row">'+ks.map(chip).join('')+'</div></div>');
+            +'<div class="lc-ic-row">'+ks.map(chip).join('')+'</div>'
+            +expandIn(ks)
+            +'</div>');
         }
         const rest=live.filter(function(k){return !used[k];});
         if(rest.length) out.push('<div class="tm-group" data-group="other">'
           +'<div class="tm-group-head"><span class="tm-group-ic">✦</span><span class="tm-group-n">自定主线</span></div>'
-          +'<div class="lc-ic-row">'+rest.map(chip).join('')+'</div></div>');
+          +'<div class="lc-ic-row">'+rest.map(chip).join('')+'</div>'
+          +expandIn(rest)
+          +'</div>');
         return '<div class="tm-groups">'+out.join('')+'</div>';
-      })():'<div class="lc-ic-row">'+live.map(chip).join('')+'</div>';
+      })():'<div class="lc-ic-row">'+live.map(chip).join('')+'</div>'+expandHtml;
+  if(typeof TRACK_GROUPS==='undefined') expandPlaced=true;
   const dateBarHtml='<div class="tm-recbar">'
     +'<span class="reclabel">记录于</span>'
     +'<input id="recDate" type="date" class="recinput" value="'+(REC_DATE||todayStr())+'" onchange="setRecDate(this.value)">'
@@ -2181,7 +2192,7 @@ function renderTodayCockpit(force){
     +dateBarHtml
     +'<div class="tm-light-tip" id="tmLightTip">今日重点 '+sel.length+' 项 · 点选练习后记录时间或设置重点</div>'
     +groupHtml
-    +expandHtml
+    +(expandPlaced?'':expandHtml)
     +'<div class="tm-foot">'
     +(sel.length?' <button class="btn xs ghost" onclick="clearTodayMain()">清空重选</button>':'')+'</div>';
   detail.dataset.init='1';
