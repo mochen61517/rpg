@@ -2913,7 +2913,7 @@ function renderCore(){
   renderEnergyPage();
   renderWishes();
   renderTrendCard();
-  try{ renderEnergy(); renderLiunian(); renderDayun(); renderNpc(); renderNpcRelics(); }catch(e){ console.warn('v5.17 render',e); }
+  try{ renderEnergy(); renderLiunian(); renderDayun(); renderNpc(); }catch(e){ console.warn('v5.17 render',e); }
   // v6.14.0 江湖榜已升级为故人来信；旧榜渲染保留定义但不调用（旧深链由 switchJianghuTab 兜底）
   try{ renderGuestAll(); }catch(e){ console.warn('guest letters',e); }
   try{ if(typeof renderLifeCompound==='function') renderLifeCompound(); }catch(e){ console.warn('life compound',e); }
@@ -3033,8 +3033,8 @@ function renderXpLedger(){
 }
 function renderLoot(){
   // v5.51.20 装备库已移除；嘉奖箱渲染在修行成长页【嘉奖箱】tab 的 #rewardList
+  // v6.27.0 故人信物展示已移除，NPC 专属事件与奖励仍保留
   renderRewards();
-  renderNpcRelics();
   renderXpLedger();
 }
 // v5.51.20 修行成长页三合一 tab：长期复利轨道 / 人生愿望 / 嘉奖箱
@@ -3062,7 +3062,7 @@ function layoutJourney(){
   if(_jrLaidOut) return;
   try{ relocateJourneyPanes(); }catch(e){ console.warn('relocate journey',e); }
   const map={
-    profile:['jpProfile','jpPet','jpBirthday','jpDemon','jpLoot'],
+    profile:['jpProfile','jpPet','jpBirthday','jpDemon'],
     destiny:['jpLiunian','jpDayun','jpBazi','jpXiuwei']
   };
   Object.keys(map).forEach(k=>{

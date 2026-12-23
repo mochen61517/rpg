@@ -2267,8 +2267,7 @@ function reorganizeDetailPages(){
     if(garden) garden.insertAdjacentElement('afterend',xp);
   }
   // 技能树已移除：升级打怪改为按复利轨道总时长点亮武侠境界
-  // v5.51.20 嘉奖箱已并入修行成长页【嘉奖箱】tab；装备库功能移除（角色设定的故人信物已承载故事收藏诉求）
-  move('loot','故人信物','journey');
+  // v5.51.20 嘉奖箱已并入修行成长页【嘉奖箱】tab；装备库、故人信物展示均已移除，无需再迁移面板
   detailGroup('journey','🗺️ 人生足迹','旅行地图、目标与远方来信',[
     document.querySelector('#page-map > .lifemap')
   ]);

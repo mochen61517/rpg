@@ -236,7 +236,7 @@ function resolveNpcEvent(pid,choice){
   if(!S.npcRelics.includes(e.relic.id)) S.npcRelics.push(e.relic.id);
   const rel=npcRel(pid); rel.xp=(rel.xp||0)+1; rel.done=(rel.done||0)+1;
   S.bonusXP=(S.bonusXP||0)+20; addHist('🧿【'+p.n+'】'+e.title+'：'+c.t+' · 获得「'+e.relic.name+'」 +20 XP',20);
-  closeNpcEvent(); save(); render(); celebrateTask(e.relic.ic+' 获得故人信物：'+e.relic.name);
+  closeNpcEvent(); save(); render(); celebrateTask(e.relic.ic+' 留念：'+e.relic.name);
 }
 function nextAdvancedNpcEvent(pid,xp){for(const lv of [6,10])if(xp>=lv&&!S.npcEvents[pid+'_'+lv])return {lv,e:NPC_ADV_EVENTS[pid]&&NPC_ADV_EVENTS[pid][lv]};return null;}
 function openAdvancedNpcEvent(pid,lv){
@@ -251,6 +251,7 @@ function openJointNpcEvent(){
   if(S.npcEvents.joint_four||!NPCS.every(p=>S.npcEvents[p.id]))return;const body=document.getElementById('npcEventBody'),mask=document.getElementById('npcEventMask'),e=NPC_JOINT_EVENT;if(!body||!mask)return;body.innerHTML='<div class="st-kicker">🏮 四方故人 · 联动事件</div><div class="st-title">'+e.title+'</div><div class="ne-scene">'+e.scene+'</div><div class="ne-choices">'+e.choices.map((c,i)=>'<button class="ne-choice" onclick="resolveJointNpcEvent('+i+')"><b>'+c.t+'</b><span>'+c.d+'</span></button>').join('')+'</div>';mask.style.display='flex';
 }
 function resolveJointNpcEvent(choice){const e=NPC_JOINT_EVENT,c=e.choices[choice];if(!c||S.npcEvents.joint_four)return;S.npcEvents.joint_four={choice,ts:new Date().toISOString().slice(0,16).replace('T',' ')};S.bonusXP=(S.bonusXP||0)+35;addHist('🏮【四方故人】'+e.title+'：'+c.t+' +35 XP',35);closeNpcEvent();save();render();celebrateTask('🏮 四盏灯，照见同一段路');}
+// v6.27.0 故人信物展示已移除：下方函数仅为兼容旧重构验证脚本保留定义，页面渲染链不再调用；容器不存在时直接返回。
 function renderNpcRelics(){
   const el=document.getElementById('npcRelicBox'); if(!el)return; const owned=S.npcRelics||[];
   const rows=NPCS.map(p=>({p,e:NPC_EVENTS[p.id]})).filter(x=>x.e && owned.includes(x.e.relic.id));
