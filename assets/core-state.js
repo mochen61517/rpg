@@ -111,6 +111,25 @@ const ATTRS = {
   MIND:{name:'灵台',color:'var(--mind)',icon:'🎹',desc:'心性修行 · 琴歌 / 阅读 / 沉浸'},
   LIFE:{name:'生活',color:'var(--life)',icon:'🏠',desc:'烟火日常 · 家务 / 收纳 / 琐事 / 生活小确幸'},
 };
+// v6.22 今日主线一级标签分组（展示层正交维度，不改 ATTRS 四属性/成长值）
+const TRACK_GROUPS = {
+  expression:{ic:'✍️',n:'食伤输出',wx:'食伤·泄秀',desc:'写/说/唱/弹/录，表达本身就是泄秀',keys:['content','singing','piano']},
+  wealth:{ic:'💰',n:'财富管理',wx:'财·稳健',desc:'职业发展 / AI提效 / 理财研究',keys:['career','ai']},
+  health:{ic:'💪',n:'健康管理',wx:'水金·养护',desc:'力量 / 拉伸 / 羽毛球 / 冥想 / 瑜伽游泳',keys:['strength','stretch','badminton','meditation']},
+  learning:{ic:'📖',n:'学习输入',wx:'印·滋养',desc:'阅读 / 播客 / 纪录片 / 电影',keys:['reading']}
+};
+// v6.22 命理调候默认监控：连续 N 天某项达标分钟不足即温和提示（阈值可配）
+const WATCH_RULES = [
+  {id:'expression',n:'食伤表达',ic:'✍️',keys:['content','singing','piano'],min:10,days:2,
+    taskIds:['jh_output_line','jh_output_publish'],
+    tip:'没让表达出来。今天写一小段、唱一首，或弹一个乐句就够——不必成品，只为不憋着。'},
+  {id:'wealth',n:'理财规划',ic:'💰',keys:[],min:10,days:2,
+    taskIds:['jh_finance_review','jh_finance_study'],
+    tip:'没碰到财务。过一眼账目、记一笔收支，或看十分钟理财研究，让「财」保持流动。'},
+  {id:'watergold',n:'水金养护（拉伸/冥想）',ic:'💧',keys:['stretch','meditation'],min:10,days:2,
+    taskIds:['jh_quiet10','jh_meditation10'],
+    tip:'没给身体做水金养护。拉伸十分钟、安静待一会儿，降降木火燥气。'}
+];
 const BADMINTON_LIFETIME_HOURS = 1649;
 // v5.49 羽毛球按「打球 / 基本功」拆分历史 1649h：26 年前约一周基本功 2h、其余打球（用户口述），按 2/3 · 1/3 拆。
 // 旧复合轨道日志(key='badminton')归入打球；基本功历史基数按比例预填，可在卡片上双击改。

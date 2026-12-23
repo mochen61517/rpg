@@ -1870,6 +1870,16 @@ html[data-theme="dark"] .ledger-cat-bar div{background:var(--career);}
   .tm-energy b{font-size:16px;color:var(--txt);font-variant-numeric:tabular-nums}
   .tm-pick-label{margin:12px 0 7px;font-size:12px;color:var(--dim)}
   .tm-pick{display:flex;flex-wrap:wrap;gap:8px}
+  /* v6.22 今日主线一级标签分组 */
+  .tm-groups{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+  .tm-group{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+  .tm-group-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .tm-group-ic{font-size:15px}
+  .tm-group-n{font-size:13px;font-weight:700;color:var(--txt)}
+  .tm-group-wx{font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(63,169,191,.14);color:var(--accent)}
+  .tm-group-desc{font-size:11px;color:var(--dim)}
+  .tm-group .lc-ic-row{margin-bottom:0}
+  @media(max-width:640px){.tm-group{padding:10px}}
   .tm-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
     border:1px solid var(--line);background:var(--panel2);color:var(--dim);cursor:pointer;font-size:13px;
     font-family:inherit;transition:all .16s ease}

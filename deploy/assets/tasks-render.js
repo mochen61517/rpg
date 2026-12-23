@@ -2067,7 +2067,8 @@ const TRACK_LIGHT_HINTS={
   meditation:['先坐下来，呼吸三次，其余再说。','今天只观察一次吸气的全过程。','念头跑了就轻轻回来，不用责备自己。','哪怕三分钟，也算今天给心留出空间。'],
   badminton:['今天去球场，哪怕只打半小时。','把注意力放在脚步，而不是输赢。','找一个人，认真地打一局。','启动步练三组，身体会记得。','今天练十组基础动作，身体会记得。','录一段自己的练习，回看脚步。','基本功不求快，只求对。','先练稳，再练狠。'],
   career:['今天哪一步让「安稳平台」更近一点？','记下一件你做得比上次好的事。','给未来的自己留一句职场观察。','整理一份材料，也算往前走了一步。'],
-  ai:['今天用 AI 帮自己省下一件本要手动的琐事。','把一个重复动作试着交给 AI 跑一遍。','记下今天 AI 帮你做成的一件小事。','让 AI 先跑一个草稿，你来定方向。']
+  ai:['今天用 AI 帮自己省下一件本要手动的琐事。','把一个重复动作试着交给 AI 跑一遍。','记下今天 AI 帮你做成的一件小事。','让 AI 先跑一个草稿，你来定方向。'],
+  content:['把今天的一个念头写成三行，不求发出来。','录一条 60 秒语音，把想法说出来。','讲一个你最近学会的东西给一个人听。','写给自己看就好，表达本身就是泄秀。']
 };
 function focusTrackInput(k){
   try{ if(typeof lcToggle==='function'){ lcToggle(k); } }catch(e){}
@@ -2122,6 +2123,25 @@ function renderTodayCockpit(force){
       +(m?'<button class="btn xs ghost lc-undo" onclick="undoLastLifePractice(\''+k+'\')" title="仅撤销当天最近一次手动记录">撤销上次</button>':'')
       +'</div>'+(m?'<details class="hint"><summary>更多记录操作</summary><button class="btn ghost" onclick="confirmClearLifeToday(\''+k+'\')">清除当天手动记录</button></details>':'')+'</div>';
   })():'';
+  const groupHtml=(typeof TRACK_GROUPS!=='undefined')?(function(){
+        const G=TRACK_GROUPS, used={}, out=[];
+        for(const gid in G){ if(!G.hasOwnProperty(gid)) continue;
+          const ks=(G[gid].keys||[]).filter(function(k){return live.indexOf(k)>=0;});
+          if(!ks.length) continue;
+          ks.forEach(function(k){used[k]=1;});
+          out.push('<div class="tm-group" data-group="'+gid+'">'
+            +'<div class="tm-group-head"><span class="tm-group-ic">'+G[gid].ic+'</span>'
+            +'<span class="tm-group-n">'+escHtml(G[gid].n)+'</span>'
+            +(G[gid].wx?'<span class="tm-group-wx">'+escHtml(G[gid].wx)+'</span>':'')
+            +'<span class="tm-group-desc">'+escHtml(G[gid].desc||'')+'</span></div>'
+            +'<div class="lc-ic-row">'+ks.map(chip).join('')+'</div></div>');
+        }
+        const rest=live.filter(function(k){return !used[k];});
+        if(rest.length) out.push('<div class="tm-group" data-group="other">'
+          +'<div class="tm-group-head"><span class="tm-group-ic">✦</span><span class="tm-group-n">自定主线</span></div>'
+          +'<div class="lc-ic-row">'+rest.map(chip).join('')+'</div></div>');
+        return '<div class="tm-groups">'+out.join('')+'</div>';
+      })():'<div class="lc-ic-row">'+live.map(chip).join('')+'</div>';
   const dateBarHtml='<div class="tm-recbar">'
     +'<span class="reclabel">记录于</span>'
     +'<input id="recDate" type="date" class="recinput" value="'+(REC_DATE||todayStr())+'" onchange="setRecDate(this.value)">'
@@ -2160,7 +2180,7 @@ function renderTodayCockpit(force){
     +'<div class="tm-energy '+e.cls+'" id="tmEnergy"><span>精力 · '+e.label+'</span><b>'+e.v+'</b></div></div>'
     +dateBarHtml
     +'<div class="tm-light-tip" id="tmLightTip">今日重点 '+sel.length+' 项 · 点选练习后记录时间或设置重点</div>'
-    +'<div class="lc-ic-row">'+live.map(chip).join('')+'</div>'
+    +groupHtml
     +expandHtml
     +'<div class="tm-foot">'
     +(sel.length?' <button class="btn xs ghost" onclick="clearTodayMain()">清空重选</button>':'')+'</div>';
@@ -2251,7 +2271,18 @@ const JIANGHU_BANK=[
   {id:'jh_water_am',t:'起床后先喝一杯水',a:'BODY',diff:1,xp:6},
   {id:'jh_read10',t:'读 10 页书',a:'MIND',diff:1,xp:6},
   {id:'jh_wash',t:'睡前完成完整洗漱 + 护肤',a:'BODY',diff:1,xp:6},
-  {id:'jh_expect',t:'想一件明天值得期待的事',a:'MIND',diff:1,xp:6}
+  {id:'jh_expect',t:'想一件明天值得期待的事',a:'MIND',diff:1,xp:6},
+  // —— v6.22 命理调候新增（食伤表达 / 理财规划 / 水金养护 / 避木火亲水金）——
+  {id:'jh_output_publish',t:'写 300 字并发出去 / 录一条 60 秒口播',a:'MIND',diff:4,xp:30},
+  {id:'jh_finance_review',t:'月度收支复盘 + 更新一次资产快照',a:'CAREER',diff:4,xp:30},
+  {id:'jh_swim30',t:'游泳 30 分钟（水金清凉）',a:'BODY',diff:4,xp:30},
+  {id:'jh_yoga20',t:'瑜伽 20 分钟 · 跟着呼吸走',a:'BODY',diff:3,xp:20},
+  {id:'jh_finance_study',t:'理财研究 20 分钟 · 记一个概念',a:'CAREER',diff:3,xp:20},
+  {id:'jh_quiet_place',t:'去安静清凉处待 30 分钟（图书馆 / 水边 / 树荫）',a:'MIND',diff:3,xp:20},
+  {id:'jh_meditation10',t:'冥想呼吸 10 分钟',a:'BODY',diff:2,xp:12},
+  {id:'jh_output_line',t:'写三行 / 唱一首 / 弹一个乐句（只为不憋着）',a:'MIND',diff:2,xp:12},
+  {id:'jh_avoid_heat',t:'避开一次过度热闹或燥热的局，选安静清凉的安排',a:'MIND',diff:2,xp:12},
+  {id:'jh_quiet10',t:'安静待 10 分钟，不碰手机，降降木火燥气',a:'BODY',diff:1,xp:6}
 ];
 /* v6.0.23 周榜独立任务池：周度行为口径（7 天内可完成），与日榜/月榜完全分开，避免三榜任务重合 */
 const JIANGHU_WEEK_POOL=[
@@ -2319,7 +2350,13 @@ const JIANGHU_WEEK_POOL=[
   {id:'jh_w_thanks',t:'本周 3 次真心感谢身边的人',a:'MIND',diff:1,xp:6},
   {id:'jh_w_fruit',t:'本周 5 天吃水果',a:'BODY',diff:1,xp:6},
   {id:'jh_w_outing',t:'本周去 1 个没去过的地方（公园/街区/小店）',a:'MIND',diff:1,xp:6},
-  {id:'jh_w_off',t:'本周留半天完全放松（不安排任何事）',a:'MIND',diff:1,xp:6}
+  {id:'jh_w_off',t:'本周留半天完全放松（不安排任何事）',a:'MIND',diff:1,xp:6},
+  // —— v6.22 命理调候周榜（食伤表达 / 理财规划 / 水金养护 / 避木火亲水金）——
+  {id:'jh_w_output',t:'本周写 1 篇并发出去，或录 1 条口播（食伤泄秀）',a:'MIND',diff:4,xp:30},
+  {id:'jh_w_finance',t:'本周做一次收支复盘，记一个理财概念',a:'CAREER',diff:4,xp:30},
+  {id:'jh_w_watergold',t:'本周 3 次水金养护（瑜伽 / 拉伸 / 游泳任选）',a:'BODY',diff:3,xp:20},
+  {id:'jh_w_quiet',t:'本周去 2 次安静清凉处（图书馆 / 水边 / 树荫）',a:'MIND',diff:2,xp:12},
+  {id:'jh_w_avoidheat',t:'本周避开 1 次过度热闹或燥热的局',a:'MIND',diff:2,xp:12}
 ];
 /* v6.0.23 月榜独立任务池：月度累计口径（次数/小时/天数），与日榜/周榜完全分开 */
 const JIANGHU_MONTH_POOL=[
@@ -2426,6 +2463,8 @@ function ensureJianghu(force){
       if(!pool.length) return;
       list.push(Object.assign({},pool[seededIndex(key+'|'+lv,pool.length)],{done:false}));
     });
+    // v6.22 缺口优先补位：命理监控命中的缺口，保底把对应任务补进日榜（替换最低难度的非置顶项）
+    try{ if(typeof applyWatchPriority==='function') applyWatchPriority(list); }catch(e){}
     list.forEach(function(x){ const o=old.filter(function(y){return y.id===x.id;})[0]; if(o&&o.done) x.done=true; });
     S.jianghu.date=d; S.jianghu.list=list;
   }
@@ -2487,7 +2526,7 @@ function jianghuPeriodKey(kind){
   return thisMonth()+'-01';
 }
 /* 周/月榜任务池版本：升级后旧榜单（含进行中的本周/本月）立即换新池任务 */
-const JIANGHU_PERIOD_POOL_VER=5;
+const JIANGHU_PERIOD_POOL_VER=6; // v6.22 周榜补入命理调候任务，刷新存量周榜
 /* 周/月榜常驻榜首：用户固定习惯，每期必见（复用日榜 pin 机制，不参与随机 shuffle） */
 function jianghuPeriodPin(kind){
   return kind==='week'
@@ -3646,6 +3685,43 @@ function energyCardBio(){
     +'<div class="enk-bio-hint">体龄/脑龄不画每日柱图。更新健康数据后点「计算体龄」即记一条；最近更新：'+(S.bioAge.lastCompute||'—')+'</div>'
     +'</div>';
 }
+// v6.22 命理调候监控：按天计算轨道投入分钟（不依赖录日期视图）
+function watchTrackMinutesOnDay(keys,d){
+  if(!keys||!keys.length) return 0;
+  try{ const lc=ensureLifeCompound();
+    return (lc.logs||[]).filter(x=>keys.indexOf(x.key)>=0&&x.d===d).reduce((n,x)=>n+(+x.min||0),0);
+  }catch(e){ return 0; }
+}
+// v6.22 缺口优先补位：把命理监控命中缺口的对应任务保底补进日榜
+function applyWatchPriority(list){
+  const hits=(typeof watchDeficitHits==='function')?watchDeficitHits():[];
+  hits.forEach(function(rule){
+    const ids=(rule.taskIds||[]).filter(function(id){ return JIANGHU_MAP[id] && !list.some(function(x){return x.id===id;}); });
+    ids.slice(0,1).forEach(function(tid){
+      // 替换掉最低难度的非置顶、非已完成项
+      let idx=-1, low=99;
+      list.forEach(function(x,i){ if(x.pin||x.done) return; const d=x.diff||1; if(d<low){ low=d; idx=i; } });
+      if(idx>=0) list[idx]=Object.assign({},JIANGHU_MAP[tid],{done:false});
+      else if(list.length<6) list.push(Object.assign({},JIANGHU_MAP[tid],{done:false}));
+    });
+  });
+}
+function watchDeficitHits(){
+  const rules=(typeof WATCH_RULES!=='undefined')?WATCH_RULES:[];
+  const hits=[], d0=todayStr();
+  rules.forEach(function(rule){
+    const days=rule.days||2, min=rule.min||10;
+    let deficit=true;
+    for(let i=0;i<days;i++){
+      const d=shiftDate(d0,-i);
+      let met=watchTrackMinutesOnDay(rule.keys,d)>=min;
+      if(!met&&rule.id==='wealth'){ try{ met=(S.ledger||[]).some(function(x){return x.date===d;}); }catch(e){} }
+      if(met){ deficit=false; break; }
+    }
+    if(deficit) hits.push(rule);
+  });
+  return hits;
+}
 function energyAdvice(){
   const e=energyState(); const tips=[]; const d=todayStr();
   if(e.v<50) tips.push('状态'+e.label+'（'+e.v+'/100），今天别硬撑，清单只挑 1–2 件重要的做。');
@@ -3664,6 +3740,8 @@ function energyAdvice(){
     const last=lastHealDate();
     if(last) tips.push('距上次疗愈已 '+Math.round((new Date(d+'T00:00:00')-new Date(last+'T00:00:00'))/86400000)+' 天，该约一次头疗/按摩了。');
   }
+  // v6.22 命理调候：食伤表达/理财规划/水金养护连续两天不足给温和提示
+  try{ (watchDeficitHits()||[]).forEach(function(r){ tips.push('连续 '+r.days+' 天'+r.n+'不足。'+r.tip); }); }catch(e){}
   return tips;
 }
 // ===== v6.0.39 灵圃（多项目盲盒栽种 · 时间驱动 · 我的植物）=====

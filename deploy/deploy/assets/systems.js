@@ -2319,6 +2319,9 @@ const LIFE_TRACKS={
   ai:{ic:'🤖',n:'AI提效',a:'CAREER',base:0,unit:'累计',rec:20,paused:false,
     realms:[[0,'初出茅庐'],[100,'工具上手'],[300,'流程打通'],[600,'半自动'],[1000,'人机协同'],[1500,'AI 原生']],
     variants:['今天用 AI 帮自己省下一件本要手动的琐事。','把一个重复动作试着交给 AI 跑一遍。','记下今天 AI 帮你做成的一件小事。']},
+  content:{ic:'✍️',n:'内容输出',a:'MIND',base:0,unit:'累计',rec:20,paused:false,
+    realms:[[0,'初出茅庐'],[100,'三行成文'],[300,'落笔常态'],[600,'稳定产出'],[1000,'自成风格'],[1500,'表达自在']],
+    variants:['把今天的一个念头写成三行，不求发出来。','录一条 60 秒语音，把想法说出来。','讲一个你最近学会的东西给一个人听。','写给自己看就好，表达本身就是泄秀。']},
   travel:{ic:'🧭',n:'旅行·探索',a:'BODY',base:0,unit:'累计',rec:30,paused:true,
     realms:[[0,'初出茅庐'],[50,'初探四方'],[150,'行脚渐广'],[400,'走南闯北'],[800,'见多识广'],[1500,'行走的智者']],
     variants:['今天去了一个新地方，留意和平时不一样的空气。','不赶行程，只认真看一处。','把路上遇见的某个小细节记下来。']}
@@ -2393,6 +2396,7 @@ function lifeTrackOfTask(item){
   if(/力量训练|健身|撸铁|有氧|跑步|核心|课表/.test(t)) return 'strength';
   if(/冥想|呼吸|正念|打坐|静坐/.test(t)) return 'meditation';
   if(/AI提效|AI 提效|用 ?AI|AI 工具|AI 学习|提示词|prompt|自动化工作流|coze|扣子/.test(t)) return 'ai';
+  if(/内容输出|写.?[一三]?(段|篇|行|字)|口播|录一条|发一条|发出去|复盘|表达|泄秀|创作|输出/.test(t)) return 'content';
   if(/职业|求职|事业编|央企|文职|简历|面试/.test(t)) return 'career';
   if(/出行|旅行|出游|远游|游玩|逛展|看展|采风|闲逛|远足|徒步|户外|探索|散心/.test(t)) return '';
   const mind=[/唱歌|声乐/.test(t)&&'singing',/钢琴|弹琴/.test(t)&&'piano',/阅读|读书|小说/.test(t)&&'reading'].filter(Boolean);
