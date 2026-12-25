@@ -297,7 +297,7 @@
     const val=k=>esc(s[k]==null?'':s[k]);
     return '<div class="ec-sleep-form">'
       +'<div class="ec-sf-grid">'
-      +'<label>日期（入睡当天）<input type="date" id="ecSleepDate" value="'+d+'" onchange="ecLoadSleep()"></label>'
+      +'<label>日期（起床当天）<input type="date" id="ecSleepDate" value="'+d+'" onchange="ecLoadSleep()"></label>'
       +'<label>入睡<input type="time" id="ecBed" value="'+val('bed')+'" oninput="ecAutoHours()" onchange="ecAutoHours()"></label>'
       +'<label>起床<input type="time" id="ecWake" value="'+val('wake')+'" oninput="ecAutoHours()" onchange="ecAutoHours()"></label>'
       +'<label>总时长(h)<input type="number" id="ecHours" step="0.1" min="0" max="24" value="'+val('hours')+'" placeholder="7.5"></label>'
@@ -306,7 +306,7 @@
       +'<label>清醒时长(min)<input type="number" id="ecAwakeMin" min="0" max="300" value="'+val('awakeMin')+'" placeholder="10"></label>'
       +'</div>'
       +'<div class="ec-sf-actions"><button class="btn sm" onclick="ecSaveSleep()">💾 保存睡眠</button>'
-      +'<span class="hint">一晚只记一次，日期选入睡当天；起床在次日就填次日早上的时刻，总时长会自动跨天计算。例：12/24 23:30 睡、12/25 09:00 起 → 日期 12/24，入睡 11:30 PM、起床 09:00 AM，自动得 9.5h。深睡与清醒记录用于更精确评分。</span></div>'
+      +'<span class="hint">一晚只记一次，日期填起床当天：晚上睡次日早上起、或凌晨才睡，都记在醒来那天。例：12/24 23:30 睡、12/25 09:00 起 → 日期 12/25（入睡 11:30 PM、起床 09:00 AM，自动得 9.5h）；12/25 凌晨 00:30 睡、08:30 起也记 12/25。深睡与清醒记录用于更精确评分。</span></div>'
       +'</div>';
   }
 
@@ -339,7 +339,7 @@
       +'<p class="ec-footnote">达成度＝近 7 天实际 / 周目标（封顶 120%）；睡眠无记录按基准 85% 处理。「影响」＝该项偏离基准 70 分后按权重折算的分值。</p>'
       +'</div>'
       +'<div class="panel ec-panel" id="sleepFormAnchor">'
-      +'<h2>😴 睡眠录入 <span class="tip" data-tip="一晚只记一次，日期填入睡当天；跨天不用改日期，只填入睡/起床时刻，起床按次日早上时间填，总时长自动跨天计算">ⓘ</span><span class="hint">'+(ss?('近 '+ss.count+' 天有记录 · 平均得分 '+Math.round(ss.score)):'近 7 天暂无记录')+'</span></h2>'
+      +'<h2>😴 睡眠录入 <span class="tip" data-tip="一晚只记一次，日期填起床当天；晚上睡次日早上起、或凌晨才睡，都记在醒来那天；只填入睡/起床时刻，时长自动跨天计算">ⓘ</span><span class="hint">'+(ss?('近 '+ss.count+' 天有记录 · 平均得分 '+Math.round(ss.score)):'近 7 天暂无记录')+'</span></h2>'
       +sleepForm()
       +'</div>'
       +'<div class="panel ec-panel">'
