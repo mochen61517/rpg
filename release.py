@@ -8,7 +8,7 @@
 import os, shutil, re, datetime, argparse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-VERSION = "7.1.0"  # 当前显示版本；由 --bump / --set 自动维护，勿手动改
+VERSION = "7.1.1"  # 当前显示版本；由 --bump / --set 自动维护，勿手动改
 CB = datetime.datetime.now().strftime("%Y%m%d-%H%M")  # 缓存破坏符：每次发版唯一，强制浏览器/CDN 拉新 JS
 
 HTMLS = ["life-rpg.html", "deploy/life-rpg.html", "deploy/deploy/life-rpg.html",

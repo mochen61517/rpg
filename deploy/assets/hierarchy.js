@@ -180,10 +180,11 @@ function renderTrackOverview(){
   const badges=tkBadges(keys,data);
   const active=groups.some(g=>g.id===S.compoundGroup)?S.compoundGroup:((groups[0]||{}).id||'health');
   const card=k=>{
-    const d=data(k),bs=badges[k]||[],pick=TK_BADGE_ORDER.find(x=>bs.indexOf(x)>=0);
+    const d=data(k),bs=(badges[k]||[]).slice().sort((a,b)=>TK_BADGE_ORDER.indexOf(a)-TK_BADGE_ORDER.indexOf(b));
+    const pick=bs[0]||'';
     return '<article class="tk-card'+(pick?' tk-loved':'')+'">'
       +'<div class="tk-card-head"><h3 class="tk-name">'+d.t.ic+' '+escHtml(trackName(k))+'</h3>'
-        +(pick?'<span class="tk-badge"'+' title="'+escHtml(bs.join(' · '))+'">【'+pick+'】</span>':'')
+        +(bs.map(x=>'<span class="tk-badge">【'+x+'】</span>').join(''))
         +'<span class="tk-stage">'+escHtml(d.stage.n)+'</span></div>'
       +'<div class="tk-metrics"><span class="tk-total">'+(d.total/60).toFixed(1)+'<small>h 累计投入</small></span>'
         +'<span class="tk-week">本周 '+(practiceWeekMinutes(k)/60).toFixed(1)+'h</span></div>'

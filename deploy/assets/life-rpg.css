@@ -799,6 +799,62 @@
   .ys-toggle{cursor:pointer;font-size:11px;color:var(--gold);user-select:none}
   .ys-toggle:hover{text-decoration:underline}
   .ys-body{margin-top:10px}
+  /* v7.1.1 年度来信：信封按钮 + 信纸（网易云年度总结式文艺信笺） */
+  .ys-letter-btn{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border:1px solid var(--c-tab1);border-radius:999px;background:rgba(232,147,47,.10);color:var(--c-tab1);font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:.18s}
+  .ys-letter-btn:hover{background:rgba(232,147,47,.20);transform:translateY(-1px)}
+  .ys-letter-btn.open{background:var(--panel2);color:var(--t-sub);border-color:var(--line)}
+  .ys-letter-btn .ys-env-ic{font-size:15px}
+  /* 信封卡片：未拆封时的一封信，点击即拆开 */
+  .ys-envelope{position:relative;display:inline-block;min-width:280px;max-width:100%;padding:0;border:1px solid rgba(212,168,75,.45);border-radius:10px;background:linear-gradient(150deg,rgba(212,168,75,.12),rgba(212,168,75,.04));cursor:pointer;overflow:hidden;text-align:left;box-shadow:0 2px 8px rgba(40,50,60,.05);transition:.18s}
+  .ys-envelope:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(40,50,60,.10)}
+  .ys-env-flap{display:block;height:18px;border-bottom:1px dashed rgba(212,168,75,.5);background:linear-gradient(160deg,rgba(212,168,75,.10),transparent)}
+  .ys-env-body{display:flex;align-items:center;gap:11px;padding:10px 14px 12px}
+  .ys-env-body .ys-env-ic{font-size:26px;flex:0 0 auto}
+  .ys-env-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .ys-env-txt b{font-size:13px;font-weight:700;color:var(--t-title)}
+  .ys-env-txt small{font-size:11px;color:var(--t-note)}
+  .ys-env-wax{margin-left:auto;flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(145deg,#d9534f,#b83b38);box-shadow:0 1px 4px rgba(185,59,56,.4);transform:rotate(-8deg)}
+  .yl-letter{margin-top:4px}
+  .yl-paper{position:relative;max-width:640px;padding:28px 30px 22px;border:1px solid rgba(212,168,75,.35);border-radius:12px;
+    background:linear-gradient(160deg,var(--panel) 0%,var(--panel2) 100%);
+    box-shadow:0 3px 16px rgba(40,50,60,.06);overflow:hidden}
+  .yl-paper:before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(transparent,transparent 31px,rgba(150,140,120,.07) 31px,rgba(150,140,120,.07) 32px)}
+  .yl-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:1px dashed rgba(212,168,75,.45)}
+  .yl-post{display:flex;flex-direction:column;align-items:center;justify-content:center;width:74px;height:74px;border:2px dashed rgba(212,168,75,.6);border-radius:50%;color:var(--gold);transform:rotate(-10deg);flex:0 0 auto;background:rgba(212,168,75,.06)}
+  .yl-post span{font-size:9px;letter-spacing:1px}
+  .yl-post b{font-size:19px;font-weight:800;line-height:1.2}
+  .yl-post small{font-size:7px;letter-spacing:1px;opacity:.8}
+  .yl-to{text-align:right;display:flex;flex-direction:column;gap:3px;margin-left:auto}
+  .yl-to small{font-size:10px;letter-spacing:1.5px;color:var(--gold);font-weight:700}
+  .yl-to b{font-size:16px;font-weight:700;color:var(--t-title)}
+  .yl-to span{font-size:11px;color:var(--t-note)}
+  .yl-stamp{position:absolute;top:52px;right:26px;z-index:2;padding:5px 11px;border:2px solid rgba(217,83,79,.55);border-radius:6px;color:rgba(217,83,79,.78);font-size:11px;font-weight:700;letter-spacing:1px;transform:rotate(9deg);background:rgba(255,255,255,.35)}
+  .yl-body{position:relative;margin-top:18px;display:grid;gap:14px}
+  .yl-body p{margin:0;font-size:13.5px;line-height:2.05;color:var(--t-body);letter-spacing:.2px}
+  .yl-salute{font-size:15px!important;font-weight:700;color:var(--t-title)!important}
+  .yl-num{font-size:16px;font-weight:800;color:var(--c-tab1);font-variant-numeric:tabular-nums;padding:0 2px}
+  .yl-em{font-weight:700;color:var(--c-tab2)}
+  .yl-ledger{margin:4px 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);display:grid;gap:9px}
+  .yl-ledger-t{font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--t-note);margin-bottom:2px}
+  .yl-ledger-row{display:grid;grid-template-columns:82px 1fr 116px;gap:10px;align-items:center;font-size:12px}
+  .yl-ledger-n{color:var(--t-sub);font-weight:600;white-space:nowrap}
+  .yl-ledger-bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden}
+  .yl-ledger-bar i{display:block;height:100%;border-radius:99px}
+  .yl-ledger-v{text-align:right;line-height:1.35}
+  .yl-ledger-v b{display:block;font-size:13px;font-weight:700;color:var(--t-title);font-variant-numeric:tabular-nums}
+  .yl-ledger-v small{font-size:10px;color:var(--t-note)}
+  .yl-ledger-none{font-size:12px;color:var(--t-note)}
+  .yl-sign{position:relative;margin-top:20px;text-align:right;font-size:13px;font-weight:600;color:var(--t-body);letter-spacing:1px;font-style:italic}
+  .yl-interact{position:relative;display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+  .yl-btn{padding:6px 13px;border:1px solid var(--c-tab2);border-radius:999px;background:rgba(47,158,120,.10);color:var(--c-tab2);font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:.16s}
+  .yl-btn:hover{background:rgba(47,158,120,.20)}
+  .yl-btn.ghost{border-color:var(--line);background:var(--panel);color:var(--t-sub)}
+  .yl-btn.ghost:hover{background:var(--panel2)}
+  .yl-reply{position:relative;margin-top:12px;padding:11px 14px;border-left:3px solid var(--c-tab1);border-radius:0 9px 9px 0;background:rgba(232,147,47,.08)}
+  .yl-reply small{display:block;font-size:10px;color:var(--gold);font-weight:700;margin-bottom:4px}
+  .yl-reply div{font-size:13px;color:var(--t-body);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+  @media(max-width:620px){.yl-paper{padding:20px 16px 16px}.yl-ledger-row{grid-template-columns:66px 1fr 92px;gap:7px}.yl-head{flex-wrap:wrap}.yl-to{margin-left:0}}
   /* v6.28.0 十年大运可编辑：支线列表 + 行内编辑表单 + 新增年 */
   .dec-subs{display:grid;gap:4px;margin-top:var(--sp-chip)}
   .dec-sub{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.55;color:var(--t-body)}
