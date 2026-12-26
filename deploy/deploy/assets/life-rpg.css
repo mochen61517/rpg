@@ -792,6 +792,8 @@
   .decade-row.cur{background:rgba(212,168,75,.07);border-radius:8px;padding-left:8px;margin-left:-8px}
   .decade-row.cur .decade-y{color:var(--grw)}
   .decade-main{flex:1;min-width:0}
+  /* v6.30.2 状态与编辑统一靠右成列，正文（年份/主线/支线）留在左侧，避免缩进混乱 */
+  .decade-side{flex:0 0 auto;min-width:72px;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:9px;padding-top:2px}
   .decade-sum{margin-top:5px;display:flex;align-items:center;gap:10px}
   .ys-toggle{cursor:pointer;font-size:11px;color:var(--gold);user-select:none}
   .ys-toggle:hover{text-decoration:underline}

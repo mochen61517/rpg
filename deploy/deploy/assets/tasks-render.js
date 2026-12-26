@@ -1978,12 +1978,14 @@ function renderLongterm(){
           +(editing?decadeEditForm(p):(
             '<div class="decade-t">'+escHtml(p.t)+'</div>'
             +subHtml
-            +'<div class="decade-sum"><span class="decade-tag '+(p.open?'open':'')+'">'+(p.open?'进行中':'待开启')+'</span>'
-              +(p.open?'<span class="ys-toggle" onclick="toggleYearSummary('+p.y+')">📖 年度人生总结 '+(open?'▲':'▼')+'</span>':'')
-              +'<span class="dec-edit-btn" onclick="toggleDecadeEdit('+p.y+')">✏️ 编辑</span></div>'
+            +(p.open?'<div class="decade-sum"><span class="ys-toggle" onclick="toggleYearSummary('+p.y+')">📖 年度人生总结 '+(open?'▲':'▼')+'</span></div>':'')
           ))
           +(p.open&&open&&!editing?'<div class="ys-body">'+yearSummaryHtml(p.y)+'</div>':'')
         +'</div>'
+        +(editing?'':'<div class="decade-side">'
+          +'<span class="decade-tag '+(p.open?'open':'')+'">'+(p.open?'进行中':'待开启')+'</span>'
+          +'<span class="dec-edit-btn" onclick="toggleDecadeEdit('+p.y+')">✏️ 编辑</span>'
+        +'</div>')
       +'</div>';
     }).join('')||'<div class="hint">还没有年度主线，点下方「+ 补充年度主线」新增。</div>';
   }
