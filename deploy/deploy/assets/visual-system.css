@@ -71,27 +71,27 @@ html body #suppList .supp-ic.done .supp-nm{color:var(--career);font-weight:600}
 
 /* ===== v6.29.0 长期复利轨道：4 组分色 tab + 展开式卡片（信息层级与注释感） ===== */
 .tk-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:var(--sp-section) 0 var(--sp-block)}
-.tk-tab{padding:7px 14px;border:1px solid rgba(var(--a-base-rgb),.45);border-radius:999px;background:rgba(var(--a-base-rgb),.08);color:var(--a-dark);font-size:13px;font-weight:600;line-height:1.4;cursor:pointer;transition:background .15s,box-shadow .15s}
+.tk-tab{padding:5px 12px;border:1px solid rgba(var(--a-base-rgb),.45);border-radius:999px;background:rgba(var(--a-base-rgb),.08);color:var(--a-dark);font-size:12px!important;font-weight:600;line-height:1.4;cursor:pointer;transition:background .15s,box-shadow .15s}
 .tk-tab:hover{background:rgba(var(--a-base-rgb),.18)}
 .tk-tab.on{background:rgba(var(--a-base-rgb),.32);border-color:var(--a-dark);color:var(--a-dark);font-weight:700;box-shadow:0 2px 8px rgba(var(--a-base-rgb),.20)}
 .tk-panes{display:block}
 .tk-pane{border:2px solid rgba(var(--a-base-rgb),.55);border-left:5px solid var(--a-base);border-radius:14px;background:linear-gradient(135deg,rgba(var(--a-base-rgb),.09),rgba(var(--a-base-rgb),.03));padding:var(--sp-section);margin-top:var(--sp-row)}
 .tk-pane-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:var(--sp-block);padding-bottom:var(--sp-row);border-bottom:1px solid rgba(var(--a-base-rgb),.35)}
-.tk-pane-ic{font-size:17px}
-html body .content h3.tk-pane-n{font-size:17px!important;font-weight:700!important;color:var(--t-title)!important;margin:0}
+.tk-pane-ic{font-size:14px}
+html body .content h3.tk-pane-n{font-size:14px!important;font-weight:700!important;color:var(--t-title)!important;margin:0}
 .tk-pane-wx{font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(var(--a-base-rgb),.22);color:var(--a-dark);font-weight:600}
 .tk-pane-desc{font-size:11px;color:var(--t-note)}
 .tk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--sp-block)}
 .tk-card{background:var(--panel);border:1px solid var(--line);border-left:3px solid rgba(var(--a-base-rgb),.65);border-radius:10px;padding:var(--sp-block) 14px;box-shadow:0 2px 8px rgba(40,60,60,.04);min-width:0}
 .tk-card.tk-loved{border:2px solid var(--a-base);box-shadow:0 3px 12px rgba(var(--a-base-rgb),.24)}
 .tk-card-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-html body .content h3.tk-name{font-size:17px!important;font-weight:700!important;color:var(--t-title)!important;margin:0;line-height:1.4}
+html body .content h3.tk-name{font-size:14px!important;font-weight:700!important;color:var(--t-title)!important;margin:0;line-height:1.4}
 .tk-badge{font-size:11px;font-weight:700;color:var(--a-dark);background:rgba(var(--a-base-rgb),.20);border:1px solid rgba(var(--a-base-rgb),.55);border-radius:6px;padding:1px 7px;white-space:nowrap}
 .tk-stage{margin-left:auto;font-size:11px;color:var(--t-note)}
 .tk-metrics{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}
-.tk-total{font-size:26px;font-weight:700;line-height:1.2;color:var(--t-title);font-variant-numeric:tabular-nums}
-.tk-total small{font-size:12px;font-weight:500;color:var(--t-body);margin-left:5px}
-.tk-week{font-size:13px;font-weight:600;color:var(--t-body)}
+.tk-total{font-size:20px;font-weight:700;line-height:1.2;color:var(--t-title);font-variant-numeric:tabular-nums}
+.tk-total small{font-size:11px;font-weight:500;color:var(--t-body);margin-left:5px}
+.tk-week{font-size:12px;font-weight:600;color:var(--t-body)}
 .tk-note{font-size:12px!important;color:var(--t-note)!important;line-height:1.6;border-top:1px dashed var(--line);padding-top:6px;margin-top:4px}
 .tk-note .text-action{margin-left:8px;font-size:12px}
 /* 日常任务时间录入的分组也同样分色，与复利轨道口径一致 */
@@ -100,7 +100,7 @@ html body .content h3.tk-name{font-size:17px!important;font-weight:700!important
 html[data-theme="dark"] .tk-tab.on{color:#fff;border-color:var(--a-base);background:rgba(var(--a-base-rgb),.30)}
 html[data-theme="dark"] .tk-pane-wx,html[data-theme="dark"] .tk-badge{color:var(--a-base)}
 html[data-theme="dark"] .tk-card{background:var(--panel);border-color:var(--line)}
-@media(max-width:650px){.tk-tabs{gap:6px}.tk-tab{padding:8px 12px;font-size:13px}.tk-pane{padding:12px}.tk-cards{grid-template-columns:1fr}}
+@media(max-width:650px){.tk-tabs{gap:6px}.tk-tab{padding:6px 11px;font-size:12px!important}.tk-pane{padding:12px}.tk-cards{grid-template-columns:1fr}}
 
 /* ===== v7.0.2 分组 / 轨道编辑面板（两处共用，遵守「大块白 / 内部小区域彩色」） ===== */
 .tcfg-bar{display:flex;align-items:center;gap:var(--sp-row);flex-wrap:wrap;margin:var(--sp-row) 0 4px}

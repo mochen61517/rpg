@@ -2294,10 +2294,10 @@ function reorganizeDetailPages(){
 // reading 用真实历史基数 182h（不虚构拆分自「精神享受」）；身体/职业/生涯教练沿用 S.goals 真实基数。
 // realms：按「总累计小时」自动升级的武侠境界阶梯（每轨道自带风味名）。
 const LIFE_TRACKS={
-  badminton:{ic:'🏸',n:'羽毛球',a:'BADMINTON',base:BM_PLAY_BASE+BM_BASIC_BASE,unit:'终身',rec:30,paused:false,
+  badminton:{ic:'🏸',n:'羽毛球',since:'2021-01-01',a:'BADMINTON',base:BM_PLAY_BASE+BM_BASIC_BASE,unit:'终身',rec:30,paused:false,
     realms:[[0,'初出茅庐'],[2000,'向名扬俱乐部'],[4000,'区里成名'],[6000,'省队水准'],[8000,'全国新锐'],[10000,'一代宗师']],
     variants:['练启动步时，留意身体变轻的那一刻。','只观察一次击球后的回位。','打十个好球，不追求多，只记住最顺的一拍。','步法慢就是快，今天多球先求稳。','把反手高远练三十球，让身体记住节奏。','录一段自己的杀球，回看时只看脚步。']},
-  singing:{ic:'🎤',n:'唱歌',a:'MIND',base:122*60,unit:'累计',rec:15,paused:false,
+  singing:{ic:'🎤',n:'唱歌',since:'2025-01-31',a:'MIND',base:122*60,unit:'累计',rec:15,paused:false,
     realms:[[0,'初出茅庐'],[50,'敢开嗓'],[150,'麦上常客'],[400,'小有所成'],[800,'一曲倾城'],[1500,'绕梁宗师']],
     variants:['唱一首旧歌，找回当时的自己。','只认真唱最喜欢的一段。','留意哪一句让呼吸真正舒展开。']},
   reading:{ic:'📖',n:'阅读',a:'MIND',base:182*60,unit:'累计',rec:15,paused:false,
@@ -2312,19 +2312,19 @@ const LIFE_TRACKS={
   movie:{ic:'🍿',n:'电影',a:'MIND',base:0,unit:'累计',rec:30,paused:false,
     realms:[[0,'初出茅庐'],[50,'认真看完一部'],[150,'片单渐长'],[400,'看懂叙事'],[800,'自有口味'],[1500,'阅片宗师']],
     variants:['不刷手机，完整看一部，留意结尾那一镜。','重看一部老片，只看这次多注意到的地方。','记下一句台词，和它出现的位置。','把一部电影和本月主题连起来想两分钟。']},
-  piano:{ic:'🎹',n:'钢琴',a:'MIND',base:178*60,unit:'累计',rec:15,paused:false,
+  piano:{ic:'🎹',n:'钢琴',since:'2024-12-14',a:'MIND',base:178*60,unit:'累计',rec:15,paused:false,
     realms:[[0,'初出茅庐'],[50,'认谱'],[150,'小曲流畅'],[400,'小有所成'],[800,'登堂入室'],[1500,'琴心宗师']],
     variants:['只练一个乐句，听它比昨天顺一点。','闭眼弹一次熟悉的片段。','把最卡的两小节放慢一半。']},
-  stretch:{ic:'🧘',n:'放松拉伸',a:'BODY',base:150*60,unit:'累计',rec:10,paused:false,
+  stretch:{ic:'🧘',n:'放松拉伸',since:'2025-01-01',a:'BODY',base:150*60,unit:'累计',rec:10,paused:false,
     realms:[[0,'初出茅庐'],[50,'舒展'],[150,'柔和'],[400,'松活'],[800,'筋长一寸'],[1500,'养生宗师']],
     variants:['先问身体：今天哪里最需要被照顾？','用三分钟把呼吸送到最紧的位置。','不追求幅度，只感受紧张慢慢松开。']},
-  strength:{ic:'🏋️',n:'力量训练',a:'BODY',base:Math.round(61.7*60),unit:'累计',rec:20,paused:false,
+  strength:{ic:'🏋️',n:'力量训练',since:'2025-01-01',a:'BODY',base:Math.round(61.7*60),unit:'累计',rec:20,paused:false,
     realms:[[0,'初出茅庐'],[50,'初见肌力'],[150,'动作稳健'],[400,'力量渐长'],[800,'小有所成'],[1500,'钢筋铁骨']],
     variants:['今天练一个让你更有掌控感的动作。','重量不变也没关系，先把动作做满。','感受发力，而不是急着冲数字。']},
-  meditation:{ic:'🧘',n:'冥想呼吸',a:'BODY',base:Math.round(65.8*60),unit:'累计',rec:10,paused:false,
+  meditation:{ic:'🧘',n:'冥想呼吸',since:'2025-12-01',a:'BODY',base:Math.round(65.8*60),unit:'累计',rec:10,paused:false,
     realms:[[0,'初出茅庐'],[50,'开始入座'],[150,'呼吸平稳'],[400,'心念清明'],[800,'内观有成'],[1500,'定心宗师']],
     variants:['先坐下来，呼吸三次，其余再说。','今天只观察一次吸气的全过程。','念头跑了就轻轻回来，不用责备自己。']},
-  career:{ic:'💼',n:'职业发展',a:'CAREER',base:1017*60,unit:'终身',rec:30,paused:false,
+  career:{ic:'💼',n:'职业发展',since:'2025-07-01',a:'CAREER',base:1017*60,unit:'终身',rec:30,paused:false,
     realms:[[0,'初出茅庐'],[500,'独当一面'],[1000,'小有所成'],[2000,'业内立足']],
     variants:['今天哪一步让「安稳平台」更近一点？','记下一件你做得比上次好的事。','给未来的自己留一句职场观察。']},
   ai:{ic:'🤖',n:'AI提效',a:'CAREER',base:0,unit:'累计',rec:20,paused:false,
@@ -2498,7 +2498,15 @@ function trackStage(totalMin, realms){
   const pct = next ? Math.min(100, Math.max(0,(H-at)/(nh-at)*100)) : 100;
   return {n:cur[1], at, next: next?{h:nh,n:next[1]}:null, pct, H};
 }
-function practiceDays(key){return new Set(practiceLogs(key).map(x=>x.d)).size;}
+// v7.0.6 投入日口径：有 since 的轨道按「起始日 → 今天」的自然日跨度（含首尾），其余保持有记录的天数
+function practiceDays(key){
+  const t=LIFE_TRACKS[key];
+  if(t&&t.since){
+    const p=t.since.split('-').map(Number),q=todayStr().split('-').map(Number);
+    return Math.max(1,Math.round((Date.UTC(q[0],q[1]-1,q[2])-Date.UTC(p[0],p[1]-1,p[2]))/86400000)+1);
+  }
+  return new Set(practiceLogs(key).map(x=>x.d)).size;
+}
 function lifeVariant(key){const t=LIFE_TRACKS[key];return t.variants[seededIndex(recordDateStr()+key,t.variants.length)];}
 function addLifePractice(key,min){
   trackUsage('action','记录练习:'+key);

@@ -34,3 +34,9 @@ textarea.plan-title,textarea.plan-task-title{field-sizing:content;resize:vertica
 .compact-done-fold[open]>summary:before{content:'▾ '}
 .compact-plan-header>.compact-add{margin:0;white-space:nowrap}
 @media(max-width:650px){.compact-plan-header>.compact-goal-title{flex:1 1 100%;flex-basis:100%}}
+
+/* v7.0.6 主目标完成勾选外移（卡片头「编辑」旁，紧邻编辑，桌面/移动端同序） */
+.compact-goal-done{flex:0 0 18px;width:18px!important;height:18px;min-height:18px;margin:0 0 0 -4px;padding:0;border:1.5px solid var(--career);border-radius:4px;background:var(--panel);color:#fff;font-size:12px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none}
+.compact-goal-done:hover{background:rgba(47,158,120,.14)}
+.compact-goal-done.is-done{background:var(--career);border-color:var(--career)}
+@media(max-width:650px){.compact-plan-header>.compact-goal-done{order:1;margin-left:0}}
