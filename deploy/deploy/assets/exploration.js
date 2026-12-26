@@ -1,8 +1,28 @@
 /* Exploration is stored separately from long-term practice and legacy monthly plans. */
 const EXPLORATION_THEMES=['积极心理学','法律','摇滚民谣','古典乐','乐器','健身解剖','经济学','金融','佛学','道教','基督教','人物传记','哲学','英语','粤语','日语','经典电影','经典话剧歌剧','经典文学'];
-const EXPLORATION_OPTIONS=[['book','读一本相关书籍'],['video1','看一段相关科普视频'],['video2','再看一段相关科普视频'],['film','看一部职业相关电影']];
 let explorationPeriod='';
-function explorationStore(){S.exploration||={cycles:[]};return S.exploration;}
+function explorationStore(){
+  S.exploration||={cycles:[]};
+  // v7.0.7：主题月正式从 2026-11 开始；此前（9–10 月）的累计投入并入 11 月这一期，不再单开期次/主题
+  const legacy=(S.exploration.cycles||[]).filter(c=>c.id<'2026-11');
+  if(legacy.length){
+    let main=S.exploration.cycles.find(c=>c.id==='2026-11');
+    if(!main){
+      const b=explorationBounds('2026-11-01');
+      main={...b,theme:legacy[legacy.length-1].theme,targetMinutes:3600,tasks:[],logs:[]};
+      S.exploration.cycles.push(main);
+    }
+    legacy.forEach(function(c){
+      const map={};
+      (c.tasks||[]).forEach(function(t){const nid=id();map[t.id]=nid;main.tasks.push({...t,id:nid});});
+      (c.logs||[]).forEach(function(l){main.logs.push({...l,taskId:map[l.taskId]||l.taskId});});
+      if((c.previousThemes||[]).length)main.previousThemes=(main.previousThemes||[]).concat(c.previousThemes);
+    });
+    S.exploration.cycles=S.exploration.cycles.filter(c=>c.id>='2026-11');
+    save();
+  }
+  return S.exploration;
+}
 function explorationBounds(date){
   const y=Number(date.slice(0,4)),m=Number(date.slice(5,7)),first=m%2?m:m-1;
   const start=y+'-'+String(first).padStart(2,'0')+'-01',end=new Date(y,first+1,0);
@@ -16,6 +36,8 @@ function ensureExplorationCycle(date=todayStr()){
 }
 function explorationCycle(id){return explorationStore().cycles.find(c=>c.id===id);}
 function explorationMinutes(c){return c.logs.reduce((sum,l)=>sum+l.minutes,0);}
+// 9–10 月累计投入并入 11 月期后，最早可编辑日期取本期起始与已有记录中的较早者
+function explorationMinDate(c){return (c.logs||[]).reduce((m,l)=>l.date<m?l.date:m,c.start);}
 function explorationAllMinutes(c){return explorationMinutes(c)+(c.previousThemes||[]).reduce((n,x)=>n+explorationMinutes(x),0);}
 function explorationTotals(){const totals=new Map(EXPLORATION_THEMES.map(t=>[t,0]));explorationStore().cycles.forEach(c=>[...(c.previousThemes||[]),c].forEach(x=>totals.set(x.theme,(totals.get(x.theme)||0)+explorationMinutes(x))));return [...totals].sort((a,b)=>b[1]-a[1]);}
 function addExplorationTask(cycleId,title,template=''){
@@ -25,7 +47,7 @@ function addExplorationTask(cycleId,title,template=''){
 }
 function explorationLog(cycleId,taskId,date,minutes,finished,logId=''){
   const c=explorationCycle(cycleId),task=c?.tasks.find(t=>t.id===taskId);minutes=Number(minutes);
-  if(!task||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(new Date(date+'T00:00:00Z').getTime())||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date||date<c.start||date>c.end||date>todayStr()||!Number.isInteger(minutes)||minutes<1||minutes>1440)throw Error('请填写本期内且不晚于今天的日期，以及 1–1440 分钟的实际投入。');
+  if(!task||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(new Date(date+'T00:00:00Z').getTime())||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date||date<explorationMinDate(c)||date>c.end||date>todayStr()||!Number.isInteger(minutes)||minutes<1||minutes>1440)throw Error('请填写本期内且不晚于今天的日期，以及 1–1440 分钟的实际投入。');
   const previous=logId?c.logs.find(l=>l.id===logId):null;if(logId&&!previous)throw Error('这条记录已不存在，请刷新后重试。');
   if(previous)S.attrs.MIND=Math.max(0,(S.attrs.MIND||0)-previous.awardedXP);
   const before=S.attrs.MIND||0;grant('MIND',minutes*RATE,false);const awardedXP=(S.attrs.MIND||0)-before;
@@ -53,25 +75,21 @@ function openExplorationTask(cycleId){
 function openExplorationLog(cycleId,taskId,logId=''){
   const c=explorationCycle(cycleId),t=c?.tasks.find(t=>t.id===taskId),log=c?.logs.find(l=>l.id===logId);if(!t)return;if(todayStr()<c.start){alert('本期从 '+c.start+' 开始，届时再记录实际投入。');return;}
   const d=explorationDialog(log?'修改投入记录':'记录投入'),latest=todayStr()<c.end?todayStr():c.end;
-  d.querySelector('.exploration-fields').innerHTML='<p>'+escHtml(t.title)+'</p><label>日期<input type="date" name="date" required min="'+c.start+'" max="'+latest+'" value="'+(log?.date||latest)+'"></label><label>本次实际投入（分钟）<input type="number" name="minutes" min="1" max="1440" step="1" required value="'+(log?.minutes||'')+'" placeholder="例如 45"></label><label class="editor-check"><input name="finished" type="checkbox" '+(log?.finished?'checked':'')+'>这次已完成整项任务</label><small>可以分多次记录；完成标记不会额外增加时长。</small>';
+  d.querySelector('.exploration-fields').innerHTML='<p>'+escHtml(t.title)+'</p><label>日期<input type="date" name="date" required min="'+explorationMinDate(c)+'" max="'+latest+'" value="'+(log?.date||latest)+'"></label><label>本次实际投入（分钟）<input type="number" name="minutes" min="1" max="1440" step="1" required value="'+(log?.minutes||'')+'" placeholder="例如 45"></label><label class="editor-check"><input name="finished" type="checkbox" '+(log?.finished?'checked':'')+'>这次已完成整项任务</label><small>可以分多次记录；完成标记不会额外增加时长。</small>';
   d.querySelector('form').onsubmit=e=>{e.preventDefault();try{const f=e.target.elements;explorationLog(cycleId,taskId,f.date.value,f.minutes.value,f.finished.checked,logId);d.close();checkAch();render();}catch(err){d.querySelector('.exploration-error').textContent=err.message;}};d.showModal();
 }
 function renderMonthPlanEdit(){
   const el=document.getElementById('monthPlanEdit');if(!el)return;const current=ensureExplorationCycle(),c=explorationCycle(explorationPeriod)||current;
   const minutes=explorationMinutes(c),pct=Math.min(100,minutes/36),taskMinutes=t=>c.logs.filter(l=>l.taskId===t.id).reduce((s,l)=>s+l.minutes,0);
   const options=explorationStore().cycles.filter(x=>x.id>='2026-11'||explorationAllMinutes(x)>0).slice().sort((a,b)=>b.id.localeCompare(a.id)).map(x=>'<option value="'+x.id+'"'+(x.id===c.id?' selected':'')+'>'+x.start.slice(0,7)+' — '+x.end.slice(0,7)+' · '+escHtml(x.theme)+'</option>').join('');
-  const available=EXPLORATION_OPTIONS.filter(([k])=>!c.tasks.some(t=>t.template===k));
-  el.innerHTML='<section class="exploration-cycle"><header><div><small>双月探索 · '+c.start+' — '+c.end+'</small><h2>'+escHtml(c.theme)+'</h2><button class="text-action" data-explore-reroll '+((c.rerolls||0)>=2||c.id<'2026-11'?'disabled':'')+'>更换主题 · 剩余 '+Math.max(0,2-(c.rerolls||0))+' 次</button></div><select aria-label="探索周期" onchange="explorationPeriod=this.value;renderMonthPlanEdit()">'+options+'</select></header>'+(todayStr()<c.start?'<p class="hint">11 月 1 日开始计时，现在可以选主题和准备任务。</p>':'')+'<div class="exploration-target"><strong>'+(minutes/60).toFixed(2)+' <small>/ 60 小时</small></strong><span>'+(minutes>=3600?'本期已达标':'还差 '+((3600-minutes)/60).toFixed(2)+' 小时')+'</span></div><div class="plan-progress"><i style="width:'+pct+'%"></i></div><div class="exploration-task-heading">本期任务 <button class="text-action" data-explore-add>＋ 自定义任务</button></div>'+c.tasks.slice().sort((a,b)=>Number(a.done)-Number(b.done)).map(t=>'<div class="exploration-task'+(t.done?' is-done':'')+'"><span>'+(t.done?'✓ ':'')+escHtml(t.title)+'</span><small>'+ (taskMinutes(t)/60).toFixed(2)+'h</small><button class="text-action" data-explore-record="'+escHtml(t.id)+'">记录投入</button><button class="text-action" data-explore-rename="'+escHtml(t.id)+'">编辑</button></div>').join('')+(!c.tasks.length?'<p class="hint">从下面选择任务，或添加自己的探索。</p>':'')+(available.length?'<details class="exploration-options" open><summary>可选任务</summary><div>'+available.map(([k,title])=>'<button class="btn sm ghost" data-explore-option="'+k+'">＋ '+title+'</button>').join('')+'</div></details>':'')+'<details class="exploration-history"><summary>投入记录 · '+c.logs.length+' 条</summary>'+c.logs.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(l=>'<div class="exploration-log"><span>'+l.date+' · '+escHtml(c.tasks.find(t=>t.id===l.taskId)?.title||'探索')+'</span><small>'+l.minutes+' 分钟</small><button class="text-action" data-explore-log="'+l.id+'">修改</button><button class="text-action" data-explore-delete="'+l.id+'">删除</button></div>').join('')+'</details><p class="exploration-note">按实际投入累计，1 分钟 = 1 原始灵台经验；已在其他任务记过的时长请勿重复记录。</p></section>';
+  el.innerHTML='<section class="exploration-cycle"><header><div><small>双月探索 · '+c.start+' — '+c.end+'</small><h2>'+escHtml(c.theme)+'</h2><button class="text-action" data-explore-reroll '+((c.rerolls||0)>=2||c.id<'2026-11'?'disabled':'')+'>更换主题 · 剩余 '+Math.max(0,2-(c.rerolls||0))+' 次</button></div><select aria-label="探索周期" onchange="explorationPeriod=this.value;renderMonthPlanEdit()">'+options+'</select></header>'+(todayStr()<c.start?'<p class="hint">11 月 1 日开始计时，现在可以选主题和准备任务。</p>':'')+'<div class="exploration-target"><strong>'+(minutes/60).toFixed(2)+' <small>/ 60 小时</small></strong><span>'+(minutes>=3600?'本期已达标':'还差 '+((3600-minutes)/60).toFixed(2)+' 小时')+'</span></div><div class="plan-progress"><i style="width:'+pct+'%"></i></div><div class="exploration-task-heading">本期任务 <button class="text-action" data-explore-add>＋ 自定义任务</button></div>'+c.tasks.slice().sort((a,b)=>Number(a.done)-Number(b.done)).map(t=>'<div class="exploration-task'+(t.done?' is-done':'')+'"><span>'+(t.done?'✓ ':'')+escHtml(t.title)+'</span><small>'+ (taskMinutes(t)/60).toFixed(2)+'h</small><button class="text-action" data-explore-record="'+escHtml(t.id)+'">记录投入</button><button class="text-action" data-explore-rename="'+escHtml(t.id)+'">编辑</button></div>').join('')+(!c.tasks.length?'<p class="hint">点上方「＋ 自定义任务」添加自己的探索。</p>':'')+'<details class="exploration-history"><summary>投入记录 · '+c.logs.length+' 条</summary>'+c.logs.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(l=>'<div class="exploration-log"><span>'+l.date+' · '+escHtml(c.tasks.find(t=>t.id===l.taskId)?.title||'探索')+'</span><small>'+l.minutes+' 分钟</small><button class="text-action" data-explore-log="'+l.id+'">修改</button><button class="text-action" data-explore-delete="'+l.id+'">删除</button></div>').join('')+'</details><p class="exploration-note">按实际投入累计，1 分钟 = 1 原始灵台经验；已在其他任务记过的时长请勿重复记录。</p></section>';
   el.querySelector('[data-explore-reroll]').onclick=()=>{if(c.logs.length&&!confirm('更换后本期按新主题重新累计。已有投入会保留在原主题探索累计里，成长经验不变。继续更换？'))return;if(rerollExploration(c.id))render();};
   if(c.previousThemes?.length)el.insertAdjacentHTML('beforeend','<details class="exploration-history"><summary>更换前的主题记录</summary>'+c.previousThemes.map(x=>'<p>'+escHtml(x.theme)+' · '+(explorationMinutes(x)/60).toFixed(2)+'h</p>'+x.logs.map(l=>'<p>'+l.date+' · '+escHtml(x.tasks.find(t=>t.id===l.taskId)?.title||'探索')+' · '+l.minutes+' 分钟</p>').join('')).join('')+'</details>');
   el.querySelector('[data-explore-add]').onclick=()=>openExplorationTask(c.id);
-  el.querySelectorAll('[data-explore-option]').forEach(b=>b.onclick=()=>{const opt=EXPLORATION_OPTIONS.find(([k])=>k===b.dataset.exploreOption);addExplorationTask(c.id,opt[1],opt[0]);renderMonthPlanEdit();});
   el.querySelectorAll('[data-explore-record]').forEach(b=>b.onclick=()=>openExplorationLog(c.id,b.dataset.exploreRecord));
   el.querySelectorAll('[data-explore-rename]').forEach(b=>b.onclick=()=>{const t=c.tasks.find(t=>t.id===b.dataset.exploreRename);const d=explorationDialog('编辑任务');d.querySelector('.exploration-fields').innerHTML='<label>任务名称<input name="title" required maxlength="200" value="'+escHtml(t.title)+'"></label>';d.querySelector('form').onsubmit=e=>{e.preventDefault();const title=e.target.elements.title.value.trim();if(title){t.title=title;save();d.close();render();}};d.showModal();});
   el.querySelectorAll('[data-explore-log]').forEach(b=>b.onclick=()=>{const l=c.logs.find(l=>l.id===b.dataset.exploreLog);openExplorationLog(c.id,l.taskId,l.id);});
   el.querySelectorAll('[data-explore-delete]').forEach(b=>b.onclick=()=>{if(confirm('删除这次投入，并撤回对应的时长和经验？')){deleteExplorationLog(c.id,b.dataset.exploreDelete);render();}});
-  const old=Object.entries(S.monthPlansByYear||{}).flatMap(([,months])=>Object.entries(months)).filter(([,v])=>v.plan||v.actual||v.reason||(v.tasks||[]).length).sort((a,b)=>b[0].localeCompare(a[0]));
-  if(old.length)el.insertAdjacentHTML('beforeend','<details class="exploration-history"><summary>原月度计划</summary>'+old.map(([key,g])=>'<details><summary>'+key+' · '+escHtml(g.plan||'月度记录')+'</summary>'+planGoalHtml(g,'month',key,key)+'<p>'+escHtml(g.actual||'')+'</p><p>'+escHtml(g.reason||'')+'</p></details>').join('')+'</details>');
   // v6.30.1 累计分区与本期内容同页，重绘本期时一并刷新
   try{ renderExplorationOverview(); }catch(e){}
 }
