@@ -2261,10 +2261,13 @@ function reorganizeDetailPages(){
   if(monthlyTitle) monthlyTitle.innerHTML='🌙 月度挑战 <span class="tip" data-tip="每月 1 日刷新 · 区别于长期主线">ⓘ</span>';
 
   // v6.13.0 修为账本随修行成长并入长期主线；总等级只保留在仪表盘。
+  // v6.30.0 灵圃移到时间记忆页后，修为账本改挂在长期主线最后一个 tab 面板之后，仍留在长期主线页。
   const xp=document.querySelector('#page-loot > .xp-ledger');
   if(xp){
-    const garden=document.getElementById('gardenPanel');
-    if(garden) garden.insertAdjacentElement('afterend',xp);
+    const anchor=document.getElementById('ltDecade');
+    const host=document.getElementById('page-longterm');
+    if(anchor) anchor.insertAdjacentElement('afterend',xp);
+    else if(host) host.appendChild(xp);
   }
   // 技能树已移除：升级打怪改为按复利轨道总时长点亮武侠境界
   // v5.51.20 嘉奖箱已并入修行成长页【嘉奖箱】tab；装备库、故人信物展示均已移除，无需再迁移面板

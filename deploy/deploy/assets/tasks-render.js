@@ -1995,8 +1995,9 @@ function renderLongterm(){
 }
 function switchLtTab(tab){
   window._uxLtTab=tab;
-  const order=['month','year','compound','decade'];
-  const paneId=t=>t==='compound'?'gpCompound':('lt'+t.charAt(0).toUpperCase()+t.slice(1));
+  // v6.30.0 命理与大运从时间记忆页移入长期主线，紧挨 10年大运
+  const order=['month','year','compound','decade','destiny'];
+  const paneId=t=>({compound:'gpCompound',destiny:'jr-destiny-pane'}[t])||('lt'+t.charAt(0).toUpperCase()+t.slice(1));
   order.forEach(t=>{
     const p=document.getElementById(paneId(t));
     if(p) p.style.display=(t===tab)?'block':'none';
@@ -3112,16 +3113,17 @@ function switchGrowthTab(tab){
   ['gpCompound','gpWishes','gpRewards'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=(id===map[tab])?'block':'none'; });
   save();
 }
-// v6.13.0 角色档案 / 命理与大运并入时间记忆页，作为第 4/5 个 tab。
-// 保留 pane id（jr-profile-pane / jr-destiny-pane）与 jp* 版块，运行时整体搬入时间记忆页。
+// v6.13.0 角色档案并入时间记忆页；v6.30.0 命理与大运移入长期主线页「10年大运」旁。
+// 保留 pane id（jr-profile-pane / jr-destiny-pane）与 jp* 版块，运行时整体搬入对应页。
 let _jrLaidOut=false;
 function relocateJourneyPanes(){
-  const host=document.getElementById('page-memory');
-  if(!host)return;
+  const memory=document.getElementById('page-memory'), longterm=document.getElementById('page-longterm');
+  if(!memory||!longterm)return;
   const oldTabs=document.getElementById('jrTabs'); if(oldTabs)oldTabs.remove();
-  ['jr-profile-pane','jr-destiny-pane'].forEach(function(id){
-    const pane=document.getElementById(id);
-    if(pane&&pane.parentElement!==host)host.appendChild(pane);
+  const pairs=[['jr-profile-pane',memory],['jr-destiny-pane',longterm]];
+  pairs.forEach(function(pair){
+    const pane=document.getElementById(pair[0]);
+    if(pane&&pane.parentElement!==pair[1])pair[1].appendChild(pane);
   });
   const oldPage=document.getElementById('page-journey'); if(oldPage)oldPage.style.display='none';
 }
@@ -3142,6 +3144,12 @@ function layoutJourney(){
 function switchJourneyTab(tab){
   if(!['profile','destiny'].includes(tab)) tab='profile';
   if(typeof S==='object' && S) S.jrTab=tab;
+  // v6.30.0 命理与大运已移到长期主线页，旧入口改导向那里的 destiny tab
+  if(tab==='destiny'){
+    try{ if(typeof switchLtTab==='function') switchLtTab('destiny'); }catch(e){}
+    try{ const lt=document.getElementById('page-longterm'); if(typeof showPage==='function'&&lt&&!lt.classList.contains('active')) showPage('longterm'); }catch(e){}
+    return;
+  }
   try{ if(typeof switchTimeMemoryTab==='function') switchTimeMemoryTab(tab); }
   catch(e){
     ['profile','destiny'].forEach(function(k){ const el=document.getElementById('jr-'+k+'-pane'); if(el) el.style.display=(k===tab)?'block':'none'; });
@@ -3335,7 +3343,7 @@ function showPage(p){
     markSideSeen();
   }
   if(p==='memory'){ try{ if(!_isDeepLink) switchTimeMemoryTab(S.uiPrefs?.memoryTab||'diary',false,false); renderDiary(); }catch(e){} try{ maybePromptJieqi(); }catch(e){} }   // 时间记忆页：恢复上次 tab + 节气当天弹窗提示
-  if(p==='longterm'){ try{ if(!_isDeepLink) switchLtTab(window._uxLtTab||'month'); }catch(e){} try{ markBondsSeen(); }catch(e){} }   // 长期主线：复利轨道 / 灵圃已并入此处
+  if(p==='longterm'){ try{ if(!_isDeepLink) switchLtTab(window._uxLtTab||'month'); }catch(e){} try{ markBondsSeen(); }catch(e){} }   // 长期主线：复利轨道 / 命理与大运已并入此处；灵圃已移到时间记忆
   if(p==='dashboard'){ markSideSeen(); }
   if(p==='data'){ try{ fillProfileInputs(); }catch(e){} try{ syncPageVisibilityUI(); }catch(e){} }
   if(location.hash!=='#'+p){ try{ history.replaceState(null,'','#'+p); }catch(e){} }

@@ -3,29 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>素浔记事 · v6.29.1</title>
-<link rel="stylesheet" href="assets/life-rpg.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/experience.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/settings.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/clarity.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/hierarchy.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/priority.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/lightweight.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/refinement.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/goals.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/exploration.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/layout.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/typography.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/visual-system.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/time-memory.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/guest-letters.css?v=20261226-1206">
-<link rel="stylesheet" href="assets/energy-care.css?v=20261226-1206">
+<title>素浔记事 · v6.30.0</title>
+<link rel="stylesheet" href="assets/life-rpg.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/experience.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/settings.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/clarity.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/hierarchy.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/priority.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/lightweight.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/refinement.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/goals.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/exploration.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/layout.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/typography.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/visual-system.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/time-memory.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/guest-letters.css?v=20261226-1212">
+<link rel="stylesheet" href="assets/energy-care.css?v=20261226-1212">
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-t">素浔记事<span>v6.29.1 · 生活复利</span></div>
+      <div class="brand-t">素浔记事<span>v6.30.0 · 生活复利</span></div>
     </div>
     <nav class="nav">
       <a class="navitem cur" data-page="dashboard" onclick="showPage('dashboard')">🏠 仪表盘</a>
@@ -257,7 +257,6 @@
         <button class="tab" data-jr="destiny" onclick="switchJourneyTab('destiny')">🔮 命理与大运</button>
       </div>
       <div id="jr-profile-pane"></div>
-      <div id="jr-destiny-pane" style="display:none"></div>
 
       <div class="panel" id="jpLiunian">
         <h2>🕯 丁火流年 <span class="tip" data-tip="节气当令 · 宜忌与建议">ⓘ</span></h2>
@@ -341,13 +340,13 @@
 
     <!-- ===== 时间记忆：日记 / 时间碎片 / 时间胶囊 / 人生愿望 ===== -->
     <div class="page" id="page-memory">
-      <div class="phead">时间记忆<span class="psub">日记 · 胶囊 · 愿望 · 档案 · 大运</span></div>
+      <div class="phead">时间记忆<span class="psub">日记 · 胶囊 · 愿望 · 灵圃 · 档案</span></div>
       <div class="tabbar tm-tabs" id="tmTabs">
         <button class="tab on" data-tm="diary" onclick="switchTimeMemoryTab('diary')">📔 日记</button>
         <button class="tab" data-tm="capsule" onclick="switchTimeMemoryTab('capsule')">⏳ 时间胶囊</button>
         <button class="tab" data-tm="wishes" onclick="switchTimeMemoryTab('wishes')">🌟 人生愿望</button>
+        <button class="tab" data-tm="garden" onclick="switchTimeMemoryTab('garden')">🌳 灵圃</button>
         <button class="tab" data-tm="profile" onclick="switchTimeMemoryTab('profile')">🪪 角色档案</button>
-        <button class="tab" data-tm="destiny" onclick="switchTimeMemoryTab('destiny')">🔮 命理与大运</button>
       </div>
       <div id="tmEditorSlot"></div>
       <div id="tm-diary-pane">
@@ -405,6 +404,12 @@
         <div class="panel" id="jpCodex">
           <h2>📖 人生收集册 <span class="tip" data-tip="走过 / 点亮 / 解锁的痕迹">ⓘ</span></h2>
           <div id="codexBox"></div>
+        </div>
+      </div>
+      <div id="tm-garden-pane" style="display:none">
+        <div class="panel" id="gardenPanel">
+          <h2>🌳 灵圃 <span class="tip" data-tip="盲盒栽种 · 我的植物">ⓘ</span></h2>
+          <div id="gardenBox"></div>
         </div>
       </div>
     </div>
@@ -472,7 +477,7 @@
       <!-- 江湖委托 / WEEKLY CHRONICLE / 周报月报 已移至江湖榜左栏与本周卷册子tab -->
       </div>
 
-      <!-- ===== 精力管理（v6.29.1） ===== -->
+      <!-- ===== 精力管理（v6.30.0） ===== -->
       <div id="st-energy-pane" style="display:none">
         <div id="energyCareRoot"></div>
       </div>
@@ -496,7 +501,7 @@
             <div id="guestReceiptBox"></div>
           </div>
         </div>
-        <!-- 旧江湖榜 pane 保留 DOM 供历史渲染函数/深链兜底，界面不再展示；v6.29.1 移除恒为空的旧日榜 panel（原本会在三个来信 tab 底部留一块空白） -->
+        <!-- 旧江湖榜 pane 保留 DOM 供历史渲染函数/深链兜底，界面不再展示；v6.30.0 移除恒为空的旧日榜 panel（原本会在三个来信 tab 底部留一块空白） -->
         <div id="jh-npc-pane" style="display:none">
           <div class="panel">
             <h2>📜 江湖委托 <span class="tip" data-tip="每周一刷新 · 四位故人各留一言">ⓘ</span>
@@ -556,12 +561,13 @@
     </div>
     <!-- ===== 长期主线 ===== -->
     <div class="page" id="page-longterm">
-      <div class="phead">长期主线<span class="psub">双月探索 · 年度 · 十年大运</span></div>
+      <div class="phead">长期主线<span class="psub">双月探索 · 年度 · 十年大运 · 命理</span></div>
       <div class="tabbar" id="ltTabs">
         <button class="tab on" onclick="switchLtTab('month')">📅 主题月</button>
         <button class="tab" onclick="switchLtTab('year')">🎯 年度主线</button>
         <button class="tab" onclick="switchLtTab('compound')">📈 长期复利轨道</button>
         <button class="tab" onclick="switchLtTab('decade')">🗺️ 10年大运</button>
+        <button class="tab" onclick="switchLtTab('destiny')">🔮 命理与大运</button>
       </div>
       <div class="panel lt-pane" id="ltMonth">
 
@@ -598,10 +604,7 @@
         </div>
         <div id="dayunNote" class="dayun-note"></div>
       </div>
-      <div class="panel" id="gardenPanel">
-        <h2>🌳 灵圃 <span class="tip" data-tip="盲盒栽种 · 我的植物">ⓘ</span></h2>
-        <div id="gardenBox"></div>
-      </div>
+      <div id="jr-destiny-pane" style="display:none"></div>
     </div>
 
         <!-- ===== 旅行脚印（v5.43 替代自绘世界地图） ===== -->
@@ -839,22 +842,22 @@
   <div id="pwdHint"></div>
 </div>
 
-<script defer src="assets/xlsx.full.min.js?v=20261226-1206"></script>
-<script src="assets/core-state.js?v=20261226-1206"></script>
-<script src="assets/tasks-render.js?v=20261226-1206"></script>
-<script src="assets/npc-stories.js?v=20261226-1206"></script>
-<script src="assets/calendar.js?v=20261226-1206"></script>
-<script src="assets/clarity.js?v=20261226-1206"></script>
-<script src="assets/interaction.js?v=20261226-1206"></script>
-<script src="assets/settings.js?v=20261226-1206"></script>
-<script src="assets/hierarchy.js?v=20261226-1206"></script>
-<script src="assets/lightweight.js?v=20261226-1206"></script>
-<script src="assets/refinement.js?v=20261226-1206"></script>
-<script src="assets/goals.js?v=20261226-1206"></script>
-<script src="assets/exploration.js?v=20261226-1206"></script>
-<script src="assets/systems.js?v=20261226-1206"></script>
-<script src="assets/time-memory.js?v=20261226-1206"></script>
-<script src="assets/guest-letters.js?v=20261226-1206"></script>
-<script src="assets/energy-care.js?v=20261226-1206"></script>
+<script defer src="assets/xlsx.full.min.js?v=20261226-1212"></script>
+<script src="assets/core-state.js?v=20261226-1212"></script>
+<script src="assets/tasks-render.js?v=20261226-1212"></script>
+<script src="assets/npc-stories.js?v=20261226-1212"></script>
+<script src="assets/calendar.js?v=20261226-1212"></script>
+<script src="assets/clarity.js?v=20261226-1212"></script>
+<script src="assets/interaction.js?v=20261226-1212"></script>
+<script src="assets/settings.js?v=20261226-1212"></script>
+<script src="assets/hierarchy.js?v=20261226-1212"></script>
+<script src="assets/lightweight.js?v=20261226-1212"></script>
+<script src="assets/refinement.js?v=20261226-1212"></script>
+<script src="assets/goals.js?v=20261226-1212"></script>
+<script src="assets/exploration.js?v=20261226-1212"></script>
+<script src="assets/systems.js?v=20261226-1212"></script>
+<script src="assets/time-memory.js?v=20261226-1212"></script>
+<script src="assets/guest-letters.js?v=20261226-1212"></script>
+<script src="assets/energy-care.js?v=20261226-1212"></script>
 </body>
 </html>

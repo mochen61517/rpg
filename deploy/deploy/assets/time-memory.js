@@ -445,10 +445,11 @@ function copyDiaryPromptById(id){
 
 function switchTimeMemoryTab(tab,adjustEditor=true,persist=true){
   if(tab==='fragments')tab='diary';   // v6.13.0 时间碎片入口先隐藏，旧存档/调用兜底回日记
-  if(!['diary','capsule','wishes','profile','destiny'].includes(tab))tab='diary';
+  // v6.30.0 命理与大运移入长期主线、灵圃移入人生愿望之后；旧存档的 destiny 回落日记
+  if(!['diary','capsule','wishes','garden','profile'].includes(tab))tab='diary';
   S.uiPrefs=S.uiPrefs||{}; S.uiPrefs.memoryTab=tab;
   document.querySelectorAll('#tmTabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.tm===tab));
-  const panes={diary:'tm-diary-pane',capsule:'tm-capsule-pane',wishes:'tm-wishes-pane',profile:'jr-profile-pane',destiny:'jr-destiny-pane'};
+  const panes={diary:'tm-diary-pane',capsule:'tm-capsule-pane',wishes:'tm-wishes-pane',garden:'tm-garden-pane',profile:'jr-profile-pane'};
   Object.keys(panes).forEach(function(k){
     const el=document.getElementById(panes[k]);
     if(el) el.style.display=(k===tab)?'block':'none';
