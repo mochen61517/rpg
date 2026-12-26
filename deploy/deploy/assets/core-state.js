@@ -117,9 +117,10 @@ const ATTRS = {
 };
 // v6.22 今日主线一级标签分组（展示层正交维度，不改 ATTRS 四属性/成长值）
 const TRACK_GROUPS = {
-  expression:{ic:'✍️',n:'食伤输出',wx:'食伤·泄秀',desc:'写/说/唱/弹/录，表达本身就是泄秀',keys:['content','singing','piano']},
-  wealth:{ic:'💰',n:'财富管理',wx:'财·稳健',desc:'职业发展 / AI提效 / 理财分析',keys:['career','ai','finance']},
+  // v6.29.0 顺序与「长期复利轨道」四个 tab 同步：健康管理 / 财富管理 / 食伤输出 / 学习输入
   health:{ic:'💪',n:'健康管理',wx:'水金·养护',desc:'力量 / 拉伸 / 羽毛球 / 冥想 / 瑜伽游泳',keys:['strength','stretch','badminton','meditation']},
+  wealth:{ic:'💰',n:'财富管理',wx:'财·稳健',desc:'职业发展 / AI提效 / 理财分析',keys:['career','ai','finance']},
+  expression:{ic:'✍️',n:'食伤输出',wx:'食伤·泄秀',desc:'写/说/唱/弹/录，表达本身就是泄秀',keys:['content','singing','piano']},
   learning:{ic:'📖',n:'学习输入',wx:'印·滋养',desc:'阅读 / 播客 / 纪录片 / 电影',keys:['reading','podcast','documentary','movie']}
 };
 // v6.22 命理调候默认监控：连续 N 天某项达标分钟不足即温和提示（阈值可配）
