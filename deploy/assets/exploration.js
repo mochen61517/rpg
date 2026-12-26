@@ -72,10 +72,16 @@ function renderMonthPlanEdit(){
   el.querySelectorAll('[data-explore-delete]').forEach(b=>b.onclick=()=>{if(confirm('删除这次投入，并撤回对应的时长和经验？')){deleteExplorationLog(c.id,b.dataset.exploreDelete);render();}});
   const old=Object.entries(S.monthPlansByYear||{}).flatMap(([,months])=>Object.entries(months)).filter(([,v])=>v.plan||v.actual||v.reason||(v.tasks||[]).length).sort((a,b)=>b[0].localeCompare(a[0]));
   if(old.length)el.insertAdjacentHTML('beforeend','<details class="exploration-history"><summary>原月度计划</summary>'+old.map(([key,g])=>'<details><summary>'+key+' · '+escHtml(g.plan||'月度记录')+'</summary>'+planGoalHtml(g,'month',key,key)+'<p>'+escHtml(g.actual||'')+'</p><p>'+escHtml(g.reason||'')+'</p></details>').join('')+'</details>');
+  // v6.30.1 累计分区与本期内容同页，重绘本期时一并刷新
+  try{ renderExplorationOverview(); }catch(e){}
 }
 function renderExplorationOverview(){
-  const host=document.getElementById('longPracticeBox');if(!host)return;
-  const rows=explorationTotals().filter(([,n])=>n>0);let section=document.getElementById('explorationOverview');if(!section){section=document.createElement('section');section.id='explorationOverview';host.append(section);}
+  // v6.30.1 从长期复利轨道移到「主题月」底部：本期与累计同页对照
+  const host=document.getElementById('ltMonth');if(!host)return;
+  const rows=explorationTotals().filter(([,n])=>n>0);
+  let section=document.getElementById('explorationOverview');
+  if(!section){section=document.createElement('section');section.id='explorationOverview';}
+  if(section.parentElement!==host)host.append(section);
   section.innerHTML='<h2>探索 · 主题累计</h2><p class="hint">各期投入按主题累加，含换主题前的历史记录；与主题月「本期」口径不同，与长期练习分别统计。</p>'+(rows.length?rows.map(([title,n])=>'<div class="exploration-total"><span>'+escHtml(title)+'</span><strong>'+(n/60).toFixed(2)+'h</strong></div>').join(''):'<p class="hint">主题月记录投入后，会在这里按分类累计。</p>');
 }
 
