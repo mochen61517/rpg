@@ -12,6 +12,10 @@ const DECADE_PLAN=[
   {y:2034,t:'著书 / 工作室 / 稳定副业成型',open:false},
   {y:2035,t:'自由与体面并存，灯火长明',open:false}
 ];
+// v6.28.0 十年大运改为可编辑：内置规划作为老存档初始值，之后主线/支线存 S.decadePlan
+function defaultDecadePlan(){
+  return DECADE_PLAN.map(p=>({y:p.y,t:p.t,open:!!p.open,sub:[]}));
+}
 
 /* ---------- 安全存储：避免沙箱/隐私模式下 setItem 抛错导致整页无响应 ---------- */
 const SAVE_KEY = 'lifeRPG_mochen_v4';
@@ -630,6 +634,7 @@ function defaultState(){
     dayTasks:[],
     // v6.0.78 给未来的信：月初写给月底 / 季初写给季末，到期提示读取
     futureLetters:[],
+    decadePlan: defaultDecadePlan(),  // v6.28.0 十年大运：可编辑的年度主线 + 支线
     supps: defaultSupps(),
     // 固定周常不再自动生成：周任务 = 随机周游（江湖掉落）+ 手动周目标（你明确要做的）。
     // 老用户已有的 S.weekly 项目保留为「手动周目标」，此处仅清空默认种子。
@@ -1273,6 +1278,12 @@ function migrate(){
     if(Array.isArray(S.weekly)) S.weekly=S.weekly.filter(x=>!(x && /体检\s*\/\s*理疗|体检\/理疗\/体态评估/.test(x.t||'')));
     S.migLf211=true;
   }
+  // v6.28.0 十年大运可编辑：老存档用内置规划初始化，逐年补齐主线/支线字段
+  if(!Array.isArray(S.decadePlan)) S.decadePlan=defaultDecadePlan();
+  S.decadePlan=S.decadePlan.filter(p=>p&&Number.isFinite(Number(p.y))).map(p=>({
+    y:Number(p.y), t:String(p.t||''), open:!!p.open,
+    sub:Array.isArray(p.sub)?p.sub.map(x=>String(x||'').trim()).filter(Boolean):[]
+  }));
   refreshSideQuests();
 }
 function validateSaveObject(obj){

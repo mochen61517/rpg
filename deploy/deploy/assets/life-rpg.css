@@ -796,6 +796,25 @@
   .ys-toggle{cursor:pointer;font-size:11px;color:var(--gold);user-select:none}
   .ys-toggle:hover{text-decoration:underline}
   .ys-body{margin-top:10px}
+  /* v6.28.0 十年大运可编辑：支线列表 + 行内编辑表单 + 新增年 */
+  .dec-subs{display:grid;gap:4px;margin-top:var(--sp-chip)}
+  .dec-sub{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.55;color:var(--t-body)}
+  .dec-sub i{flex:0 0 5px;width:5px;height:5px;margin-top:7px;border-radius:50%;background:var(--c-tab2)}
+  .dec-edit-btn{font-size:11px;color:var(--c-tab2);cursor:pointer;user-select:none;white-space:nowrap}
+  .dec-edit-btn:hover{text-decoration:underline}
+  .dec-edit{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:var(--sp-block);display:grid;gap:var(--sp-chip)}
+  .dec-edit-h{font-size:13px;font-weight:700;color:var(--t-sub)}
+  .dec-lb{font-size:12px;color:var(--t-sub);font-weight:600}
+  .dec-lb .hint{font-weight:400}
+  .dec-ta-main{min-height:58px}
+  .dec-ta-sub{min-height:76px}
+  .dec-edit-foot{display:flex;align-items:center;gap:var(--sp-row);flex-wrap:wrap}
+  .dec-sel{width:auto;max-width:130px;font-size:12px;padding:5px 8px}
+  .dec-edit-foot .qdel{margin-left:auto}
+  .dec-add{margin-top:var(--sp-section)}
+  .dec-add-form{margin-top:var(--sp-row);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:var(--sp-block);display:grid;gap:var(--sp-row)}
+  .dec-add-form .addrow{margin-top:0}
+  .dec-add-form .lt-ta{min-height:64px}
   .ys-extra{display:grid;gap:6px;margin:13px 0 4px}
   .ys-row{font-size:12px;color:var(--txt);line-height:1.5}
   .ys-row b{color:var(--gold)}

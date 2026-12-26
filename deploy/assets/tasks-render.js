@@ -1899,26 +1899,93 @@ function yearAnalysisCard(c,i){
     +clarityFold('year-'+i,'记录进展与查看分析','<div class="ya-advice"><div class="ya-advice-h">分析建议</div><ul>'+adviceHtml+'</ul></div>'+yearRecordBlock(c,i))
     +'</div>';
 }
+/* ---------- v6.28.0 十年大运：年度主线 / 支线可编辑 ---------- */
+function decadeEditForm(p){
+  return '<div class="dec-edit">'
+    +'<div class="dec-edit-h">✏️ 编辑 '+p.y+' 年</div>'
+    +'<label class="dec-lb">年度主线</label>'
+    +'<textarea class="lt-ta dec-ta-main" id="decEditMain" placeholder="这一年的主线（一句话或一段）">'+escHtml(p.t)+'</textarea>'
+    +'<label class="dec-lb">支线 <span class="hint">一行一条，可自由增删；留空表示没有支线</span></label>'
+    +'<textarea class="lt-ta dec-ta-sub" id="decEditSub" placeholder="一行一条支线">'+escHtml((p.sub||[]).join('\n'))+'</textarea>'
+    +'<div class="dec-edit-foot">'
+      +'<select class="lt-sel dec-sel" id="decEditStatus">'
+        +'<option value="open"'+(p.open?' selected':'')+'>进行中</option>'
+        +'<option value="wait"'+(!p.open?' selected':'')+'>待开启</option>'
+      +'</select>'
+      +'<button class="btn sm btn-act" onclick="saveDecadeEdit('+p.y+')">保存</button>'
+      +'<button class="btn sm ghost" onclick="cancelDecadeEdit()">取消</button>'
+      +'<span class="qdel" onclick="delDecadeYear('+p.y+')" title="删除这一年">×</span>'
+    +'</div>'
+  +'</div>';
+}
+function toggleDecadeEdit(y){
+  const k=Number(y);
+  window._decadeEdit=(window._decadeEdit===k)?null:k;
+  renderLongterm();
+}
+function cancelDecadeEdit(){ window._decadeEdit=null; renderLongterm(); }
+function saveDecadeEdit(y){
+  const p=(S.decadePlan||[]).find(x=>Number(x.y)===Number(y)); if(!p) return;
+  const t=((document.getElementById('decEditMain')||{}).value||'').trim();
+  if(!t){ alert('年度主线不能为空'); return; }
+  p.t=t;
+  p.open=((document.getElementById('decEditStatus')||{}).value||'open')==='open';
+  const sub=((document.getElementById('decEditSub')||{}).value||'');
+  p.sub=sub.split('\n').map(x=>x.trim()).filter(Boolean);
+  window._decadeEdit=null;
+  save(); renderLongterm();
+}
+function delDecadeYear(y){
+  const p=(S.decadePlan||[]).find(x=>Number(x.y)===Number(y)); if(!p) return;
+  if(!confirm('删除 '+y+' 年的主线与全部支线？')) return;
+  S.decadePlan=S.decadePlan.filter(x=>Number(x.y)!==Number(y));
+  window._decadeEdit=null;
+  save(); renderLongterm();
+}
+function toggleDecadeAdd(){
+  const f=document.getElementById('decAddForm'); if(!f) return;
+  f.style.display=(f.style.display==='none')?'block':'none';
+  if(f.style.display!=='none'){ const i=document.getElementById('decAddYear'); if(i) i.focus(); }
+}
+function addDecadeYear(){
+  const y=parseInt((document.getElementById('decAddYear')||{}).value,10);
+  if(!Number.isFinite(y)||y<1900||y>2200){ alert('请填 1900–2200 之间的年份'); return; }
+  if((S.decadePlan||[]).some(x=>Number(x.y)===y)){ alert(y+' 年已有主线，直接点该年的「编辑」补充即可'); return; }
+  const t=((document.getElementById('decAddMain')||{}).value||'').trim();
+  if(!t){ alert('年度主线不能为空'); return; }
+  const sub=(((document.getElementById('decAddSub')||{}).value||'').split('\n')).map(x=>x.trim()).filter(Boolean);
+  S.decadePlan.push({y:y,t:t,open:false,sub:sub});
+  ['decAddYear','decAddMain','decAddSub'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  const f=document.getElementById('decAddForm'); if(f) f.style.display='none';
+  save(); renderLongterm();
+}
 function renderLongterm(){
   const dpEl=document.getElementById('decadePlan');
   if(dpEl){
     const curY=new Date().getFullYear();
     // 排序：当前/未来年在前（按年升序），已过去的年沉到底部（置灰）
-    const rows=DECADE_PLAN.map(p=>({y:p.y,t:p.t,open:!!p.open,past:p.y<curY}));
+    const src=Array.isArray(S.decadePlan)?S.decadePlan:DECADE_PLAN;
+    const rows=src.map(p=>({y:Number(p.y),t:p.t||'',open:!!p.open,sub:Array.isArray(p.sub)?p.sub:[],past:Number(p.y)<curY}));
     rows.sort((a,b)=> (a.past===b.past)? (a.y-b.y) : (a.past?1:-1));
     const openSet=S.yearSummaryOpen||[];
     dpEl.innerHTML=rows.map(p=>{
       const open=openSet.indexOf(String(p.y))>=0;
+      const editing=window._decadeEdit===p.y;
+      const subHtml=p.sub.length?'<div class="dec-subs">'+p.sub.map(s=>'<div class="dec-sub"><i></i>'+escHtml(s)+'</div>').join('')+'</div>':'';
       return '<div class="decade-row'+(p.past?' past':'')+(p.y===curY?' cur':'')+'">'
         +'<div class="decade-y">'+p.y+'</div>'
         +'<div class="decade-main">'
-          +'<div class="decade-t">'+escHtml(p.t)+'</div>'
-          +'<div class="decade-sum"><span class="decade-tag '+(p.open?'open':'')+'">'+(p.open?'进行中':'待开启')+'</span>'
-            +(p.open?'<span class="ys-toggle" onclick="toggleYearSummary('+p.y+')">📖 年度人生总结 '+(open?'▲':'▼')+'</span>':'')+'</div>'
-          +(p.open&&open?'<div class="ys-body">'+yearSummaryHtml(p.y)+'</div>':'')
+          +(editing?decadeEditForm(p):(
+            '<div class="decade-t">'+escHtml(p.t)+'</div>'
+            +subHtml
+            +'<div class="decade-sum"><span class="decade-tag '+(p.open?'open':'')+'">'+(p.open?'进行中':'待开启')+'</span>'
+              +(p.open?'<span class="ys-toggle" onclick="toggleYearSummary('+p.y+')">📖 年度人生总结 '+(open?'▲':'▼')+'</span>':'')
+              +'<span class="dec-edit-btn" onclick="toggleDecadeEdit('+p.y+')">✏️ 编辑</span></div>'
+          ))
+          +(p.open&&open&&!editing?'<div class="ys-body">'+yearSummaryHtml(p.y)+'</div>':'')
         +'</div>'
       +'</div>';
-    }).join('');
+    }).join('')||'<div class="hint">还没有年度主线，点下方「+ 补充年度主线」新增。</div>';
   }
 
   const ylEl=document.getElementById('yearListLong');

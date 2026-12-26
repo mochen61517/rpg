@@ -3,29 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>素浔记事 · v6.27.4</title>
-<link rel="stylesheet" href="assets/life-rpg.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/experience.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/settings.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/clarity.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/hierarchy.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/priority.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/lightweight.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/refinement.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/goals.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/exploration.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/layout.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/typography.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/visual-system.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/time-memory.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/guest-letters.css?v=20261225-1715">
-<link rel="stylesheet" href="assets/energy-care.css?v=20261225-1715">
+<title>素浔记事 · v6.28.0</title>
+<link rel="stylesheet" href="assets/life-rpg.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/experience.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/settings.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/clarity.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/hierarchy.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/priority.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/lightweight.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/refinement.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/goals.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/exploration.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/layout.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/typography.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/visual-system.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/time-memory.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/guest-letters.css?v=20261226-1148">
+<link rel="stylesheet" href="assets/energy-care.css?v=20261226-1148">
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-t">素浔记事<span>v6.27.4 · 生活复利</span></div>
+      <div class="brand-t">素浔记事<span>v6.28.0 · 生活复利</span></div>
     </div>
     <nav class="nav">
       <a class="navitem cur" data-page="dashboard" onclick="showPage('dashboard')">🏠 仪表盘</a>
@@ -472,7 +472,7 @@
       <!-- 江湖委托 / WEEKLY CHRONICLE / 周报月报 已移至江湖榜左栏与本周卷册子tab -->
       </div>
 
-      <!-- ===== 精力管理（v6.27.4） ===== -->
+      <!-- ===== 精力管理（v6.28.0） ===== -->
       <div id="st-energy-pane" style="display:none">
         <div id="energyCareRoot"></div>
       </div>
@@ -582,9 +582,23 @@
       </div>
       <div class="panel lt-pane" id="gpCompound" style="display:none"><div id="longPracticeBox"></div></div>
       <div class="panel lt-pane" id="ltDecade" style="display:none">
-        <h2>🗺️ 十年大运 · 每岁主线</h2>
+        <h2>🗺️ 十年大运 · 每岁主线 <span class="tip" data-tip="点每年的「编辑」可改年度主线、一行一条补支线；「+ 补充年度主线」可加新年份">ⓘ</span></h2>
         <div class="hint">当前正行「乙酉运（约 2022–2032）」：金旺为喜用，宜静守精进、稳健积累；忌冲动扩张、为他人背书、高风险投机。</div>
         <div id="decadePlan"></div>
+        <div class="dec-add">
+          <button class="btn sm" onclick="toggleDecadeAdd()">+ 补充年度主线</button>
+          <div class="dec-add-form" id="decAddForm" style="display:none">
+            <div class="addrow">
+              <input type="number" id="decAddYear" min="1900" max="2200" placeholder="年份">
+              <input type="text" id="decAddMain" placeholder="这一年的年度主线…">
+            </div>
+            <textarea class="lt-ta" id="decAddSub" placeholder="支线（一行一条，可留空）"></textarea>
+            <div class="dec-edit-foot">
+              <button class="btn sm btn-act" onclick="addDecadeYear()">添加</button>
+              <button class="btn sm ghost" onclick="toggleDecadeAdd()">取消</button>
+            </div>
+          </div>
+        </div>
         <div id="dayunNote" class="dayun-note"></div>
       </div>
       <div class="panel" id="gardenPanel">
@@ -828,22 +842,22 @@
   <div id="pwdHint"></div>
 </div>
 
-<script defer src="assets/xlsx.full.min.js?v=20261225-1715"></script>
-<script src="assets/core-state.js?v=20261225-1715"></script>
-<script src="assets/tasks-render.js?v=20261225-1715"></script>
-<script src="assets/npc-stories.js?v=20261225-1715"></script>
-<script src="assets/calendar.js?v=20261225-1715"></script>
-<script src="assets/clarity.js?v=20261225-1715"></script>
-<script src="assets/interaction.js?v=20261225-1715"></script>
-<script src="assets/settings.js?v=20261225-1715"></script>
-<script src="assets/hierarchy.js?v=20261225-1715"></script>
-<script src="assets/lightweight.js?v=20261225-1715"></script>
-<script src="assets/refinement.js?v=20261225-1715"></script>
-<script src="assets/goals.js?v=20261225-1715"></script>
-<script src="assets/exploration.js?v=20261225-1715"></script>
-<script src="assets/systems.js?v=20261225-1715"></script>
-<script src="assets/time-memory.js?v=20261225-1715"></script>
-<script src="assets/guest-letters.js?v=20261225-1715"></script>
-<script src="assets/energy-care.js?v=20261225-1715"></script>
+<script defer src="assets/xlsx.full.min.js?v=20261226-1148"></script>
+<script src="assets/core-state.js?v=20261226-1148"></script>
+<script src="assets/tasks-render.js?v=20261226-1148"></script>
+<script src="assets/npc-stories.js?v=20261226-1148"></script>
+<script src="assets/calendar.js?v=20261226-1148"></script>
+<script src="assets/clarity.js?v=20261226-1148"></script>
+<script src="assets/interaction.js?v=20261226-1148"></script>
+<script src="assets/settings.js?v=20261226-1148"></script>
+<script src="assets/hierarchy.js?v=20261226-1148"></script>
+<script src="assets/lightweight.js?v=20261226-1148"></script>
+<script src="assets/refinement.js?v=20261226-1148"></script>
+<script src="assets/goals.js?v=20261226-1148"></script>
+<script src="assets/exploration.js?v=20261226-1148"></script>
+<script src="assets/systems.js?v=20261226-1148"></script>
+<script src="assets/time-memory.js?v=20261226-1148"></script>
+<script src="assets/guest-letters.js?v=20261226-1148"></script>
+<script src="assets/energy-care.js?v=20261226-1148"></script>
 </body>
 </html>
