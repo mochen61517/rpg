@@ -226,8 +226,9 @@
   function scoreRing(value,cls,label){
     const pct=Math.max(0,Math.min(100,value));
     const color=cls==='good'?'#3fa578':cls==='ok'?'#e8932f':cls==='low'?'#e0a94a':'#d9534f';
-    return '<div class="ec-ring ec-'+cls+'" style="--ec-color:'+color+';--ec-pct:'+pct+'%">'
-      +'<div class="ec-ring-in"><b>'+value+'</b><span>/100</span></div>'
+    return '<div class="ec-ring-wrap">'
+      +'<div class="ec-ring ec-'+cls+'" style="--ec-color:'+color+';--ec-pct:'+pct+'%">'
+      +'<div class="ec-ring-in"><b>'+value+'</b><span>/100</span></div></div>'
       +'<div class="ec-ring-lab">'+label+'</div></div>';
   }
   function sparkline(series){
@@ -265,7 +266,7 @@
   }
   function adviceHint(tips){
     const done=doneIds().length, n=tips.length;
-    if(!n) return '今天的建议都处理完了 ✓';
+    if(!n) return '';
     return '共 '+n+' 条'+(done?(' · 今天已完成 '+done+' 条'):'')+' · 完成后记录时间并同步成长值';
   }
   function adviceCard(t,vit,str,dates){
@@ -329,9 +330,9 @@
       +scoreRing(str.value,lvS.cls,'体力值 · '+lvS.t)
       +'</div>'
       +'</div>'
-      +'<div class="panel ec-panel">'
+      +'<div class="panel ec-panel ec-advice-panel">'
       +'<h2>💡 整体建议 <span class="hint" id="ecTipHint">'+adviceHint(tips)+'</span></h2>'
-      +'<div class="ec-advice" id="ecAdvice">'+tips.map(function(t){return adviceCard(t,vit,str,dates);}).join('')+'</div>'
+      +'<div class="ec-advice" id="ecAdvice">'+(tips.length?tips.map(function(t){return adviceCard(t,vit,str,dates);}).join(''):'<div class="ec-advice-empty">今天的建议都处理完了 ✓</div>')+'</div>'
       +'</div>'
       +'<div class="panel ec-panel">'
       +'<h2>🔍 加减分明细 <span class="hint">统计范围：'+dates[0]+' 至 '+dates[6]+'</span></h2>'

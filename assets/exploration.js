@@ -45,6 +45,14 @@ function addExplorationTask(cycleId,title,template=''){
   if(template&&c.tasks.some(t=>t.template===template))return false;
   c.tasks.push({id:id(),title,template,done:false});save();return true;
 }
+// 删除任务：只移除任务条目，保留该任务已有的投入记录（时长与经验不丢；记录归入「探索」）
+function deleteExplorationTask(cycleId,taskId){
+  const c=explorationCycle(cycleId);if(!c)return false;
+  const before=c.tasks.length;
+  c.tasks=c.tasks.filter(t=>t.id!==taskId);
+  if(c.tasks.length===before)return false;
+  save();return true;
+}
 function explorationLog(cycleId,taskId,date,minutes,finished,logId=''){
   const c=explorationCycle(cycleId),task=c?.tasks.find(t=>t.id===taskId);minutes=Number(minutes);
   if(!task||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(new Date(date+'T00:00:00Z').getTime())||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date||date<explorationMinDate(c)||date>c.end||date>todayStr()||!Number.isInteger(minutes)||minutes<1||minutes>1440)throw Error('请填写本期内且不晚于今天的日期，以及 1–1440 分钟的实际投入。');
@@ -87,7 +95,7 @@ function renderMonthPlanEdit(){
   if(c.previousThemes?.length)el.insertAdjacentHTML('beforeend','<details class="exploration-history"><summary>更换前的主题记录</summary>'+c.previousThemes.map(x=>'<p>'+escHtml(x.theme)+' · '+(explorationMinutes(x)/60).toFixed(2)+'h</p>'+x.logs.map(l=>'<p>'+l.date+' · '+escHtml(x.tasks.find(t=>t.id===l.taskId)?.title||'探索')+' · '+l.minutes+' 分钟</p>').join('')).join('')+'</details>');
   el.querySelector('[data-explore-add]').onclick=()=>openExplorationTask(c.id);
   el.querySelectorAll('[data-explore-record]').forEach(b=>b.onclick=()=>openExplorationLog(c.id,b.dataset.exploreRecord));
-  el.querySelectorAll('[data-explore-rename]').forEach(b=>b.onclick=()=>{const t=c.tasks.find(t=>t.id===b.dataset.exploreRename);const d=explorationDialog('编辑任务');d.querySelector('.exploration-fields').innerHTML='<label>任务名称<input name="title" required maxlength="200" value="'+escHtml(t.title)+'"></label>';d.querySelector('form').onsubmit=e=>{e.preventDefault();const title=e.target.elements.title.value.trim();if(title){t.title=title;save();d.close();render();}};d.showModal();});
+  el.querySelectorAll('[data-explore-rename]').forEach(b=>b.onclick=()=>{const t=c.tasks.find(t=>t.id===b.dataset.exploreRename);const d=explorationDialog('编辑任务');d.querySelector('.exploration-fields').innerHTML='<label>任务名称<input name="title" required maxlength="200" value="'+escHtml(t.title)+'"></label>';d.querySelector('.plan-editor-actions').insertAdjacentHTML('afterbegin','<button type="button" class="text-action editor-delete">删除任务</button>');d.querySelector('.editor-delete').onclick=()=>{const rel=c.logs.filter(l=>l.taskId===t.id).length;if(confirm(rel?('删除任务「'+t.title+'」？该任务下 '+rel+' 条投入记录会保留（累计时长与经验不变），仅移除任务条目。'):('删除任务「'+t.title+'」？'))){deleteExplorationTask(c.id,t.id);d.close();render();}};d.querySelector('form').onsubmit=e=>{e.preventDefault();const title=e.target.elements.title.value.trim();if(title){t.title=title;save();d.close();render();}};d.showModal();});
   el.querySelectorAll('[data-explore-log]').forEach(b=>b.onclick=()=>{const l=c.logs.find(l=>l.id===b.dataset.exploreLog);openExplorationLog(c.id,l.taskId,l.id);});
   el.querySelectorAll('[data-explore-delete]').forEach(b=>b.onclick=()=>{if(confirm('删除这次投入，并撤回对应的时长和经验？')){deleteExplorationLog(c.id,b.dataset.exploreDelete);render();}});
   // v6.30.1 累计分区与本期内容同页，重绘本期时一并刷新
