@@ -3,29 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>素浔记事 · v7.0.8</title>
-<link rel="stylesheet" href="assets/life-rpg.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/experience.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/settings.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/clarity.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/hierarchy.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/priority.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/lightweight.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/refinement.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/goals.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/exploration.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/layout.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/typography.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/visual-system.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/time-memory.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/guest-letters.css?v=20261226-1557">
-<link rel="stylesheet" href="assets/energy-care.css?v=20261226-1557">
+<title>素浔记事 · v7.0.9</title>
+<link rel="stylesheet" href="assets/life-rpg.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/experience.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/settings.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/clarity.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/hierarchy.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/priority.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/lightweight.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/refinement.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/goals.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/exploration.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/layout.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/typography.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/visual-system.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/time-memory.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/guest-letters.css?v=20261226-1601">
+<link rel="stylesheet" href="assets/energy-care.css?v=20261226-1601">
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-t">素浔记事<span>v7.0.8 · 生活复利</span></div>
+      <div class="brand-t">素浔记事<span>v7.0.9 · 生活复利</span></div>
     </div>
     <nav class="nav">
       <a class="navitem cur" data-page="dashboard" onclick="showPage('dashboard')">🏠 仪表盘</a>
@@ -444,7 +444,7 @@
           <div class="panel">
             <h2>🌙 今日小习惯</h2>
             <div class="subh">只打勾、不计时 <span class="tip" data-tip="羽毛球/力量/拉伸/阅读等计时项，请在「时间投入」的复利轨道里直接填时间">ⓘ</span></div>
-            <!-- v7.0.8 生活习惯补录：与时间投入共用同一个「记录于」日期，勾选会记到所选那天 -->
+            <!-- v7.0.9 生活习惯补录：与时间投入共用同一个「记录于」日期，勾选会记到所选那天 -->
             <div class="tm-recbar" id="habitRecBar">
               <span class="reclabel">记录于</span>
               <input id="recDateHabit" type="date" class="recinput" onchange="setRecDate(this.value)">
@@ -489,7 +489,7 @@
       <!-- 江湖委托 / WEEKLY CHRONICLE / 周报月报 已移至江湖榜左栏与本周卷册子tab -->
       </div>
 
-      <!-- ===== 精力管理（v7.0.8） ===== -->
+      <!-- ===== 精力管理（v7.0.9） ===== -->
       <div id="st-energy-pane" style="display:none">
         <div id="energyCareRoot"></div>
       </div>
@@ -513,7 +513,7 @@
             <div id="guestReceiptBox"></div>
           </div>
         </div>
-        <!-- 旧江湖榜 pane 保留 DOM 供历史渲染函数/深链兜底，界面不再展示；v7.0.8 移除恒为空的旧日榜 panel（原本会在三个来信 tab 底部留一块空白） -->
+        <!-- 旧江湖榜 pane 保留 DOM 供历史渲染函数/深链兜底，界面不再展示；v7.0.9 移除恒为空的旧日榜 panel（原本会在三个来信 tab 底部留一块空白） -->
         <div id="jh-npc-pane" style="display:none">
           <div class="panel">
             <h2>📜 江湖委托 <span class="tip" data-tip="每周一刷新 · 四位故人各留一言">ⓘ</span>
@@ -709,7 +709,7 @@
       <div class="panel">
         <h2>📲 微信推送（pushplus）</h2>
         <div class="addrow">
-          <input type="password" id="pushToken" placeholder="pushplus token（一次填入即记住）" style="flex:1 1 200px">
+          <input type="password" id="pushToken" autocomplete="new-password" placeholder="pushplus token（一次填入即记住）" style="flex:1 1 200px">
           <button class="btn sm" onclick="pushWechat()">推送今日打卡到微信</button>
         </div>
         <div class="hint">点击按钮将今日清单发送到微信。本页面不会自行定时推送。</div>
@@ -734,7 +734,7 @@
         <input id="impFile" type="file" accept="application/json,.json" style="display:none" onchange="importSave(this.files[0]);this.value=''">
       </div>
       <div class="row" style="gap:10px;margin-bottom:8px">
-        <input type="password" id="pwdNew" placeholder="🔐 新访问口令（留空=恢复默认，≥6 位）" style="width:300px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)">
+        <input type="password" id="pwdNew" autocomplete="new-password" placeholder="🔐 新访问口令（留空=恢复默认，≥6 位）" style="width:300px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)">
         <button class="btn sm" onclick="setPwd()">🔐 更新口令</button>
         <span id="pwdCur" style="font-size:12px;color:var(--dim)"></span>
       </div>
@@ -743,8 +743,8 @@
         <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
           <input type="text" id="ghOwner" value="mochen61517" placeholder="GitHub 用户名" style="width:150px">
           <input type="text" id="ghRepo" value="rpg" placeholder="仓库名" style="width:120px">
-          <input type="password" id="ghToken" placeholder="GitHub Token（repo 权限）" style="width:210px">
-          <input type="text" id="ghPath" value="data/save.json" style="width:130px">
+          <input type="password" id="ghToken" autocomplete="new-password" placeholder="GitHub Token（repo 权限）" style="width:210px">
+          <input type="text" id="ghPath" value="data/save.json" autocomplete="off" style="width:130px">
           <button class="btn sm" onclick="saveGhCfg()">保存配置</button>
           <button class="btn sm" onclick="backupToGithub()">☁ 备份</button>
           <button class="btn sm" onclick="restoreFromGithub()">☁ 恢复</button>
@@ -853,22 +853,22 @@
   <div id="pwdHint"></div>
 </div>
 
-<script defer src="assets/xlsx.full.min.js?v=20261226-1557"></script>
-<script src="assets/core-state.js?v=20261226-1557"></script>
-<script src="assets/tasks-render.js?v=20261226-1557"></script>
-<script src="assets/npc-stories.js?v=20261226-1557"></script>
-<script src="assets/calendar.js?v=20261226-1557"></script>
-<script src="assets/clarity.js?v=20261226-1557"></script>
-<script src="assets/interaction.js?v=20261226-1557"></script>
-<script src="assets/settings.js?v=20261226-1557"></script>
-<script src="assets/hierarchy.js?v=20261226-1557"></script>
-<script src="assets/lightweight.js?v=20261226-1557"></script>
-<script src="assets/refinement.js?v=20261226-1557"></script>
-<script src="assets/goals.js?v=20261226-1557"></script>
-<script src="assets/exploration.js?v=20261226-1557"></script>
-<script src="assets/systems.js?v=20261226-1557"></script>
-<script src="assets/time-memory.js?v=20261226-1557"></script>
-<script src="assets/guest-letters.js?v=20261226-1557"></script>
-<script src="assets/energy-care.js?v=20261226-1557"></script>
+<script defer src="assets/xlsx.full.min.js?v=20261226-1601"></script>
+<script src="assets/core-state.js?v=20261226-1601"></script>
+<script src="assets/tasks-render.js?v=20261226-1601"></script>
+<script src="assets/npc-stories.js?v=20261226-1601"></script>
+<script src="assets/calendar.js?v=20261226-1601"></script>
+<script src="assets/clarity.js?v=20261226-1601"></script>
+<script src="assets/interaction.js?v=20261226-1601"></script>
+<script src="assets/settings.js?v=20261226-1601"></script>
+<script src="assets/hierarchy.js?v=20261226-1601"></script>
+<script src="assets/lightweight.js?v=20261226-1601"></script>
+<script src="assets/refinement.js?v=20261226-1601"></script>
+<script src="assets/goals.js?v=20261226-1601"></script>
+<script src="assets/exploration.js?v=20261226-1601"></script>
+<script src="assets/systems.js?v=20261226-1601"></script>
+<script src="assets/time-memory.js?v=20261226-1601"></script>
+<script src="assets/guest-letters.js?v=20261226-1601"></script>
+<script src="assets/energy-care.js?v=20261226-1601"></script>
 </body>
 </html>
