@@ -135,20 +135,21 @@ html[data-theme="dark"] .tk-card{background:var(--panel);border-color:var(--line
 @media(max-width:650px){.tcfg-g-n,.tcfg-g-wx,.tcfg-g-desc,.tcfg-k-name{flex:1 1 100%;width:100%}.tcfg-ic{flex:0 0 48px}}
 
 /* ===== v7.0.4 今日行动·任务清单（固定清单 + 固定时期，遵守「大块白 / 内部小区域彩色」） ===== */
-.checklist-panel>h2{font-size:15px;font-weight:700;color:var(--t-sub);margin:0 0 var(--sp-block);display:flex;align-items:center;gap:6px}
-.cl-blk{margin-bottom:var(--sp-section)}
+/* v7.0.7：去掉与二级标签重复的顶层标题；每日/每周拆成两个不同色块 */
+.cl-blk{--cl-accent:var(--c-tab1);--cl-accent-rgb:232,147,47;margin-bottom:var(--sp-section);padding:var(--sp-block);border:1px solid rgba(var(--cl-accent-rgb),.28);border-left:4px solid var(--cl-accent);border-radius:12px;background:linear-gradient(135deg,rgba(var(--cl-accent-rgb),.09),rgba(var(--cl-accent-rgb),.03))}
+.cl-blk-weekly{--cl-accent:var(--c-tab2);--cl-accent-rgb:47,158,120}
 .cl-blk:last-child{margin-bottom:0}
-.cl-g-head{display:flex;align-items:center;gap:var(--sp-row);flex-wrap:wrap;margin-bottom:var(--sp-row);padding-bottom:6px;border-bottom:1px solid var(--line)}
-.cl-g-head h3{font-size:14px;font-weight:700;color:var(--t-sub);margin:0}
+.cl-g-head{display:flex;align-items:center;gap:var(--sp-row);flex-wrap:wrap;margin-bottom:var(--sp-row);padding-bottom:6px;border-bottom:1px solid rgba(var(--cl-accent-rgb),.22)}
+.cl-g-head h3{font-size:14px;font-weight:700;color:var(--cl-accent);margin:0;display:flex;align-items:center;gap:4px}
 .cl-g-desc{font-size:11px;color:var(--t-note)}
 .cl-edit-btn{margin-left:auto;white-space:nowrap}
 .cl-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-row);margin-bottom:var(--sp-row)}
-.cl-sum{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 10px;text-align:center}
-.cl-sum-n{font-size:19px;font-weight:700;color:var(--c-tab1);line-height:1.25;font-variant-numeric:tabular-nums}
+.cl-sum{background:var(--panel);border:1px solid rgba(var(--cl-accent-rgb),.20);border-radius:11px;padding:9px 10px;text-align:center}
+.cl-sum-n{font-size:19px;font-weight:700;color:var(--cl-accent);line-height:1.25;font-variant-numeric:tabular-nums}
 .cl-sum-l{font-size:12px;font-weight:650;color:var(--t-sub);margin-top:2px}
 .cl-sum-s{font-size:11px;color:var(--t-note);margin-top:2px}
 .cl-list{display:flex;flex-direction:column;gap:6px}
-.cl-item{display:flex;align-items:center;gap:var(--sp-row);padding:8px 10px;border:1px solid var(--line);border-left:3px solid var(--c-progress);border-radius:9px;background:var(--panel2);transition:.16s}
+.cl-item{display:flex;align-items:center;gap:var(--sp-row);padding:8px 10px;border:1px solid rgba(var(--cl-accent-rgb),.20);border-left:3px solid var(--cl-accent);border-radius:9px;background:var(--panel);transition:.16s}
 .cl-item:hover{border-color:var(--c-btn);border-left-color:var(--c-btn)}
 .cl-chk{width:20px;height:20px;flex:0 0 20px;border:1.5px solid var(--line);border-radius:50%;background:var(--panel);color:var(--c-btn-text);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;line-height:1}
 .cl-chk:hover{border-color:var(--c-btn)}

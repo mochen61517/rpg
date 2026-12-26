@@ -1251,7 +1251,7 @@ function clEditHtml(scope){
       +'<span class="hint" style="padding:0">纯打卡，不记时间、不算经验</span></div>'
     +'</div>';
 }
-function clScopeHtml(scope,title,desc){
+function clScopeHtml(scope,title,desc,tip){
   const cfg=checklistsCfg()[scope], st=clScopeStats(scope,cfg), u=clUnit(scope);
   const summary='<div class="cl-summary">'
     +'<div class="cl-sum"><div class="cl-sum-n">'+st.totalDone+' / '+st.totalShould+'</div><div class="cl-sum-l">已完成</div><div class="cl-sum-s">完成率 '+st.pct+'%</div></div>'
@@ -1264,7 +1264,7 @@ function clScopeHtml(scope,title,desc){
   const list=active.map(function(it){return clRow(scope,it,st.curIds);}).join('')
     +done.map(function(it){return clRow(scope,it,st.curIds);}).join('');
   const editBtn='<button type="button" class="btn ghost xs cl-edit-btn" onclick="openChecklistEdit(\''+scope+'\')">'+( _clEditScope===scope?'收起':'⚙ 编辑')+'</button>';
-  return '<div class="cl-blk"><div class="cl-g-head"><h3>'+title+'</h3>'
+  return '<div class="cl-blk cl-blk-'+scope+'"><div class="cl-g-head"><h3>'+title+(tip?' <span class="tip" data-tip="'+tip+'">ⓘ</span>':'')+'</h3>'
     +'<span class="cl-g-desc">'+desc+' · '+fmtMD(st.start)+'–'+fmtMD(st.end)+'（'+st.total+' '+u+'）</span>'
     +editBtn+'</div>'
     +( _clEditScope===scope?clEditHtml(scope):(summary
@@ -1275,10 +1275,9 @@ function clScopeHtml(scope,title,desc){
 }
 function renderChecklists(){
   const host=document.getElementById('checklistRoot'); if(!host) return;
-  const cfg=checklistsCfg();
-  host.innerHTML='<h2>📋 任务清单 <span class="tip" data-tip="一段固定时期内每天/每周对照同一份固定清单打勾；纯打卡，不记时间、不算经验（经验在「待办任务」记）。统计这段时期内累计完成情况">ⓘ</span></h2>'
-    +clScopeHtml('daily','📅 每日任务','每天必须完成')
-    +clScopeHtml('weekly','🗓️ 每周任务','每周完成一次');
+  const tip='一段固定时期内每天/每周对照同一份固定清单打勾；纯打卡，不记时间、不算经验（经验在「待办任务」记）';
+  host.innerHTML=clScopeHtml('daily','📅 每日任务','每天必须完成',tip)
+    +clScopeHtml('weekly','🗓️ 每周任务','每周完成一次',tip);
 }
 function collectChecklistDrafts(scope){
   const cfg=checklistsCfg()[scope];
