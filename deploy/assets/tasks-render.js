@@ -1174,9 +1174,10 @@ function saveDayTaskEdit(uid){
   _editingDayTask=null;
   save(); renderDayTasks();
 }
-// ===== v7.0.3 今日行动·任务清单（日 / 周 checklist） =====
-// 按自然日 / 自然周打卡：日任务 done key = 当天日期；周任务 done key = 所在周周一。
-// 与「记录于」补录日期解耦，避免两种打卡口径混在一起。
+// ===== v7.0.4 今日行动·任务清单（日 / 周 checklist） =====
+// 模型：一份固定清单 + 一段固定时期（start + span），所有条目共享这段时期；
+// 期间每天（日清单）/每周（周清单）对照同一批条目重复打勾，纯打卡，不记时间、不算经验。
+// 日清单 done key = 当天日期；周清单 done key = 所在周周一（clMondayOf()）。
 function clMondayOf(ds){
   const p=String(ds||todayStr()).split('-').map(Number);
   if(p.length<3||!p.every(Number.isFinite)) return todayStr();
@@ -1188,124 +1189,142 @@ function clMondayOf(ds){
 function clPeriodKey(scope,ds){ return scope==='weekly'?clMondayOf(ds):ds; }
 function clPeriodAdd(scope,key,n){ return addDays(key,scope==='weekly'?n*7:n); }
 function clUnit(scope){ return scope==='weekly'?'周':'天'; }
-function clEndKey(item,scope){ return clPeriodAdd(scope,clPeriodKey(scope,item.start),Math.max(1,item.span)-1); }
-function clStats(item,scope){
-  const today=todayStr(), cur=clPeriodKey(scope,today);
-  const start=clPeriodKey(scope,item.start), end=clEndKey(item,scope);
-  const done=item.done||{};
-  const doneToday=!!done[cur];
-  let doneCount=0;
-  Object.keys(done).forEach(function(k){ if(done[k]&&k>=start&&k<=end) doneCount++; });
-  let streakKey=doneToday?cur:clPeriodAdd(scope,cur,-1), streak=0;
-  while(streakKey>=start&&streakKey<=end&&done[streakKey]){ streak++; streakKey=clPeriodAdd(scope,streakKey,-1); }
-  let left=0;
-  if(cur<start) left=item.span;
-  else if(cur<=end){ const gap=daysBetween(cur,end); left=scope==='weekly'?Math.floor(gap/7)+1:gap+1; }
-  return {doneToday:doneToday,doneCount:doneCount,streak:streak,left:left,plan:item.span,pct:Math.round(doneCount/Math.max(1,item.span)*100)};
+// 固定时期的起止日期与全部周期 key 列表（周清单 start 归一到周一）
+function clPeriods(scope,cfg){
+  const start=scope==='weekly'?clMondayOf(cfg.start):cfg.start;
+  const endDate=addDays(start,cfg.span*(scope==='weekly'?7:1)-1);
+  const end=clPeriodKey(scope,endDate);
+  const keys=[]; let k=start, guard=0;
+  while(k<=end&&guard++<4000){ keys.push(k); k=clPeriodAdd(scope,k,1); }
+  return {start:start,end:endDate,startKey:start,endKey:end,keys:keys};
 }
-let _clEditing=null, _clAddScope='daily';
-function clRow(scope,it){
-  if(_clEditing&&_clEditing.scope===scope&&_clEditing.id===it.id){
-    return '<div class="cl-item cl-edit">'
-      +'<input id="clEditText" class="cl-in cl-name" type="text" value="'+escHtml(it.t)+'" placeholder="任务名称">'
-      +'<input id="clEditStart" class="cl-in cl-date" type="date" value="'+escHtml(it.start)+'" title="开始日期">'
-      +'<span class="cl-dur-label">持续</span><input id="clEditSpan" class="cl-in cl-span" type="number" min="1" max="3650" value="'+it.span+'" title="持续'+clUnit(scope)+'数"><span class="cl-dur-unit">'+clUnit(scope)+'</span>'
-      +'<button type="button" class="btn sm" onclick="saveChecklistEdit(\''+scope+'\',\''+it.id+'\')">保存</button>'
-      +'<button type="button" class="btn ghost sm" onclick="cancelChecklistEdit()">取消</button>'
-      +'</div>';
-  }
-  const st=clStats(it,scope), u=clUnit(scope);
-  const meta='连续 '+st.streak+' '+u+' · 坚持 '+st.doneCount+' '+u+' · 还剩 '+st.left+' '+u+' · 已完成 '+st.doneCount+'/'+st.plan+' '+u+'（'+st.pct+'%）';
-  return '<div class="cl-item'+(st.doneToday?' done':'')+'">'
-    +'<button type="button" class="cl-chk" onclick="toggleChecklist(\''+scope+'\',\''+it.id+'\')" aria-label="'+(st.doneToday?'取消完成':'标记完成')+'">'+(st.doneToday?'✓':'')+'</button>'
-    +'<div class="cl-body"><div class="cl-t">'+escHtml(it.t)+'</div><div class="cl-stats">'+meta+'</div></div>'
-    +'<div class="cl-ops"><button type="button" class="cl-op" onclick="editChecklist(\''+scope+'\',\''+it.id+'\')" title="编辑">✎</button>'
-    +'<button type="button" class="cl-op cl-del" onclick="delChecklist(\''+scope+'\',\''+it.id+'\')" title="删除">×</button></div>'
+// 某个周期已完成的条目数
+function clCycleDone(cfg,scope,key){
+  const arr=cfg.done[key]||[];
+  return cfg.items.filter(function(it){return arr.indexOf(it.id)>=0;}).length;
+}
+// 这段固定时期内「当前习惯（本清单）」的累计完成情况
+function clScopeStats(scope,cfg){
+  const r=clPeriods(scope,cfg), today=todayStr(), cur=clPeriodKey(scope,today);
+  const n=cfg.items.length;
+  const elapsed=r.keys.filter(function(k){return k<=cur;});
+  const future=r.keys.filter(function(k){return k>cur;});
+  let totalDone=0, active=0, full=0;
+  elapsed.forEach(function(k){
+    const c=clCycleDone(cfg,scope,k);
+    totalDone+=c; if(c>0) active++; if(n>0&&c>=n) full++;
+  });
+  const totalShould=elapsed.length*n;
+  const pct=totalShould?Math.round(totalDone/totalShould*100):0;
+  let k=(n>0&&clCycleDone(cfg,scope,cur)>=n)?cur:clPeriodAdd(scope,cur,-1), streak=0;
+  while(r.keys.indexOf(k)>=0&&k<=cur&&n>0&&clCycleDone(cfg,scope,k)>=n){ streak++; k=clPeriodAdd(scope,k,-1); }
+  return {cur:cur,curIds:(cfg.done[cur]||[]),curDone:clCycleDone(cfg,scope,cur),nItems:n,totalDone:totalDone,
+    totalShould:totalShould,pct:pct,streak:streak,active:active,full:full,
+    left:future.length,elapsed:elapsed.length,total:r.keys.length,
+    start:r.start,end:r.end};
+}
+let _clEditScope=null;
+function clRow(scope,it,curDone){
+  const done=curDone.indexOf(it.id)>=0;
+  return '<div class="cl-item'+(done?' done':'')+'">'
+    +'<button type="button" class="cl-chk" onclick="toggleChecklist(\''+scope+'\',\''+it.id+'\')" aria-label="'+(done?'取消完成':'标记完成')+'">'+(done?'✓':'')+'</button>'
+    +'<div class="cl-body"><div class="cl-t">'+escHtml(it.t)+'</div></div>'
+    +'<div class="cl-ops"><button type="button" class="cl-op" onclick="openChecklistEdit(\''+scope+'\')" title="编辑清单">✎</button>'
+    +'<button type="button" class="cl-op cl-del" onclick="clDelItem(\''+scope+'\',\''+it.id+'\')" title="删除条目">×</button></div>'
+    +'</div>';
+}
+function clEditHtml(scope){
+  const cfg=checklistsCfg()[scope], r=clPeriods(scope,cfg), u=clUnit(scope);
+  return '<div class="cl-editbox">'
+    +'<div class="cl-edit-period"><span class="cl-dur-label">固定时期</span>'
+      +'<input id="clCfgStart" class="cl-in cl-date" type="date" value="'+escHtml(cfg.start)+'" title="开始日期">'
+      +'<span class="cl-dur-label">持续</span><input id="clCfgSpan" class="cl-in cl-span" type="number" min="1" max="3650" value="'+cfg.span+'" title="持续'+u+'数">'
+      +'<span class="cl-dur-unit">'+u+'</span><span class="cl-edit-end">'+fmtMD(r.start)+' – '+fmtMD(r.end)+' · 共 '+r.keys.length+' '+u+'</span></div>'
+    +'<div class="cl-edit-items">'+(cfg.items.length?cfg.items.map(function(it){
+        return '<div class="cl-edit-row"><input class="cl-in cl-name" type="text" data-cl-item="'+it.id+'" value="'+escHtml(it.t)+'">'
+          +'<button type="button" class="cl-op cl-del" onclick="clDelItem(\''+scope+'\',\''+it.id+'\')" title="删除">×</button></div>';
+      }).join(''):'<div class="hint">还没有条目，在下方添加。</div>')+'</div>'
+    +'<div class="cl-add"><input id="clNewItemText" class="cl-in cl-name" type="text" placeholder="新增一条固定清单项…">'
+      +'<button type="button" class="btn sm" onclick="clAddItem(\''+scope+'\')">+ 添加条目</button></div>'
+    +'<div class="cl-edit-foot"><button type="button" class="btn sm" onclick="saveChecklistCfg(\''+scope+'\')">保存</button>'
+      +'<button type="button" class="btn ghost sm" onclick="cancelChecklistCfg()">取消</button>'
+      +'<span class="hint" style="padding:0">纯打卡，不记时间、不算经验</span></div>'
+    +'</div>';
+}
+function clScopeHtml(scope,title,desc){
+  const cfg=checklistsCfg()[scope], st=clScopeStats(scope,cfg), u=clUnit(scope);
+  const summary='<div class="cl-summary">'
+    +'<div class="cl-sum"><div class="cl-sum-n">'+st.totalDone+' / '+st.totalShould+'</div><div class="cl-sum-l">已完成</div><div class="cl-sum-s">完成率 '+st.pct+'%</div></div>'
+    +'<div class="cl-sum"><div class="cl-sum-n">'+st.streak+' '+u+'</div><div class="cl-sum-l">连续达标</div><div class="cl-sum-s">'+(st.nItems?'全项完成':'先添加条目')+'</div></div>'
+    +'<div class="cl-sum"><div class="cl-sum-n">'+st.active+' '+u+'</div><div class="cl-sum-l">累计坚持</div><div class="cl-sum-s">全达标 '+st.full+' '+u+'</div></div>'
+    +'<div class="cl-sum"><div class="cl-sum-n">'+(st.total?st.left+' '+u:'—')+'</div><div class="cl-sum-l">还剩</div><div class="cl-sum-s">'+fmtMD(st.start)+'–'+fmtMD(st.end)+'</div></div>'
+    +'</div>';
+  const active=cfg.items.filter(function(it){return st.curIds.indexOf(it.id)<0;});
+  const done=cfg.items.filter(function(it){return st.curIds.indexOf(it.id)>=0;});
+  const list=active.map(function(it){return clRow(scope,it,st.curIds);}).join('')
+    +done.map(function(it){return clRow(scope,it,st.curIds);}).join('');
+  const editBtn='<button type="button" class="btn ghost xs cl-edit-btn" onclick="openChecklistEdit(\''+scope+'\')">'+( _clEditScope===scope?'收起':'⚙ 编辑')+'</button>';
+  return '<div class="cl-blk"><div class="cl-g-head"><h3>'+title+'</h3>'
+    +'<span class="cl-g-desc">'+desc+' · '+fmtMD(st.start)+'–'+fmtMD(st.end)+'（'+st.total+' '+u+'）</span>'
+    +editBtn+'</div>'
+    +( _clEditScope===scope?clEditHtml(scope):(summary
+      +'<div class="cl-list">'+(list||'<div class="hint">还没有固定条目，点右上角「⚙ 编辑」添加。</div>')+'</div>'
+      +'<div class="cl-foot-hint">'+(scope==='daily'?'这段时期内每天对照同一份清单打勾，次日重置':
+        '这段时期内每周对照同一份清单打勾，次周重置')+'；完成划斜线并沉底 · 纯打卡，不记时间、不算经验</div>'))
     +'</div>';
 }
 function renderChecklists(){
   const host=document.getElementById('checklistRoot'); if(!host) return;
   const cfg=checklistsCfg();
-  const scopes=[['daily','📅 每日任务','每天勾选，完成划斜线并沉到下方'],['weekly','🗓️ 每周任务','按自然周勾选一次（周一为一周起点）']];
-  // 汇总：今日/本周完成、最长连续、累计坚持、最晚一条还剩
-  const all=[];
-  scopes.forEach(function(s){ cfg[s[0]].forEach(function(it){ all.push({scope:s[0],it:it,st:clStats(it,s[0])}); }); });
-  const dAll=all.filter(x=>x.scope==='daily'), wAll=all.filter(x=>x.scope==='weekly');
-  const dCur=dAll.filter(x=>x.st.doneToday).length, wCur=wAll.filter(x=>x.st.doneToday).length;
-  const dStreak=dAll.reduce((m,x)=>Math.max(m,x.st.streak),0), wStreak=wAll.reduce((m,x)=>Math.max(m,x.st.streak),0);
-  const dTotal=dAll.reduce((s,x)=>s+x.st.doneCount,0), wTotal=wAll.reduce((s,x)=>s+x.st.doneCount,0);
-  const maxLeft=all.reduce((m,x)=>Math.max(m,x.st.left),0);
-  let leftUnit='天';
-  if(all.length){ let best=all[0]; all.forEach(x=>{ if(x.st.left>best.st.left) best=x; }); leftUnit=best.scope==='weekly'&&best.st.left===maxLeft?'周':'天'; }
-  const summary='<div class="cl-summary">'
-    +'<div class="cl-sum"><div class="cl-sum-n">'+dCur+' / '+dAll.length+'</div><div class="cl-sum-l">今日完成</div><div class="cl-sum-s">本周 '+wCur+' / '+wAll.length+' 项</div></div>'
-    +'<div class="cl-sum"><div class="cl-sum-n">'+dStreak+' 天</div><div class="cl-sum-l">最长连续</div><div class="cl-sum-s">周任务 '+wStreak+' 周</div></div>'
-    +'<div class="cl-sum"><div class="cl-sum-n">'+dTotal+' 天</div><div class="cl-sum-l">累计坚持</div><div class="cl-sum-s">周任务 '+wTotal+' 周</div></div>'
-    +'<div class="cl-sum"><div class="cl-sum-n">'+(all.length?maxLeft+' '+leftUnit:'—')+'</div><div class="cl-sum-l">还剩</div><div class="cl-sum-s">最晚结束 · 共 '+all.length+' 项</div></div>'
-    +'</div>';
-  let body='';
-  scopes.forEach(function(s){
-    const scope=s[0], items=cfg[scope];
-    const active=items.filter(x=>!clStats(x,scope).doneToday);
-    const done=items.filter(x=>clStats(x,scope).doneToday);
-    const list=(active.length?active.map(x=>clRow(scope,x)).join(''):'')
-      +(done.length?done.map(x=>clRow(scope,x)).join(''):'');
-    body+='<div class="cl-group"><div class="cl-g-head"><h3>'+s[1]+'</h3><span class="cl-g-desc">'+s[2]+'</span></div>'
-      +'<div class="cl-list">'+(list||'<div class="hint">还没有任务，在下方添加一条吧。</div>')+'</div></div>';
+  host.innerHTML='<h2>📋 任务清单 <span class="tip" data-tip="一段固定时期内每天/每周对照同一份固定清单打勾；纯打卡，不记时间、不算经验（经验在「待办任务」记）。统计这段时期内累计完成情况">ⓘ</span></h2>'
+    +clScopeHtml('daily','📅 每日任务','每天必须完成')
+    +clScopeHtml('weekly','🗓️ 每周任务','每周完成一次');
+}
+function collectChecklistDrafts(scope){
+  const cfg=checklistsCfg()[scope];
+  const st=document.getElementById('clCfgStart');
+  if(st&&/^\d{4}-\d{2}-\d{2}$/.test(st.value)) cfg.start=st.value;
+  const sp=document.getElementById('clCfgSpan');
+  if(sp) cfg.span=Math.max(1,Math.min(3650,parseInt(sp.value,10)||cfg.span));
+  Array.from(document.querySelectorAll('#checklistRoot [data-cl-item]')).forEach(function(inp){
+    const it=cfg.items.find(function(x){return x.id===inp.dataset.clItem;});
+    if(it) it.t=inp.value.trim().slice(0,120);
   });
-  const addForm='<div class="cl-add">'
-    +'<select id="clAddScope" class="cl-in cl-scope" onchange="clAddScopeChange()" aria-label="任务周期">'
-      +'<option value="daily"'+( _clAddScope==='daily'?' selected':'')+'>每日</option>'
-      +'<option value="weekly"'+(_clAddScope==='weekly'?' selected':'')+'>每周</option></select>'
-    +'<input id="clAddText" class="cl-in cl-name" type="text" placeholder="新任务，如 每日拉伸 10 分钟 / 每周复盘一次">'
-    +'<input id="clAddStart" class="cl-in cl-date" type="date" value="'+todayStr()+'" title="开始日期">'
-    +'<span class="cl-dur-label">持续</span><input id="clAddSpan" class="cl-in cl-span" type="number" min="1" max="3650" value="'+(_clAddScope==='weekly'?8:30)+'" title="持续天数/周数"><span class="cl-dur-unit" id="clAddUnit">'+clUnit(_clAddScope)+'</span>'
-    +'<button type="button" class="btn sm" onclick="addChecklist()">+ 添加</button>'
-    +'</div>';
-  host.innerHTML='<h2>📋 任务清单 <span class="tip" data-tip="每日/每周打卡：勾选完成划斜线并沉到底部；可编辑任务名、开始日期与持续时长，自动统计连续、坚持、剩余与完成进度">ⓘ</span></h2>'
-    +summary+body+'<div class="cl-add-bar">'+addForm+'</div>';
+  cfg.items=cfg.items.filter(function(it){return it.t;});
 }
-function clAddScopeChange(){
-  const sel=document.getElementById('clAddScope'); _clAddScope=(sel&&sel.value)||'daily';
-  const sp=document.getElementById('clAddSpan'), u=document.getElementById('clAddUnit');
-  if(sp) sp.value=_clAddScope==='weekly'?8:30;
-  if(u) u.textContent=clUnit(_clAddScope);
+function openChecklistEdit(scope){ _clEditScope=(_clEditScope===scope?null:scope); renderChecklists(); }
+function cancelChecklistCfg(){ _clEditScope=null; renderChecklists(); }
+function saveChecklistCfg(scope){
+  collectChecklistDrafts(scope);
+  const cfg=checklistsCfg()[scope];
+  if(scope==='weekly') cfg.start=clMondayOf(cfg.start);
+  _clEditScope=null;
+  save(); renderChecklists();
 }
-function addChecklist(){
-  const sel=document.getElementById('clAddScope'), scope=(sel&&sel.value)||_clAddScope;
-  const te=document.getElementById('clAddText'), t=(te&&te.value||'').trim();
+function clAddItem(scope){
+  collectChecklistDrafts(scope);
+  const te=document.getElementById('clNewItemText'), t=(te&&te.value||'').trim();
   if(!t){ if(te) te.focus(); return; }
-  const stEl=document.getElementById('clAddStart'), start=(stEl&&/^\d{4}-\d{2}-\d{2}$/.test(stEl.value))?stEl.value:todayStr();
-  const spEl=document.getElementById('clAddSpan');
-  const span=Math.max(1,Math.min(3650,parseInt((spEl&&spEl.value)||'',10)||(scope==='weekly'?8:30)));
-  const cfg=checklistsCfg();
-  cfg[scope].push({id:id(),t:t,start:start,span:span,done:{}});
-  _clAddScope=scope;
+  const cfg=checklistsCfg()[scope];
+  cfg.items.push({id:id(),t:t.slice(0,120)});
+  save(); renderChecklists();
+  const nt=document.getElementById('clNewItemText'); if(nt) nt.focus();
+}
+function clDelItem(scope,itemId){
+  collectChecklistDrafts(scope);
+  const cfg=checklistsCfg()[scope];
+  cfg.items=cfg.items.filter(function(it){return it.id!==itemId;});
+  Object.keys(cfg.done).forEach(function(k){
+    if(Array.isArray(cfg.done[k])) cfg.done[k]=cfg.done[k].filter(function(x){return x!==itemId;});
+  });
   save(); renderChecklists();
 }
 function toggleChecklist(scope,itemId){
-  const cfg=checklistsCfg(), it=cfg[scope]&&cfg[scope].find(x=>x.id===itemId); if(!it) return;
+  const cfg=checklistsCfg(), c=cfg[scope]; if(!c||!c.items.some(function(it){return it.id===itemId;})) return;
   const k=clPeriodKey(scope,todayStr());
-  if(it.done[k]) delete it.done[k]; else it.done[k]=1;
-  save(); renderChecklists();
-}
-function delChecklist(scope,itemId){
-  const cfg=checklistsCfg();
-  if(cfg[scope]) cfg[scope]=cfg[scope].filter(x=>x.id!==itemId);
-  if(_clEditing&&_clEditing.id===itemId) _clEditing=null;
-  save(); renderChecklists();
-}
-function editChecklist(scope,itemId){ _clEditing={scope:scope,id:itemId}; renderChecklists(); }
-function cancelChecklistEdit(){ _clEditing=null; renderChecklists(); }
-function saveChecklistEdit(scope,itemId){
-  const cfg=checklistsCfg(), it=cfg[scope]&&cfg[scope].find(x=>x.id===itemId); if(!it) return;
-  const t=(document.getElementById('clEditText')&&document.getElementById('clEditText').value||'').trim(); if(!t) return;
-  it.t=t;
-  const st=document.getElementById('clEditStart');
-  if(st&&/^\d{4}-\d{2}-\d{2}$/.test(st.value)) it.start=st.value;
-  const sp=document.getElementById('clEditSpan');
-  if(sp) it.span=Math.max(1,Math.min(3650,parseInt(sp.value,10)||it.span));
-  _clEditing=null;
+  if(!Array.isArray(c.done[k])) c.done[k]=[];
+  const i=c.done[k].indexOf(itemId);
+  if(i>=0) c.done[k].splice(i,1); else c.done[k].push(itemId);
   save(); renderChecklists();
 }
 // ===== 旅行地图：自绘世界地图 + 地点解锁 + 感受记录（合规：台湾属中国、含南海诸岛） =====

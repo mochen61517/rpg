@@ -129,29 +129,42 @@ const TRACK_GROUPS = {
    names  = 轨道显示名覆盖（key -> 名称）；未覆盖则用 LIFE_TRACKS[key].n
    hidden = 从两处界面收起的轨道（只收起显示，历史投入日志与基数一律保留）
    TRACK_GROUPS 保留作为内置初始值 / 兜底，运行时一律走 trackGroups()。 */
-/* v7.0.3 今日行动·任务清单（日 / 周 checklist）：
-   S.checklists = { daily:[item], weekly:[item] }
-   item = { id, t, start:'YYYY-MM-DD', span:Number(持续天数/周数), done:{ 周期key:1 } }
-   日任务 done key = 当天日期；周任务 done key = 所在周的周一日期（mondayOf()）。
-   与「时间投入 / 生活习惯」的补录日期无关：清单按自然日/自然周打卡，避免打卡口径混乱。 */
-function defaultChecklists(){ return {daily:[], weekly:[]}; }
+/* v7.0.4 今日行动·任务清单（日 / 周 checklist）：
+   一份固定清单 + 一段固定时期，所有条目共享这段时期，期间每天（日清单）/每周（周清单）
+   对照同一批条目重复打勾；纯打卡，不记时间、不算经验（经验在「待办任务」记）。
+   S.checklists = {
+     daily:  { start:'YYYY-MM-DD', span:Number(持续天数), items:[{id,t}], done:{ 'YYYY-MM-DD':[itemId,...] } },
+     weekly: { start:'YYYY-MM-DD', span:Number(持续周数), items:[{id,t}], done:{ 'YYYY-MM-DD(周一)':[itemId,...] } }
+   }
+   日清单 done key = 当天日期；周清单 done key = 所在周的周一日期（clMondayOf()）。
+   与「时间投入 / 生活习惯」的补录日期无关：清单按自然日/自然周打卡，避免口径混乱。 */
+function defaultChecklists(){
+  const t=todayStr();
+  return {
+    daily:  {start:t, span:30, items:[], done:{}},
+    weekly: {start:t, span:8,  items:[], done:{}}
+  };
+}
 function checklistsCfg(){
   const d=defaultChecklists();
   if(typeof S==='undefined'||!S||typeof S!=='object') return d;
   const c=S.checklists;
-  if(!c||typeof c!=='object'||Array.isArray(c)){ S.checklists=d; return S.checklists; }
+  // v7.0.3 旧结构为数组（每条任务各自设日期），与「固定清单」模型不符，整体重置为新结构
+  if(!c||typeof c!=='object'||Array.isArray(c)||Array.isArray(c.daily)||Array.isArray(c.weekly)){
+    S.checklists=d; return S.checklists;
+  }
   ['daily','weekly'].forEach(function(scope){
-    if(!Array.isArray(c[scope])) c[scope]=[];
-    c[scope]=c[scope].filter(function(x){return x&&typeof x==='object';}).map(function(x){
-      const done=(x.done&&typeof x.done==='object'&&!Array.isArray(x.done))?x.done:{};
-      return {
-        id:String(x.id||id()),
-        t:String(x.t||'').slice(0,120),
-        start:/^\d{4}-\d{2}-\d{2}$/.test(x.start||'')?x.start:todayStr(),
-        span:Math.max(1,Math.min(3650,Math.round(Number(x.span)||(scope==='daily'?30:8)))),
-        done:done
-      };
-    });
+    const x=c[scope];
+    if(!x||typeof x!=='object'||Array.isArray(x)){
+      c[scope]={start:todayStr(),span:scope==='daily'?30:8,items:[],done:{}}; return;
+    }
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(x.start||'')) x.start=todayStr();
+    x.span=Math.max(1,Math.min(3650,Math.round(Number(x.span)||(scope==='daily'?30:8))));
+    if(!Array.isArray(x.items)) x.items=[];
+    x.items=x.items.filter(function(it){return it&&typeof it==='object';}).map(function(it){
+      return {id:String(it.id||id()),t:String(it.t||'').slice(0,120)};
+    }).filter(function(it){return it.t;});
+    if(!x.done||typeof x.done!=='object'||Array.isArray(x.done)) x.done={};
   });
   return c;
 }
