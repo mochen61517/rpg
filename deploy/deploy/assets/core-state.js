@@ -129,6 +129,32 @@ const TRACK_GROUPS = {
    names  = 轨道显示名覆盖（key -> 名称）；未覆盖则用 LIFE_TRACKS[key].n
    hidden = 从两处界面收起的轨道（只收起显示，历史投入日志与基数一律保留）
    TRACK_GROUPS 保留作为内置初始值 / 兜底，运行时一律走 trackGroups()。 */
+/* v7.0.3 今日行动·任务清单（日 / 周 checklist）：
+   S.checklists = { daily:[item], weekly:[item] }
+   item = { id, t, start:'YYYY-MM-DD', span:Number(持续天数/周数), done:{ 周期key:1 } }
+   日任务 done key = 当天日期；周任务 done key = 所在周的周一日期（mondayOf()）。
+   与「时间投入 / 生活习惯」的补录日期无关：清单按自然日/自然周打卡，避免打卡口径混乱。 */
+function defaultChecklists(){ return {daily:[], weekly:[]}; }
+function checklistsCfg(){
+  const d=defaultChecklists();
+  if(typeof S==='undefined'||!S||typeof S!=='object') return d;
+  const c=S.checklists;
+  if(!c||typeof c!=='object'||Array.isArray(c)){ S.checklists=d; return S.checklists; }
+  ['daily','weekly'].forEach(function(scope){
+    if(!Array.isArray(c[scope])) c[scope]=[];
+    c[scope]=c[scope].filter(function(x){return x&&typeof x==='object';}).map(function(x){
+      const done=(x.done&&typeof x.done==='object'&&!Array.isArray(x.done))?x.done:{};
+      return {
+        id:String(x.id||id()),
+        t:String(x.t||'').slice(0,120),
+        start:/^\d{4}-\d{2}-\d{2}$/.test(x.start||'')?x.start:todayStr(),
+        span:Math.max(1,Math.min(3650,Math.round(Number(x.span)||(scope==='daily'?30:8)))),
+        done:done
+      };
+    });
+  });
+  return c;
+}
 function defaultTrackConfig(){
   return {
     groups: Object.keys(TRACK_GROUPS).map(function(id){
@@ -693,6 +719,7 @@ function defaultState(){
     futureLetters:[],
     decadePlan: defaultDecadePlan(),  // v6.28.0 十年大运：可编辑的年度主线 + 支线
     trackConfig: defaultTrackConfig(), // v7.0.2 时间投入 / 长期复利轨道共用的可编辑分组与名称
+    checklists: defaultChecklists(),   // v7.0.3 今日行动·任务清单（日/周 checklist）
     supps: defaultSupps(),
     // 固定周常不再自动生成：周任务 = 随机周游（江湖掉落）+ 手动周目标（你明确要做的）。
     // 老用户已有的 S.weekly 项目保留为「手动周目标」，此处仅清空默认种子。
@@ -1338,6 +1365,8 @@ function migrate(){
   }
   // v7.0.2 老存档补齐分组/轨道配置，并规范化字段
   trackCfg();
+  // v7.0.3 老存档补齐任务清单结构
+  checklistsCfg();
   // v6.28.0 十年大运可编辑：老存档用内置规划初始化，逐年补齐主线/支线字段
   if(!Array.isArray(S.decadePlan)) S.decadePlan=defaultDecadePlan();
   S.decadePlan=S.decadePlan.filter(p=>p&&Number.isFinite(Number(p.y))).map(p=>({

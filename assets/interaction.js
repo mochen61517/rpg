@@ -11,7 +11,7 @@ function restorePagePosition(p){
 }
 function render(){
   const focused=document.activeElement;
-  const group=focused&&focused.closest('.addrow,.dt-edit-form');
+  const group=focused&&focused.closest('.addrow,.dt-edit-form,.cl-add,.cl-edit');
   const drafts=group?Array.from(group.querySelectorAll('input[id],select[id],textarea[id]')).map(e=>({id:e.id,value:e.value})):[];
   const focusId=focused&&focused.id;
   const selection=focused&&typeof focused.selectionStart==='number'?[focused.selectionStart,focused.selectionEnd]:null;

@@ -1174,6 +1174,140 @@ function saveDayTaskEdit(uid){
   _editingDayTask=null;
   save(); renderDayTasks();
 }
+// ===== v7.0.3 今日行动·任务清单（日 / 周 checklist） =====
+// 按自然日 / 自然周打卡：日任务 done key = 当天日期；周任务 done key = 所在周周一。
+// 与「记录于」补录日期解耦，避免两种打卡口径混在一起。
+function clMondayOf(ds){
+  const p=String(ds||todayStr()).split('-').map(Number);
+  if(p.length<3||!p.every(Number.isFinite)) return todayStr();
+  const d=new Date(p[0],p[1]-1,p[2]);
+  d.setDate(d.getDate()-((d.getDay()+6)%7));
+  const f=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+f(d.getMonth()+1)+'-'+f(d.getDate());
+}
+function clPeriodKey(scope,ds){ return scope==='weekly'?clMondayOf(ds):ds; }
+function clPeriodAdd(scope,key,n){ return addDays(key,scope==='weekly'?n*7:n); }
+function clUnit(scope){ return scope==='weekly'?'周':'天'; }
+function clEndKey(item,scope){ return clPeriodAdd(scope,clPeriodKey(scope,item.start),Math.max(1,item.span)-1); }
+function clStats(item,scope){
+  const today=todayStr(), cur=clPeriodKey(scope,today);
+  const start=clPeriodKey(scope,item.start), end=clEndKey(item,scope);
+  const done=item.done||{};
+  const doneToday=!!done[cur];
+  let doneCount=0;
+  Object.keys(done).forEach(function(k){ if(done[k]&&k>=start&&k<=end) doneCount++; });
+  let streakKey=doneToday?cur:clPeriodAdd(scope,cur,-1), streak=0;
+  while(streakKey>=start&&streakKey<=end&&done[streakKey]){ streak++; streakKey=clPeriodAdd(scope,streakKey,-1); }
+  let left=0;
+  if(cur<start) left=item.span;
+  else if(cur<=end){ const gap=daysBetween(cur,end); left=scope==='weekly'?Math.floor(gap/7)+1:gap+1; }
+  return {doneToday:doneToday,doneCount:doneCount,streak:streak,left:left,plan:item.span,pct:Math.round(doneCount/Math.max(1,item.span)*100)};
+}
+let _clEditing=null, _clAddScope='daily';
+function clRow(scope,it){
+  if(_clEditing&&_clEditing.scope===scope&&_clEditing.id===it.id){
+    return '<div class="cl-item cl-edit">'
+      +'<input id="clEditText" class="cl-in cl-name" type="text" value="'+escHtml(it.t)+'" placeholder="任务名称">'
+      +'<input id="clEditStart" class="cl-in cl-date" type="date" value="'+escHtml(it.start)+'" title="开始日期">'
+      +'<span class="cl-dur-label">持续</span><input id="clEditSpan" class="cl-in cl-span" type="number" min="1" max="3650" value="'+it.span+'" title="持续'+clUnit(scope)+'数"><span class="cl-dur-unit">'+clUnit(scope)+'</span>'
+      +'<button type="button" class="btn sm" onclick="saveChecklistEdit(\''+scope+'\',\''+it.id+'\')">保存</button>'
+      +'<button type="button" class="btn ghost sm" onclick="cancelChecklistEdit()">取消</button>'
+      +'</div>';
+  }
+  const st=clStats(it,scope), u=clUnit(scope);
+  const meta='连续 '+st.streak+' '+u+' · 坚持 '+st.doneCount+' '+u+' · 还剩 '+st.left+' '+u+' · 已完成 '+st.doneCount+'/'+st.plan+' '+u+'（'+st.pct+'%）';
+  return '<div class="cl-item'+(st.doneToday?' done':'')+'">'
+    +'<button type="button" class="cl-chk" onclick="toggleChecklist(\''+scope+'\',\''+it.id+'\')" aria-label="'+(st.doneToday?'取消完成':'标记完成')+'">'+(st.doneToday?'✓':'')+'</button>'
+    +'<div class="cl-body"><div class="cl-t">'+escHtml(it.t)+'</div><div class="cl-stats">'+meta+'</div></div>'
+    +'<div class="cl-ops"><button type="button" class="cl-op" onclick="editChecklist(\''+scope+'\',\''+it.id+'\')" title="编辑">✎</button>'
+    +'<button type="button" class="cl-op cl-del" onclick="delChecklist(\''+scope+'\',\''+it.id+'\')" title="删除">×</button></div>'
+    +'</div>';
+}
+function renderChecklists(){
+  const host=document.getElementById('checklistRoot'); if(!host) return;
+  const cfg=checklistsCfg();
+  const scopes=[['daily','📅 每日任务','每天勾选，完成划斜线并沉到下方'],['weekly','🗓️ 每周任务','按自然周勾选一次（周一为一周起点）']];
+  // 汇总：今日/本周完成、最长连续、累计坚持、最晚一条还剩
+  const all=[];
+  scopes.forEach(function(s){ cfg[s[0]].forEach(function(it){ all.push({scope:s[0],it:it,st:clStats(it,s[0])}); }); });
+  const dAll=all.filter(x=>x.scope==='daily'), wAll=all.filter(x=>x.scope==='weekly');
+  const dCur=dAll.filter(x=>x.st.doneToday).length, wCur=wAll.filter(x=>x.st.doneToday).length;
+  const dStreak=dAll.reduce((m,x)=>Math.max(m,x.st.streak),0), wStreak=wAll.reduce((m,x)=>Math.max(m,x.st.streak),0);
+  const dTotal=dAll.reduce((s,x)=>s+x.st.doneCount,0), wTotal=wAll.reduce((s,x)=>s+x.st.doneCount,0);
+  const maxLeft=all.reduce((m,x)=>Math.max(m,x.st.left),0);
+  let leftUnit='天';
+  if(all.length){ let best=all[0]; all.forEach(x=>{ if(x.st.left>best.st.left) best=x; }); leftUnit=best.scope==='weekly'&&best.st.left===maxLeft?'周':'天'; }
+  const summary='<div class="cl-summary">'
+    +'<div class="cl-sum"><div class="cl-sum-n">'+dCur+' / '+dAll.length+'</div><div class="cl-sum-l">今日完成</div><div class="cl-sum-s">本周 '+wCur+' / '+wAll.length+' 项</div></div>'
+    +'<div class="cl-sum"><div class="cl-sum-n">'+dStreak+' 天</div><div class="cl-sum-l">最长连续</div><div class="cl-sum-s">周任务 '+wStreak+' 周</div></div>'
+    +'<div class="cl-sum"><div class="cl-sum-n">'+dTotal+' 天</div><div class="cl-sum-l">累计坚持</div><div class="cl-sum-s">周任务 '+wTotal+' 周</div></div>'
+    +'<div class="cl-sum"><div class="cl-sum-n">'+(all.length?maxLeft+' '+leftUnit:'—')+'</div><div class="cl-sum-l">还剩</div><div class="cl-sum-s">最晚结束 · 共 '+all.length+' 项</div></div>'
+    +'</div>';
+  let body='';
+  scopes.forEach(function(s){
+    const scope=s[0], items=cfg[scope];
+    const active=items.filter(x=>!clStats(x,scope).doneToday);
+    const done=items.filter(x=>clStats(x,scope).doneToday);
+    const list=(active.length?active.map(x=>clRow(scope,x)).join(''):'')
+      +(done.length?done.map(x=>clRow(scope,x)).join(''):'');
+    body+='<div class="cl-group"><div class="cl-g-head"><h3>'+s[1]+'</h3><span class="cl-g-desc">'+s[2]+'</span></div>'
+      +'<div class="cl-list">'+(list||'<div class="hint">还没有任务，在下方添加一条吧。</div>')+'</div></div>';
+  });
+  const addForm='<div class="cl-add">'
+    +'<select id="clAddScope" class="cl-in cl-scope" onchange="clAddScopeChange()" aria-label="任务周期">'
+      +'<option value="daily"'+( _clAddScope==='daily'?' selected':'')+'>每日</option>'
+      +'<option value="weekly"'+(_clAddScope==='weekly'?' selected':'')+'>每周</option></select>'
+    +'<input id="clAddText" class="cl-in cl-name" type="text" placeholder="新任务，如 每日拉伸 10 分钟 / 每周复盘一次">'
+    +'<input id="clAddStart" class="cl-in cl-date" type="date" value="'+todayStr()+'" title="开始日期">'
+    +'<span class="cl-dur-label">持续</span><input id="clAddSpan" class="cl-in cl-span" type="number" min="1" max="3650" value="'+(_clAddScope==='weekly'?8:30)+'" title="持续天数/周数"><span class="cl-dur-unit" id="clAddUnit">'+clUnit(_clAddScope)+'</span>'
+    +'<button type="button" class="btn sm" onclick="addChecklist()">+ 添加</button>'
+    +'</div>';
+  host.innerHTML='<h2>📋 任务清单 <span class="tip" data-tip="每日/每周打卡：勾选完成划斜线并沉到底部；可编辑任务名、开始日期与持续时长，自动统计连续、坚持、剩余与完成进度">ⓘ</span></h2>'
+    +summary+body+'<div class="cl-add-bar">'+addForm+'</div>';
+}
+function clAddScopeChange(){
+  const sel=document.getElementById('clAddScope'); _clAddScope=(sel&&sel.value)||'daily';
+  const sp=document.getElementById('clAddSpan'), u=document.getElementById('clAddUnit');
+  if(sp) sp.value=_clAddScope==='weekly'?8:30;
+  if(u) u.textContent=clUnit(_clAddScope);
+}
+function addChecklist(){
+  const sel=document.getElementById('clAddScope'), scope=(sel&&sel.value)||_clAddScope;
+  const te=document.getElementById('clAddText'), t=(te&&te.value||'').trim();
+  if(!t){ if(te) te.focus(); return; }
+  const stEl=document.getElementById('clAddStart'), start=(stEl&&/^\d{4}-\d{2}-\d{2}$/.test(stEl.value))?stEl.value:todayStr();
+  const spEl=document.getElementById('clAddSpan');
+  const span=Math.max(1,Math.min(3650,parseInt((spEl&&spEl.value)||'',10)||(scope==='weekly'?8:30)));
+  const cfg=checklistsCfg();
+  cfg[scope].push({id:id(),t:t,start:start,span:span,done:{}});
+  _clAddScope=scope;
+  save(); renderChecklists();
+}
+function toggleChecklist(scope,itemId){
+  const cfg=checklistsCfg(), it=cfg[scope]&&cfg[scope].find(x=>x.id===itemId); if(!it) return;
+  const k=clPeriodKey(scope,todayStr());
+  if(it.done[k]) delete it.done[k]; else it.done[k]=1;
+  save(); renderChecklists();
+}
+function delChecklist(scope,itemId){
+  const cfg=checklistsCfg();
+  if(cfg[scope]) cfg[scope]=cfg[scope].filter(x=>x.id!==itemId);
+  if(_clEditing&&_clEditing.id===itemId) _clEditing=null;
+  save(); renderChecklists();
+}
+function editChecklist(scope,itemId){ _clEditing={scope:scope,id:itemId}; renderChecklists(); }
+function cancelChecklistEdit(){ _clEditing=null; renderChecklists(); }
+function saveChecklistEdit(scope,itemId){
+  const cfg=checklistsCfg(), it=cfg[scope]&&cfg[scope].find(x=>x.id===itemId); if(!it) return;
+  const t=(document.getElementById('clEditText')&&document.getElementById('clEditText').value||'').trim(); if(!t) return;
+  it.t=t;
+  const st=document.getElementById('clEditStart');
+  if(st&&/^\d{4}-\d{2}-\d{2}$/.test(st.value)) it.start=st.value;
+  const sp=document.getElementById('clEditSpan');
+  if(sp) it.span=Math.max(1,Math.min(3650,parseInt(sp.value,10)||it.span));
+  _clEditing=null;
+  save(); renderChecklists();
+}
 // ===== 旅行地图：自绘世界地图 + 地点解锁 + 感受记录（合规：台湾属中国、含南海诸岛） =====
 function projX(lng){ return ((lng+180)/360*1000).toFixed(1); }
 function projY(lat){ return ((90-lat)/180*500).toFixed(1); }
@@ -3096,6 +3230,7 @@ function renderCore(){
   // lists: 日常 / 补剂 / 手动周目标 / 随机日行 / 随机周游 / 月行 / 账本
   renderDailyIcons();
   renderDayTasks();
+  renderChecklists();
   renderSupps();
   renderWeeklyReview();
   renderWeeklyHistory();
@@ -3541,16 +3676,17 @@ function currentPage(){
   return cur ? cur.id.replace(/^page-/, '') : 'dashboard';
 }
 
-// 今日行动页内二级 tab：时间投入 / 生活习惯 / 待办任务（v6.26.0）
+// 今日行动页内二级 tab：时间投入 / 任务清单 / 生活习惯 / 待办任务（v6.26.0，v7.0.3 增任务清单）
 function switchActionTab(tab){
-  if(!['time','habit','task'].includes(tab)) tab='time';
+  if(!['time','checklist','habit','task'].includes(tab)) tab='time';
   if(typeof S==='object' && S) S.actionTab=tab;
   document.querySelectorAll('#atTabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.at===tab));
-  const panes={time:'at-time-pane',habit:'at-habit-pane',task:'at-task-pane'};
+  const panes={time:'at-time-pane',checklist:'at-checklist-pane',habit:'at-habit-pane',task:'at-task-pane'};
   Object.keys(panes).forEach(function(k){
     const el=document.getElementById(panes[k]);
     if(el) el.style.display=(k===tab?'block':'none');
   });
+  if(tab==='checklist'){ try{ renderChecklists(); }catch(e){ console.warn('checklists',e); } }
   try{ trackUsage('tab','今日行动:'+tab); }catch(e){}
   try{ syncRecDateUI(); }catch(e){}
   try{ save(); }catch(e){}
