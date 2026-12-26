@@ -95,11 +95,41 @@ html body .content h3.tk-name{font-size:17px!important;font-weight:700!important
 .tk-note{font-size:12px!important;color:var(--t-note)!important;line-height:1.6;border-top:1px dashed var(--line);padding-top:6px;margin-top:4px}
 .tk-note .text-action{margin-left:8px;font-size:12px}
 /* 日常任务时间录入的分组也同样分色，与复利轨道口径一致 */
-.tm-group[data-group="health"]{border-color:rgba(126,211,168,.55);background:linear-gradient(135deg,rgba(126,211,168,.10),rgba(126,211,168,.03))}
-.tm-group[data-group="wealth"]{border-color:rgba(91,188,214,.55);background:linear-gradient(135deg,rgba(91,188,214,.10),rgba(91,188,214,.03))}
-.tm-group[data-group="expression"]{border-color:rgba(168,155,230,.55);background:linear-gradient(135deg,rgba(168,155,230,.10),rgba(168,155,230,.03))}
-.tm-group[data-group="learning"]{border-color:rgba(232,184,75,.55);background:linear-gradient(135deg,rgba(232,184,75,.10),rgba(232,184,75,.03))}
+/* v7.0.2 分组可增删：分色改由渲染时附带的 .a-* 属性色类提供，新增组自动循环四色 */
+.tm-group{border-color:rgba(var(--a-base-rgb),.55);background:linear-gradient(135deg,rgba(var(--a-base-rgb),.10),rgba(var(--a-base-rgb),.03))}
 html[data-theme="dark"] .tk-tab.on{color:#fff;border-color:var(--a-base);background:rgba(var(--a-base-rgb),.30)}
 html[data-theme="dark"] .tk-pane-wx,html[data-theme="dark"] .tk-badge{color:var(--a-base)}
 html[data-theme="dark"] .tk-card{background:var(--panel);border-color:var(--line)}
 @media(max-width:650px){.tk-tabs{gap:6px}.tk-tab{padding:8px 12px;font-size:13px}.tk-pane{padding:12px}.tk-cards{grid-template-columns:1fr}}
+
+/* ===== v7.0.2 分组 / 轨道编辑面板（两处共用，遵守「大块白 / 内部小区域彩色」） ===== */
+.tcfg-bar{display:flex;align-items:center;gap:var(--sp-row);flex-wrap:wrap;margin:var(--sp-row) 0 4px}
+.tcfg-open{white-space:nowrap;font-size:12px}
+.tcfg{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:var(--sp-block);margin:var(--sp-row) 0 var(--sp-section)}
+.tcfg-h{font-size:13px;font-weight:700;color:var(--t-sub)}
+.tcfg-tip{margin:var(--sp-chip) 0 var(--sp-row)!important;line-height:1.6}
+.tcfg-groups{display:flex;flex-direction:column;gap:var(--sp-block)}
+.tcfg-g{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--a-base);border-radius:10px;padding:10px}
+.tcfg-g-head{display:flex;align-items:center;gap:var(--sp-chip);flex-wrap:wrap}
+.tcfg-in{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:5px 8px;font:inherit;font-size:12px;min-width:0;box-sizing:border-box}
+.tcfg-ic{width:48px;text-align:center;flex:0 0 48px}
+.tcfg-g-n{width:132px;flex:0 1 132px;font-weight:650}
+.tcfg-g-wx{width:104px;flex:0 1 104px}
+.tcfg-g-desc{flex:1 1 160px}
+.tcfg-move,.tcfg .qdel{color:var(--t-note);cursor:pointer;user-select:none;font-size:13px;line-height:1;padding:4px;white-space:nowrap}
+.tcfg .qdel{opacity:1;font-size:16px}
+.tcfg-move:hover,.tcfg .qdel:hover{color:var(--c-btn)}
+.tcfg-keys{display:flex;flex-wrap:wrap;gap:var(--sp-chip);margin-top:var(--sp-row)}
+.tcfg-k{display:flex;align-items:center;gap:var(--sp-chip);background:rgba(var(--a-base-rgb,150,150,150),.10);border:1px solid rgba(var(--a-base-rgb,150,150,150),.35);border-radius:8px;padding:4px 6px}
+.tcfg-k-ic{font-size:14px;line-height:1}
+.tcfg-k-name{width:118px;flex:0 1 118px}
+.tcfg-chk{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--t-note);white-space:nowrap}
+.tcfg-chk input{width:13px;height:13px;margin:0;accent-color:var(--c-btn)}
+.tcfg-add{display:flex;align-items:center}
+.tcfg-sel{padding:4px 7px;font-size:12px;max-width:170px;width:auto;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:7px}
+.tcfg-free{margin-top:var(--sp-block);padding-top:var(--sp-row);border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:var(--sp-chip);align-items:center}
+.tcfg-free-h{flex:0 0 100%;font-size:12px;font-weight:650;color:var(--t-sub)}
+.tcfg-free-h .hint{font-weight:400}
+.tcfg-free .tcfg-k{background:var(--panel2);border-color:var(--line)}
+.tcfg-foot{display:flex;align-items:center;gap:var(--sp-row);flex-wrap:wrap;margin-top:var(--sp-block);padding-top:var(--sp-row);border-top:1px solid var(--line)}
+@media(max-width:650px){.tcfg-g-n,.tcfg-g-wx,.tcfg-g-desc,.tcfg-k-name{flex:1 1 100%;width:100%}.tcfg-ic{flex:0 0 48px}}

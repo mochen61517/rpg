@@ -379,13 +379,20 @@ function computeStreak(){
   return n;
 }
 // 补录入口：切换「记录于」日期。空字符串=今天；切到过去日期后，所有勾选都会记到那天（含 doneDate、活跃日期、历史时间戳）。
+// v7.0.1 时间投入与生活习惯共用同一补录日期，此处统一同步两处控件。
+function syncRecDateUI(){
+  const d = REC_DATE || todayStr();
+  document.querySelectorAll('.recinput').forEach(function(inp){ inp.value = d; });
+  const hint = REC_DATE
+    ? ('正在补录 '+fmtMD(REC_DATE)+'：勾选的小习惯、补剂与练习都会记到这一天。补完点「今天」切回。')
+    : '';
+  document.querySelectorAll('.rechint').forEach(function(el){ el.textContent = hint; });
+  const badge=document.getElementById('habitRecBadge');
+  if(badge){ badge.hidden=!REC_DATE; badge.textContent=REC_DATE?('补录 '+fmtMD(REC_DATE)):''; }
+}
 function setRecDate(v){
   REC_DATE = v || '';
-  const inp=document.getElementById('recDate'); if(inp) inp.value = REC_DATE || todayStr();
-  const hint=document.getElementById('recHint');
-  if(hint) hint.textContent = REC_DATE
-    ? ('正在补录 '+fmtMD(REC_DATE)+'：勾选的任务会记到这一天。补完点「今天」切回正常记录。')
-    : '默认记今天；要补录过去某天，先选日期再勾任务。';
+  syncRecDateUI();
   save();render();
 }
 
@@ -2119,7 +2126,7 @@ function ensureTodayPlan(){
   if(!Array.isArray(S.todayPlan.main)) S.todayPlan.main=[];
   return S.todayPlan;
 }
-function liveTrackKeys(){ try{ return Object.keys(LIFE_TRACKS).filter(function(k){return !LIFE_TRACKS[k].paused;}); }catch(e){ return []; } }
+function liveTrackKeys(){ try{ return Object.keys(LIFE_TRACKS).filter(function(k){return !LIFE_TRACKS[k].paused && !(typeof trackHidden==='function'&&trackHidden(k));}); }catch(e){ return []; } }
 function todayMainKeys(){ const p=ensureTodayPlan(), live=liveTrackKeys(); return (p.main||[]).filter(function(k){return live.indexOf(k)>=0;}); }
 function toggleTodayMain(k){
   const p=ensureTodayPlan(), i=(p.main||[]).indexOf(k);
@@ -2173,9 +2180,9 @@ function renderTodayCockpit(force){
     if(m>0) cls.push('lit');
     if(!on && m===0) cls.push('dim');
     if(_lcOpenTrack===k) cls.push('open');
-    return '<div class="lc-track-choice"><button class="'+cls.join(' ')+'" data-k="'+k+'" onclick="todayMainOrRecord(\''+k+'\')" title="'+escHtml(t.n)+' · 建议 '+t.rec+' 分钟">'
+    return '<div class="lc-track-choice"><button class="'+cls.join(' ')+'" data-k="'+k+'" onclick="todayMainOrRecord(\''+k+'\')" title="'+escHtml(trackName(k))+' · 建议 '+t.rec+' 分钟">'
       +'<span class="lc-ic">'+t.ic+'</span>'
-      +'<span class="lc-ic-name">'+escHtml(t.n)+'</span>'
+      +'<span class="lc-ic-name">'+escHtml(trackName(k))+'</span>'
       +(on && m===0?'<span class="lc-ic-tick">✓</span>':'')
       +(m>0?'<span class="lc-ic-badge">'+m+'</span>':'')
       +'</button></div>';
@@ -2184,7 +2191,7 @@ function renderTodayCockpit(force){
   const expandHtml=_lcOpenTrack?(function(){
     const k=_lcOpenTrack, t=LIFE_TRACKS[k], m=practiceViewMinutes(k), rec=t.rec||15;
     return '<div class="lc-expand">'
-      +'<div class="lc-expand-head"><b>'+t.ic+' '+t.n+'</b><span id="lcExpandHead">'+(isViewToday?'今天':fmtMD(viewDate))+'已 '+m+' 分钟 · 建议 '+rec+' 分钟</span>'
+      +'<div class="lc-expand-head"><b>'+t.ic+' '+escHtml(trackName(k))+'</b><span id="lcExpandHead">'+(isViewToday?'今天':fmtMD(viewDate))+'已 '+m+' 分钟 · 建议 '+rec+' 分钟</span>'
       +'<button class="btn xs ghost lc-close" onclick="lcClose()" title="收起">✕</button></div>'
       +'<div class="lc-expand-body">'
       +'<input class="lc-min" id="lcMin_'+k+'" type="number" min="1" max="600" step="5" value="'+rec+'" '
@@ -2202,30 +2209,23 @@ function renderTodayCockpit(force){
     if(_lcOpenTrack && ks.indexOf(_lcOpenTrack)>=0){ expandPlaced=true; return expandHtml; }
     return '';
   };
-  const groupHtml=(typeof TRACK_GROUPS!=='undefined')?(function(){
-        const G=TRACK_GROUPS, used={}, out=[];
-        for(const gid in G){ if(!G.hasOwnProperty(gid)) continue;
-          const ks=(G[gid].keys||[]).filter(function(k){return live.indexOf(k)>=0;});
-          if(!ks.length) continue;
-          ks.forEach(function(k){used[k]=1;});
-          out.push('<div class="tm-group" data-group="'+gid+'">'
-            +'<div class="tm-group-head"><span class="tm-group-ic">'+G[gid].ic+'</span>'
-            +'<span class="tm-group-n">'+escHtml(G[gid].n)+'</span>'
-            +(G[gid].wx?'<span class="tm-group-wx">'+escHtml(G[gid].wx)+'</span>':'')
-            +'<span class="tm-group-desc">'+escHtml(G[gid].desc||'')+'</span></div>'
-            +'<div class="lc-ic-row">'+ks.map(chip).join('')+'</div>'
+  // v7.0.2 分组直接读可编辑配置，与「长期复利轨道」共用同一套名称 / 顺序 / 分色
+  const groupHtml=(typeof trackRenderGroups==='function')?(function(){
+        const gs=trackRenderGroups(), out=[];
+        gs.forEach(function(G,i){
+          const ks=(G.keys||[]).filter(function(k){return live.indexOf(k)>=0;});
+          out.push('<div class="tm-group '+trackGroupAClass(G.id,i)+'" data-group="'+escHtml(G.id)+'">'
+            +'<div class="tm-group-head"><span class="tm-group-ic">'+G.ic+'</span>'
+            +'<span class="tm-group-n">'+escHtml(G.n)+'</span>'
+            +(G.wx?'<span class="tm-group-wx">'+escHtml(G.wx)+'</span>':'')
+            +'<span class="tm-group-desc">'+escHtml(G.desc||'')+'</span></div>'
+            +(ks.length?'<div class="lc-ic-row">'+ks.map(chip).join('')+'</div>':'<div class="hint">这一组还没有轨道，可在「编辑分组与轨道」里添加。</div>')
             +expandIn(ks)
             +'</div>');
-        }
-        const rest=live.filter(function(k){return !used[k];});
-        if(rest.length) out.push('<div class="tm-group" data-group="other">'
-          +'<div class="tm-group-head"><span class="tm-group-ic">✦</span><span class="tm-group-n">自定主线</span></div>'
-          +'<div class="lc-ic-row">'+rest.map(chip).join('')+'</div>'
-          +expandIn(rest)
-          +'</div>');
+        });
         return '<div class="tm-groups">'+out.join('')+'</div>';
       })():'<div class="lc-ic-row">'+live.map(chip).join('')+'</div>'+expandHtml;
-  if(typeof TRACK_GROUPS==='undefined') expandPlaced=true;
+  if(typeof trackRenderGroups!=='function') expandPlaced=true;
   const dateBarHtml='<div class="tm-recbar">'
     +'<span class="reclabel">记录于</span>'
     +'<input id="recDate" type="date" class="recinput" value="'+(REC_DATE||todayStr())+'" onchange="setRecDate(this.value)">'
@@ -2264,6 +2264,9 @@ function renderTodayCockpit(force){
     +'<div class="tm-energy '+e.cls+'" id="tmEnergy"><span>精力 · '+e.label+'</span><b>'+e.v+'</b></div></div>'
     +dateBarHtml
     +'<div class="tm-light-tip" id="tmLightTip">今日重点 '+sel.length+' 项 · 点选练习后记录时间或设置重点</div>'
+    +'<div class="tcfg-bar"><button class="text-action" onclick="toggleTrackCfgEdit()">✏️ 编辑分组与轨道</button>'
+      +'<span class="hint">分组与名称同「长期复利轨道」，改一处两处同步</span></div>'
+    +(window._trackCfgEdit?trackCfgForm():'')
     +groupHtml
     +(expandPlaced?'':expandHtml)
     +'<div class="tm-foot">'
@@ -2271,6 +2274,162 @@ function renderTodayCockpit(force){
   detail.dataset.init='1';
   detail.dataset.recorded=String(!!(_lcOpenTrack&&practiceViewMinutes(_lcOpenTrack)));
   renderDashboardSummary();
+}
+/* ---------- v7.0.2 分组 / 轨道可编辑 ----------
+   今日行动「时间投入」与长期主线「长期复利轨道」共用同一份 S.trackConfig：
+   在这里改名、增删分组、移动子项、收起轨道，保存后两处一起刷新。
+   收起只影响显示，LIFE_TRACKS 的累计基数与 S.lifeCompound.logs 历史投入不清空。 */
+function refreshTrackViews(){
+  try{ if(typeof renderTodayCockpit==='function') renderTodayCockpit(true); }catch(e){ console.warn('tcfg today',e); }
+  try{ if(typeof renderTrackOverview==='function') renderTrackOverview(); }catch(e){ console.warn('tcfg overview',e); }
+  try{ if(typeof renderDashTrackWeek==='function') renderDashTrackWeek(); }catch(e){ console.warn('tcfg dash',e); }
+}
+function toggleTrackCfgEdit(){ window._trackCfgEdit=!window._trackCfgEdit; refreshTrackViews(); }
+function cancelTrackCfgEdit(){ window._trackCfgEdit=false; refreshTrackViews(); }
+function activeTrackCfgForm(){
+  const all=[...document.querySelectorAll('.tcfg')];
+  return all.find(e=>e.offsetParent!==null)||all[0]||null;
+}
+function tcfgGroupOptions(){
+  return trackGroups().map(g=>'<option value="'+escHtml(g.id)+'">'+escHtml(g.n)+'</option>').join('');
+}
+function tcfgTrackOptions(){
+  return Object.keys(LIFE_TRACKS||{}).map(k=>'<option value="'+escHtml(k)+'">'+((LIFE_TRACKS[k]||{}).ic||'')+' '+escHtml(trackName(k))+'</option>').join('');
+}
+function tcfgKeyRow(k,hidden){
+  const t=LIFE_TRACKS[k]||{};
+  return '<div class="tcfg-k" data-k="'+escHtml(k)+'">'
+    +'<span class="tcfg-k-ic">'+(t.ic||'✦')+'</span>'
+    +'<input class="tcfg-in tcfg-k-name" data-f="name" value="'+escHtml(trackName(k))+'" title="轨道名称（两处同步）">'
+    +'<label class="tcfg-chk"><input type="checkbox" data-f="hidden"'+(hidden?' checked':'')+'>收起</label>'
+    +'<span class="qdel" onclick="tcfgRemoveKey(this)" title="移出本组">×</span></div>';
+}
+function tcfgGroupRow(G,i){
+  const ks=(G.keys||[]).filter(k=>LIFE_TRACKS[k]);
+  return '<div class="tcfg-g '+trackGroupAClass(G.id,i)+'" data-gid="'+escHtml(G.id)+'">'
+    +'<div class="tcfg-g-head">'
+      +'<input class="tcfg-in tcfg-ic" data-f="ic" value="'+escHtml(G.ic)+'" title="图标">'
+      +'<input class="tcfg-in tcfg-g-n" data-f="n" value="'+escHtml(G.n)+'" title="分组名称">'
+      +'<input class="tcfg-in tcfg-g-wx" data-f="wx" value="'+escHtml(G.wx||'')+'" title="小标签">'
+      +'<input class="tcfg-in tcfg-g-desc" data-f="desc" value="'+escHtml(G.desc||'')+'" title="说明">'
+      +'<span class="tcfg-move" onclick="tcfgMoveGroup(this,-1)" title="上移">↑</span>'
+      +'<span class="tcfg-move" onclick="tcfgMoveGroup(this,1)" title="下移">↓</span>'
+      +'<span class="qdel" onclick="tcfgDelGroup(this)" title="删掉这一组（子项移到未分组）">×</span>'
+    +'</div>'
+    +'<div class="tcfg-keys">'+ks.map(k=>tcfgKeyRow(k,trackHidden(k))).join('')
+      +'<div class="tcfg-add"><select class="lt-sel tcfg-sel" onchange="tcfgAddKey(this)"><option value="">+ 添加轨道</option>'+tcfgTrackOptions()+'</select></div>'
+    +'</div>'
+  +'</div>';
+}
+function tcfgFreeRow(k){
+  const t=LIFE_TRACKS[k]||{};
+  return '<div class="tcfg-k tcfg-free-k" data-k="'+escHtml(k)+'">'
+    +'<span class="tcfg-k-ic">'+(t.ic||'✦')+'</span>'
+    +'<input class="tcfg-in tcfg-k-name" data-f="name" value="'+escHtml(trackName(k))+'">'
+    +'<select class="lt-sel tcfg-sel" onchange="tcfgMoveKeyTo(this)"><option value="">移到分组…</option>'+tcfgGroupOptions()+'</select>'
+    +'<label class="tcfg-chk"><input type="checkbox" data-f="hidden"'+(trackHidden(k)?' checked':'')+'>收起</label>'
+  +'</div>';
+}
+function trackCfgForm(){
+  const gs=trackGroups(), inGroup={};
+  gs.forEach(G=>(G.keys||[]).forEach(k=>{if(LIFE_TRACKS[k]) inGroup[k]=1;}));
+  const free=Object.keys(LIFE_TRACKS||{}).filter(k=>!inGroup[k]);
+  return '<div class="tcfg">'
+    +'<div class="tcfg-h">✏️ 编辑分组与轨道</div>'
+    +'<p class="hint tcfg-tip">改名与分组会同步到「长期复利轨道」，两处始终用同一套名称；删减只是从界面收起，历史投入与境界进度不会清空。</p>'
+    +'<div class="tcfg-groups">'+gs.map((G,i)=>tcfgGroupRow(G,i)).join('')+'</div>'
+    +'<div class="tcfg-free"><div class="tcfg-free-h">未分组 / 已收起的轨道 <span class="hint">可移回分组或取消收起</span></div>'
+      +(free.length?free.map(tcfgFreeRow).join(''):'<div class="hint tcfg-free-empty">没有未分组的轨道。</div>')
+    +'</div>'
+    +'<div class="tcfg-foot">'
+      +'<button class="btn xs ghost" onclick="tcfgAddGroup()">+ 新增分组</button>'
+      +'<button class="btn xs btn-act" onclick="saveTrackCfg()">保存</button>'
+      +'<button class="btn xs ghost" onclick="cancelTrackCfgEdit()">取消</button>'
+      +'<button class="text-action" onclick="resetTrackCfg()">恢复默认</button>'
+    +'</div>'
+  +'</div>';
+}
+function tcfgEl(html){ const d=document.createElement('div'); d.innerHTML=html; return d.firstElementChild; }
+function tcfgMoveGroup(el,dir){
+  const g=el.closest('.tcfg-g'); if(!g) return;
+  if(dir<0&&g.previousElementSibling) g.parentNode.insertBefore(g,g.previousElementSibling);
+  if(dir>0&&g.nextElementSibling) g.parentNode.insertBefore(g.nextElementSibling,g);
+}
+function tcfgDelGroup(el){ const g=el.closest('.tcfg-g'); if(g) g.remove(); }
+function tcfgAddGroup(){
+  const host=activeTrackCfgForm()?.querySelector('.tcfg-groups'); if(!host) return;
+  host.appendChild(tcfgEl(tcfgGroupRow({id:'g'+Date.now(),ic:'✦',n:'新分组',wx:'',desc:'',keys:[]},host.children.length)));
+}
+function tcfgAddKey(sel){
+  const k=sel.value; if(!k) return;
+  const g=sel.closest('.tcfg-g'); if(!g) return;
+  let name=trackName(k), hidden=false;
+  const old=document.querySelector('.tcfg .tcfg-k[data-k="'+k+'"]');
+  if(old){ name=old.querySelector('[data-f="name"]').value; hidden=!!old.querySelector('[data-f="hidden"]').checked; }
+  document.querySelectorAll('.tcfg .tcfg-k[data-k="'+k+'"]').forEach(e=>e.remove());
+  const row=tcfgEl(tcfgKeyRow(k,hidden));
+  row.querySelector('[data-f="name"]').value=name;
+  g.querySelector('.tcfg-keys').insertBefore(row,sel.parentElement);
+  sel.value='';
+}
+function tcfgRemoveKey(el){
+  const row=el.closest('.tcfg-k'); if(!row) return;
+  const form=row.closest('.tcfg'), k=row.dataset.k;
+  const name=row.querySelector('[data-f="name"]').value;
+  const hidden=!!row.querySelector('[data-f="hidden"]').checked;
+  const free=form.querySelector('.tcfg-free');
+  row.remove();
+  const r=tcfgEl(tcfgFreeRow(k));
+  r.querySelector('[data-f="name"]').value=name;
+  r.querySelector('[data-f="hidden"]').checked=hidden;
+  const empty=free.querySelector('.tcfg-free-empty'); if(empty) empty.remove();
+  free.appendChild(r);
+}
+function tcfgMoveKeyTo(sel){
+  const gid=sel.value; if(!gid) return;
+  const row=sel.closest('.tcfg-k'); if(!row) return;
+  const form=row.closest('.tcfg'), k=row.dataset.k;
+  const g=[...form.querySelectorAll('.tcfg-g')].find(x=>x.dataset.gid===gid); if(!g) return;
+  const name=row.querySelector('[data-f="name"]').value;
+  const hidden=!!row.querySelector('[data-f="hidden"]').checked;
+  row.remove();
+  const r=tcfgEl(tcfgKeyRow(k,hidden));
+  r.querySelector('[data-f="name"]').value=name;
+  g.querySelector('.tcfg-keys').insertBefore(r,g.querySelector('.tcfg-add'));
+}
+function saveTrackCfg(){
+  const form=activeTrackCfgForm(); if(!form) return;
+  const gs=[], names={}, hidden=[], ids={};
+  let bad=false;
+  [...form.querySelectorAll('.tcfg-groups .tcfg-g')].forEach(function(el,i){
+    const f=n=>((el.querySelector('.tcfg-g-head [data-f="'+n+'"]')||{}).value||'').trim();
+    const n=f('n');
+    if(!n){ alert('分组名称不能为空'); bad=true; return; }
+    let id=el.dataset.gid||('g'+Date.now()+'_'+i);
+    if(ids[id]) id=id+'_'+i;
+    ids[id]=1;
+    const keys=[...el.querySelectorAll('.tcfg-keys .tcfg-k')].map(x=>x.dataset.k);
+    gs.push({id:id,ic:f('ic')||'✦',n:n,wx:f('wx'),desc:f('desc'),keys:keys});
+  });
+  if(bad) return;
+  [...form.querySelectorAll('.tcfg-k')].forEach(function(row){
+    const k=row.dataset.k, t=LIFE_TRACKS[k]; if(!t) return;
+    const v=((row.querySelector('[data-f="name"]')||{}).value||'').trim();
+    if(v&&v!==t.n) names[k]=v;
+    const h=row.querySelector('[data-f="hidden"]'); if(h&&h.checked) hidden.push(k);
+  });
+  S.trackConfig={groups:gs,names:names,hidden:hidden};
+  if(typeof _lcOpenTrack!=='undefined'&&_lcOpenTrack&&hidden.indexOf(_lcOpenTrack)>=0) _lcOpenTrack=null;
+  if(gs.length&&!gs.some(g=>g.id===S.compoundGroup)) S.compoundGroup=gs[0].id;
+  window._trackCfgEdit=false;
+  save(); refreshTrackViews();
+}
+function resetTrackCfg(){
+  if(!confirm('恢复默认分组、名称与显示状态？自定义的分组和改名会被覆盖（历史投入不清空）。')) return;
+  S.trackConfig=defaultTrackConfig();
+  S.compoundGroup=trackGroups()[0].id;
+  window._trackCfgEdit=false;
+  save(); refreshTrackViews();
 }
 function renderDashboardSummary(){
   try{ if(typeof renderDashTrackWeek==='function') renderDashTrackWeek(); }catch(e){ console.warn('dash track week',e); }
@@ -2849,7 +3008,7 @@ function renderCore(){
   const _mainKeys = todayMainKeys();
   const _jhList = (function(){ try{ return ensureJianghu().list||[]; }catch(e){ return []; } })();
   const dashDaily = [
-    ..._mainKeys.map(k=>{ const t=LIFE_TRACKS[k], m=(typeof practiceViewMinutes==='function')?practiceViewMinutes(k):0; return {tag:'主线',t:t.ic+' '+t.n,done:m>=(t.rec||20),xp:0,mins:m}; }),
+    ..._mainKeys.map(k=>{ const t=LIFE_TRACKS[k], m=(typeof practiceViewMinutes==='function')?practiceViewMinutes(k):0; return {tag:'主线',t:t.ic+' '+trackName(k),done:m>=(t.rec||20),xp:0,mins:m}; }),
     ...S.daily.map(x=>({tag:'习惯',t:x.t,done:isDone(x,d),xp:itemXpAt(x,d)})),
     ..._jhList.map(x=>({tag:'江湖',t:x.t,done:!!x.done,xp:x.xp})),
   ].sort((a,b)=>(a.tag==='主线'?-1:0)-(b.tag==='主线'?-1:0)||(a.done?1:0)-(b.done?1:0)).slice(0,6);
@@ -3393,6 +3552,7 @@ function switchActionTab(tab){
     if(el) el.style.display=(k===tab?'block':'none');
   });
   try{ trackUsage('tab','今日行动:'+tab); }catch(e){}
+  try{ syncRecDateUI(); }catch(e){}
   try{ save(); }catch(e){}
 }
 
@@ -4003,20 +4163,20 @@ function gardenProjMinutes(proj, from, to){
 }
 function plantGarden(proj){
   if(!proj || !LIFE_TRACKS[proj]) return;
-  if((S.garden.growing||[]).some(function(p){return p.proj===proj;})){ alert('「'+LIFE_TRACKS[proj].n+'」的灵圃里已经有一株在长了，先把它养到盛放吧。'); return; }
+  if((S.garden.growing||[]).some(function(p){return p.proj===proj;})){ alert('「'+trackName(proj)+'」的灵圃里已经有一株在长了，先把它养到盛放吧。'); return; }
   if((S.garden.growing||[]).length >= (S.garden.maxGrowing||GARDEN_MAX_GROWING)){ alert('灵圃最多同时养 '+(S.garden.maxGrowing||GARDEN_MAX_GROWING)+' 株，先把现有的养到盛放吧。'); return; }
   const ch=Math.max(1, Math.round(GARDEN_CYCLE_H[proj]||30));
   const sp=GARDEN_SPECIES[Math.floor(Math.random()*GARDEN_SPECIES.length)];
   S.garden.growing.push({id:id(), proj:proj, species:sp.key, plantedAt:todayStr(), cycleH:ch, revealed:false});
-  addHist('🌳 灵圃新栽「'+LIFE_TRACKS[proj].n+'」一株（盲盒·'+sp.name+'）'); save(); render();
-  celebrateTask('🌳 灵圃栽培 · 「'+LIFE_TRACKS[proj].n+'」落下一粒种子');
+  addHist('🌳 灵圃新栽「'+trackName(proj)+'」一株（盲盒·'+sp.name+'）'); save(); render();
+  celebrateTask('🌳 灵圃栽培 · 「'+trackName(proj)+'」落下一粒种子');
 }
 function harvestGarden(gid){
   const g=S.garden.growing.find(function(p){return p.id===gid;}); if(!g) return;
   S.garden.growing=S.garden.growing.filter(function(p){return p.id!==gid;});
   S.garden.harvested.push({proj:g.proj, species:g.species, plantedAt:g.plantedAt, bloomedOn:todayStr(), cycleH:g.cycleH});
   const t=LIFE_TRACKS[g.proj], sp=GARDEN_SPECIES.find(function(x){return x.key===g.species;})||GARDEN_SPECIES[0];
-  addHist('🌳 「'+(t?t.n:'')+'」一株'+sp.name+'已盛放，收入我的植物'); save(); render();
+  addHist('🌳 「'+(t?trackName(g.proj):'')+'」一株'+sp.name+'已盛放，收入我的植物'); save(); render();
   celebrateTask('🌳 一株'+sp.name+'盛放 · 入住我的植物');
 }
 function renderGarden(){
@@ -4026,11 +4186,11 @@ function renderGarden(){
   // 栽种区：可种项目（未在生长 + 未达同时上限）
   const growingProjs=(g.growing||[]).map(function(p){return p.proj;});
   const atMax=(g.growing||[]).length >= (S.garden.maxGrowing||GARDEN_MAX_GROWING);
-  const avail=Object.keys(LIFE_TRACKS).filter(function(k){return !LIFE_TRACKS[k].paused && growingProjs.indexOf(k)<0;});
+  const avail=Object.keys(LIFE_TRACKS).filter(function(k){return !LIFE_TRACKS[k].paused && !trackHidden(k) && growingProjs.indexOf(k)<0;});
   if(avail.length && !atMax){
     html+='<div class="garden-plant-row"><div class="garden-plant-label">🌱 栽一株（选个项目，用你在它上面花的时间养它长大 · 最多同时养 '+(S.garden.maxGrowing||GARDEN_MAX_GROWING)+' 株）</div><div class="garden-proj-chips">';
     avail.forEach(function(k){ const t=LIFE_TRACKS[k];
-      html+='<button class="garden-proj" onclick="plantGarden(\''+k+'\')">'+t.ic+' '+t.n+'</button>';
+      html+='<button class="garden-proj" onclick="plantGarden(\''+k+'\')">'+t.ic+' '+trackName(k)+'</button>';
     });
     html+='</div></div>';
   } else if(atMax){
@@ -4058,14 +4218,14 @@ function renderGarden(){
       html+='<div class="garden-card'+(bloomed?' bloomed':'')+'">'
         +'<div class="gc-plant">'+em+'</div>'
         +'<div class="gc-name">'+label+'</div>'
-        +'<div class="gc-proj">'+(t?t.ic+' '+t.n:'灵圃')+'</div>'
+        +'<div class="gc-proj">'+(t?t.ic+' '+trackName(p.proj):'灵圃')+'</div>'
         +'<div class="gc-stage">阶段：'+(bloomed?'盛放':st.name)+'（'+pct+'%）</div>'
         +'<div class="garden-bar"><i style="width:'+pct+'%"></i></div>'
         +'<div class="gc-mins">'+Math.round(gained)+' / '+(p.cycleH*60)+' 分钟</div>'
         +'<div class="gc-eta">'+eta+'</div>'
         +'<div class="gc-cycle">周期 '+p.cycleH+' h</div>'
         +(bloomed?'<button class="btn sm primary" onclick="harvestGarden(\''+p.id+'\')">🌟 收入我的植物</button>'
-                 :'<div class="hint sm">继续在「'+(t?t.n:'')+'」上花时间，它就会长大</div>')
+                 :'<div class="hint sm">继续在「'+(t?trackName(p.proj):'')+'」上花时间，它就会长大</div>')
         +'</div>';
     });
     html+='</div>';
@@ -4078,7 +4238,7 @@ function renderGarden(){
       html+='<div class="garden-card mine-card">'
         +'<div class="gc-plant">'+gardenPlantSVG(sp,1)+'</div>'
         +'<div class="gc-name">'+sp.name+(sp.kind==='flower'?'花':'树')+'</div>'
-        +'<div class="gc-proj">'+(t?t.ic+' '+t.n:(h.proj||'灵圃'))+'</div>'
+        +'<div class="gc-proj">'+(t?t.ic+' '+trackName(h.proj):(h.proj||'灵圃'))+'</div>'
         +(h.bloomedOn?'<div class="gc-eta">盛放于 '+h.bloomedOn+'</div>':'')
         +'</div>';
     });

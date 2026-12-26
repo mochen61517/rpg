@@ -780,7 +780,7 @@
   .dash-mini span{font-size:11px;background:var(--panel2);border:1px solid var(--line);padding:2px 8px;border-radius:12px}
   .dash-mini span.on{background:var(--grw);color:#0f1115;border-color:var(--grw)}
   .decade{display:flex;flex-direction:column;gap:10px}
-  .decade-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+  .decade-row{display:flex;gap:12px;align-items:flex-start;padding:10px 8px;border-bottom:1px solid var(--line)}
   .decade-row:last-child{border-bottom:none}
   .decade-y{flex:0 0 60px;font-size:15px;font-weight:700;color:var(--gold)}
   .decade-t{flex:1;font-size:13px;line-height:1.6}
@@ -789,7 +789,8 @@
   /* v6.0.28 十年大运：已过去年份置灰沉底 + 当前年高亮 + 年报折叠 */
   .decade-row.past{opacity:.5}
   .decade-row.past .decade-y{color:var(--dim)}
-  .decade-row.cur{background:rgba(212,168,75,.07);border-radius:8px;padding-left:8px;margin-left:-8px}
+  /* v7.0.1 当前年高亮不再负 margin 溢出面板，也不与上方大运说明框同色粘连 */
+  .decade-row.cur{background:rgba(212,168,75,.05);border-radius:8px;box-shadow:inset 3px 0 0 rgba(212,168,75,.55)}
   .decade-row.cur .decade-y{color:var(--grw)}
   .decade-main{flex:1;min-width:0}
   /* v6.30.2 状态与编辑统一靠右成列，正文（年份/主线/支线）留在左侧，避免缩进混乱 */
@@ -1539,7 +1540,7 @@ html[data-theme="dark"] .ledger-cat-bar div{background:var(--career);}
 .lt-lab{ font-size:12px; color:var(--dim); margin-top:8px; }
 .lt-ta{ width:100%; min-height:60px; resize:vertical; padding:9px 11px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--txt); font-family:inherit; font-size:13px; box-sizing:border-box; }
 .lt-sel{ width:100%; max-width:220px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--txt); }
-.dayun-note{ margin-top:12px; padding:12px 14px; border-radius:10px; background:rgba(212,168,75,.08); border:1px solid rgba(212,168,75,.22); font-size:13px; line-height:1.6; color:var(--txt); }
+.dayun-note{ margin-top:12px; margin-bottom:16px; padding:12px 14px; border-radius:10px; background:rgba(212,168,75,.08); border:1px solid rgba(212,168,75,.22); font-size:13px; line-height:1.6; color:var(--txt); }
 .lt-hint{ font-size:12px; color:var(--dim); margin-bottom:8px; line-height:1.5; }
 .mp-year{ font-size:14px; font-weight:600; color:var(--gold); margin:6px 0 10px; letter-spacing:.5px; }
 .mp-rows{ display:flex; flex-direction:column; gap:14px; }
@@ -2135,3 +2136,5 @@ body[data-season="水"]::after{background:linear-gradient(90deg,#5bbcd6,#7fb0d8)
 /* Botanical illustrations */
 #gardenPanel .gc-plant{display:flex;align-items:center;justify-content:center;min-height:168px;margin:4px 0 8px;filter:none;background:radial-gradient(ellipse at 50% 68%,rgba(164,180,140,.10),transparent 68%)}
 #gardenPanel .gc-plant .garden-botanical{display:block;width:136px;max-width:100%;height:auto;overflow:visible}
+/* v7.0.1 补录徽标隐藏态：作者样式 .recbadge 会覆盖 UA 的 [hidden]，显式还原 */
+.recbadge[hidden]{display:none}

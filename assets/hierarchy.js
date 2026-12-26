@@ -133,7 +133,7 @@ function rankedTrackKeys(keys,logs,chosen,date){
   return keys.slice().sort((a,b)=>Number(chosen.includes(b))-Number(chosen.includes(a))||scores.get(b).size-scores.get(a).size);
 }
 function setGrowthFocus(key,on){
-  const picks=(S.growthFocus||[]).filter(k=>LIFE_TRACKS[k]&&!LIFE_TRACKS[k].paused);
+  const picks=(S.growthFocus||[]).filter(k=>LIFE_TRACKS[k]&&!LIFE_TRACKS[k].paused&&!(typeof trackHidden==='function'&&trackHidden(k)));
   if(on&&!picks.includes(key)){if(picks.length>=2){alert('最多突出两个方向，请先取消一个。');renderTrackOverview();return;}picks.push(key);}
   S.growthFocus=on?picks:picks.filter(k=>k!==key);save();renderTrackOverview();
 }
@@ -143,11 +143,11 @@ function setGrowthFocus(key,on){
    ③ 卡片信息层级：标题 > 累计投入 > 本周投入 > 注释样式的投入日/境界距离；
    ④ 投入日与境界距离、「成长详情」一律展开，不再折叠；
    ⑤ 周/月/年/累计投入最多的轨道在标题旁挂【周度热爱】【月度热爱】【年度热爱】【人生热爱】标签。 */
-const TK_GROUP_ORDER=['health','wealth','expression','learning'];
-const TK_GROUP_ACLASS={health:'a-body',wealth:'a-career',expression:'a-mind',learning:'a-life'};
 const TK_BADGE_ORDER=['周度热爱','月度热爱','年度热爱','人生热爱'];
+// v7.0.2 分组顺序 / 配色不再写死，改读 S.trackConfig（与今日行动时间投入共用）
+function tkGroupOrder(){ return (typeof trackRenderGroups==='function')?trackRenderGroups().map(g=>g.id):['health','wealth','expression','learning']; }
 function switchTrackGroup(gid){
-  if(TK_GROUP_ORDER.indexOf(gid)<0||typeof TRACK_GROUPS==='undefined'||!TRACK_GROUPS[gid])return;
+  if(tkGroupOrder().indexOf(gid)<0) return;
   S.compoundGroup=gid;
   try{ save(); }catch(e){}
   renderTrackOverview();
@@ -173,15 +173,18 @@ function tkBadges(keys,data){
 }
 function renderTrackOverview(){
   const host=document.getElementById('longPracticeBox');if(!host)return;
-  const keys=Object.keys(LIFE_TRACKS).filter(k=>!LIFE_TRACKS[k].paused),chosen=(S.growthFocus||[]).filter(k=>keys.includes(k));
+  // v7.0.2 分组与名称一律走可编辑配置，保证与「今日行动 · 时间投入」完全同步
+  const keys=(typeof liveTrackKeys==='function')?liveTrackKeys():Object.keys(LIFE_TRACKS).filter(k=>!LIFE_TRACKS[k].paused);
+  const chosen=(S.growthFocus||[]).filter(k=>keys.includes(k));
+  const groups=(typeof trackRenderGroups==='function')?trackRenderGroups():[];
   const data=k=>{const t=LIFE_TRACKS[k],total=getLifeBaseMin(k)+practiceNewMinutes(k),stage=trackStage(total,t.realms);return {t:t,total:total,stage:stage};};
   const badges=tkBadges(keys,data);
-  const active=(typeof TRACK_GROUPS!=='undefined'&&TK_GROUP_ORDER.indexOf(S.compoundGroup)>=0)?S.compoundGroup:'health';
-  const preferences=keys.map(k=>'<label><input type="checkbox" '+(chosen.includes(k)?'checked':'')+' onchange="setGrowthFocus(\''+k+'\',this.checked)">'+escHtml(LIFE_TRACKS[k].n)+'</label>').join('');
+  const active=groups.some(g=>g.id===S.compoundGroup)?S.compoundGroup:((groups[0]||{}).id||'health');
+  const preferences=keys.map(k=>'<label><input type="checkbox" '+(chosen.includes(k)?'checked':'')+' onchange="setGrowthFocus(\''+k+'\',this.checked)">'+escHtml(trackName(k))+'</label>').join('');
   const card=k=>{
     const d=data(k),bs=badges[k]||[],pick=TK_BADGE_ORDER.find(x=>bs.indexOf(x)>=0);
     return '<article class="tk-card'+(pick?' tk-loved':'')+'">'
-      +'<div class="tk-card-head"><h3 class="tk-name">'+d.t.ic+' '+escHtml(d.t.n)+'</h3>'
+      +'<div class="tk-card-head"><h3 class="tk-name">'+d.t.ic+' '+escHtml(trackName(k))+'</h3>'
         +(pick?'<span class="tk-badge"'+' title="'+escHtml(bs.join(' · '))+'">【'+pick+'】</span>':'')
         +'<span class="tk-stage">'+escHtml(d.stage.n)+'</span></div>'
       +'<div class="tk-metrics"><span class="tk-total">'+(d.total/60).toFixed(1)+'<small>h 累计投入</small></span>'
@@ -190,22 +193,23 @@ function renderTrackOverview(){
         +'<button class="text-action" onclick="editLifeBase(\''+k+'\')">调整历史累计</button></div>'
     +'</article>';
   };
-  const panes=TK_GROUP_ORDER.map(gid=>{
-    const G=(typeof TRACK_GROUPS!=='undefined'&&TRACK_GROUPS[gid])?TRACK_GROUPS[gid]:{ic:'✦',n:gid,wx:'',desc:'',keys:[]};
+  const panes=groups.map((G,i)=>{
+    const gid=G.id;
     const members=(G.keys||[]).filter(k=>keys.indexOf(k)>=0)
       .sort((a,b)=>Number(chosen.includes(b))-Number(chosen.includes(a))||data(b).total-data(a).total);
-    return '<section class="tk-pane '+TK_GROUP_ACLASS[gid]+'" data-tk="'+gid+'"'+(gid===active?'':' style="display:none"')+'>'
+    return '<section class="tk-pane '+trackGroupAClass(gid,i)+'" data-tk="'+escHtml(gid)+'"'+(gid===active?'':' style="display:none"')+'>'
       +'<div class="tk-pane-head"><span class="tk-pane-ic">'+G.ic+'</span><h3 class="tk-pane-n">'+escHtml(G.n)+'</h3>'
         +(G.wx?'<span class="tk-pane-wx">'+escHtml(G.wx)+'</span>':'')
         +(G.desc?'<span class="tk-pane-desc">'+escHtml(G.desc)+'</span>':'')+'</div>'
-      +'<div class="tk-cards">'+(members.length?members.map(card).join(''):'<div class="hint">这一组还没有轨道。</div>')+'</div>'
+      +'<div class="tk-cards">'+(members.length?members.map(card).join(''):'<div class="hint">这一组还没有轨道，可在「编辑分组与轨道」里添加。</div>')+'</div>'
     +'</section>';
   }).join('');
-  const tabs=TK_GROUP_ORDER.map(gid=>{
-    const G=(typeof TRACK_GROUPS!=='undefined'&&TRACK_GROUPS[gid])?TRACK_GROUPS[gid]:{ic:'✦',n:gid};
-    return '<button class="tk-tab '+TK_GROUP_ACLASS[gid]+(gid===active?' on':'')+'" data-tk="'+gid+'" onclick="switchTrackGroup(\''+gid+'\')">'+G.ic+' '+escHtml(G.n)+'</button>';
+  const tabs=groups.map((G,i)=>{
+    const gid=G.id;
+    return '<button class="tk-tab '+trackGroupAClass(gid,i)+(gid===active?' on':'')+'" data-tk="'+escHtml(gid)+'" onclick="switchTrackGroup(\''+gid+'\')">'+G.ic+' '+escHtml(G.n)+'</button>';
   }).join('');
-  host.innerHTML='<div class="track-overview-head"><h2>长期复利轨道</h2>'+clarityFold('track-settings','选择重点', '<div class="track-picks">'+preferences+'</div><p class="hint">最多两个；选中的方向会在所在分组里排到前面。</p>')+'</div>'
+  host.innerHTML='<div class="track-overview-head"><h2>长期复利轨道</h2>'+clarityFold('track-settings','选择重点', '<div class="track-picks">'+preferences+'</div><p class="hint">最多两个；选中的方向会在所在分组里排到前面。</p>')+'<button class="text-action tcfg-open" onclick="toggleTrackCfgEdit()">✏️ 编辑分组与轨道</button></div>'
+    +(window._trackCfgEdit&&typeof trackCfgForm==='function'?trackCfgForm():'')
     +'<div class="tk-tabs" id="tkTabs">'+tabs+'</div>'
     +'<div class="tk-panes">'+panes+'</div>';
   if(typeof renderExplorationOverview==='function')renderExplorationOverview();
@@ -213,7 +217,7 @@ function renderTrackOverview(){
 // v6.13.1 仪表盘「本周复利投入」：直接复用长期复利轨道的周时长口径，点击进长期复利轨道。
 function renderDashTrackWeek(){
   const host=document.getElementById('dashTrackWeekBody'); if(!host) return;
-  const keys=Object.keys(LIFE_TRACKS).filter(k=>!LIFE_TRACKS[k].paused);
+  const keys=(typeof liveTrackKeys==='function')?liveTrackKeys():Object.keys(LIFE_TRACKS).filter(k=>!LIFE_TRACKS[k].paused);
   const start=monday(), end=(typeof shiftDate==='function')?shiftDate(start,6):start;
   const logs=(S.lifeCompound&&Array.isArray(S.lifeCompound.logs))?S.lifeCompound.logs:[];
   const rows=keys.map(function(k){ return {k:k,t:LIFE_TRACKS[k],min:practiceWeekMinutes(k)}; })

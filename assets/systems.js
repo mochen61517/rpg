@@ -2393,13 +2393,13 @@ function getLifeBaseMin(key){
 function editLifeBase(key){
   const t=LIFE_TRACKS[key]; if(!t) return;
   const cur=(getLifeBaseMin(key)/60).toFixed(1);
-  const v=prompt('调整「'+t.n+'」的历史基数（小时）。当前 '+cur+'h。建议：约略估算你记录本系统前累计的练习小时数。',cur);
+  const v=prompt('调整「'+trackName(key)+'」的历史基数（小时）。当前 '+cur+'h。建议：约略估算你记录本系统前累计的练习小时数。',cur);
   if(v===null) return;
   const num=Math.max(0,Math.round(parseFloat(v)*10)/10);
   if(isNaN(num)) return;
   ensureLifeCompound(); S.lifeCompound.bases[key]=Math.round(num*60);
   try{ save(); }catch(e){}
-  renderLifeCompound(); celebrateTask('🎯 「'+t.n+'」基数已更新为 '+num+'h');
+  renderLifeCompound(); celebrateTask('🎯 「'+trackName(key)+'」基数已更新为 '+num+'h');
 }
 // v5.39 任务→轨道映射（扩到 body / career，原来只认羽毛球和精神类，
 // 导致「力量训练」「职业行动」做完不进任何轨道 —— 既重复又漏账）。
@@ -2506,7 +2506,7 @@ function addLifePractice(key,min){
   const yiBonus=(key==='travel'&&yiTravelActive());
   const effMin=yiBonus?Math.round(min*1.2):min;
   // v5.44.1 同步存属性，便于 weeklyReviewStats 直接归类（不必再反查 LIFE_TRACKS）
-  lc.logs.push({id:'manual:'+Date.now()+':'+key,key,d,min:effMin,src:'quick',a:t.a});grant(t.a,effMin,false);const sk=(typeof skillBonusFor==='function')?skillBonusFor(t.a):0;const xpGain=Math.round(effMin*(1+equipBonusFor(t.a)+sk));touchActivity(d);addHist(t.ic+' '+t.n+'复利 +'+effMin+' 分钟'+(yiBonus?'（宜出行·气运+20%）':''),effMin,d);save();render();celebrateTask(t.ic+' '+t.n+' +'+effMin+' 分钟 · +'+xpGain+' XP'+(yiBonus?' · 宜出行':''));
+  lc.logs.push({id:'manual:'+Date.now()+':'+key,key,d,min:effMin,src:'quick',a:t.a});grant(t.a,effMin,false);const sk=(typeof skillBonusFor==='function')?skillBonusFor(t.a):0;const xpGain=Math.round(effMin*(1+equipBonusFor(t.a)+sk));touchActivity(d);addHist(t.ic+' '+trackName(key)+'复利 +'+effMin+' 分钟'+(yiBonus?'（宜出行·气运+20%）':''),effMin,d);save();render();celebrateTask(t.ic+' '+trackName(key)+' +'+effMin+' 分钟 · +'+xpGain+' XP'+(yiBonus?' · 宜出行':''));
 }
 function syncLifePracticeFromTask(item,d,min,remove){
   const key=lifeTrackOfTask(item);if(!key)return;const lc=ensureLifeCompound(),lid='task:'+(item.id||item.t)+':'+d,idx=lc.logs.findIndex(x=>x.id===lid);
@@ -2689,7 +2689,7 @@ function clearLifeToday(key){
   const mins=gone.reduce(function(n,x){return n+(+x.min||0);},0);
   lc.logs=lc.logs.filter(function(x){return !(x.key===key&&x.d===d);});
   try{ grant(t.a, -mins, false); }catch(e){}
-  addHist(t.ic+' '+t.n+'撤销'+fmtMD(d)+'记录 −'+mins+' 分钟', -mins, d);
+  addHist(t.ic+' '+trackName(key)+'撤销'+fmtMD(d)+'记录 −'+mins+' 分钟', -mins, d);
   save(); render();
 }
 // v5.42 复利轨道改为图标优先：默认只显示图标，点击图标展开时间录入器；

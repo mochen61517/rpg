@@ -75,14 +75,58 @@ function renderMonthPlanEdit(){
   // v6.30.1 累计分区与本期内容同页，重绘本期时一并刷新
   try{ renderExplorationOverview(); }catch(e){}
 }
+// v7.0.1 每期主题月汇总数据：一期 = 一个双月探索周期，含换主题前的历史记录。
+// 统一模板，后续每开一期自动多一张卡，渲染代码无需改动。
+function explorationPeriodSummary(c){
+  const parts=[...(c.previousThemes||[]),c];
+  const themes=new Map();
+  parts.forEach(function(p){
+    const m=explorationMinutes(p);
+    if(m>0) themes.set(p.theme,(themes.get(p.theme)||0)+m);
+  });
+  const logs=parts.reduce((a,p)=>a.concat(p.logs||[]),[]);
+  const total=explorationAllMinutes(c),target=c.targetMinutes||3600;
+  return {id:c.id,start:c.start,end:c.end,theme:c.theme,
+    total:total,target:target,pct:Math.min(100,total/target*100),
+    themes:[...themes].sort((a,b)=>b[1]-a[1]),
+    days:new Set(logs.map(l=>l.date)).size,logs:logs.length,
+    tasks:parts.reduce((n,p)=>n+(p.tasks||[]).length,0),
+    finished:parts.reduce((n,p)=>n+(p.tasks||[]).filter(t=>t.done).length,0)};
+}
+function explorationOverviewCard(s,cur){
+  return '<article class="eo-card'+(cur?' eo-cur':'')+'" data-period="'+escHtml(s.id)+'">'
+    +'<div class="eo-card-head"><span class="eo-period">'+escHtml(s.start.slice(0,7)+' — '+s.end.slice(0,7))+'</span>'
+      +(cur?'<span class="eo-tag">本期</span>':'')+'</div>'
+    +'<div class="eo-theme-name">'+escHtml(s.theme)+(s.total>=s.target?'<span class="eo-done">已达标</span>':'')+'</div>'
+    +'<div class="eo-metrics"><strong class="eo-total">'+(s.total/60).toFixed(2)+'h</strong><small>/ '+(s.target/60).toFixed(0)+'h 目标</small></div>'
+    +'<div class="eo-bar"><i style="width:'+s.pct.toFixed(1)+'%"></i></div>'
+    +(s.themes.length?'<div class="eo-breakdown">'+s.themes.map(([t,m])=>'<div class="eo-item"><span>'+escHtml(t)+'</span><b>'+(m/60).toFixed(2)+'h</b></div>').join('')+'</div>':'<div class="eo-empty">本期暂无投入</div>')
+    +'<div class="eo-foot">'+s.days+' 个投入日 · '+s.logs+' 条记录 · '+s.tasks+' 个任务'+(s.finished?'（完成 '+s.finished+'）':'')+'</div>'
+  +'</article>';
+}
 function renderExplorationOverview(){
   // v6.30.1 从长期复利轨道移到「主题月」底部：本期与累计同页对照
+  // v7.0.1 改为可扩展的「每期主题月汇总」模板：总览 → 按主题累计 → 各期卡片
   const host=document.getElementById('ltMonth');if(!host)return;
   const rows=explorationTotals().filter(([,n])=>n>0);
+  const cycles=explorationStore().cycles.slice().sort((a,b)=>b.id.localeCompare(a.id));
+  const curId=explorationBounds(todayStr()).id;
+  const summaries=cycles.filter(c=>(c.logs&&c.logs.length)||(c.previousThemes||[]).length||c.id===curId).map(explorationPeriodSummary);
+  const totalMin=rows.reduce((n,[,m])=>n+m,0);
   let section=document.getElementById('explorationOverview');
   if(!section){section=document.createElement('section');section.id='explorationOverview';}
   if(section.parentElement!==host)host.append(section);
-  section.innerHTML='<h2>探索 · 主题累计</h2><p class="hint">各期投入按主题累加，含换主题前的历史记录；与主题月「本期」口径不同，与长期练习分别统计。</p>'+(rows.length?rows.map(([title,n])=>'<div class="exploration-total"><span>'+escHtml(title)+'</span><strong>'+(n/60).toFixed(2)+'h</strong></div>').join(''):'<p class="hint">主题月记录投入后，会在这里按分类累计。</p>');
+  section.innerHTML='<h2>探索 · 主题累计 <span class="tip" data-tip="按主题汇总各期投入；下方每期一张汇总卡，新开一期会自动追加">ⓘ</span></h2>'
+    +'<p class="hint">各期投入按主题累加，含换主题前的历史记录；与主题月「本期」口径不同，与长期练习分别统计。</p>'
+    +'<div class="eo-stats">'
+      +'<div class="eo-stat"><b>'+(totalMin/60).toFixed(2)+'h</b><span>累计投入</span></div>'
+      +'<div class="eo-stat"><b>'+summaries.length+'</b><span>已汇总主题月</span></div>'
+      +'<div class="eo-stat"><b>'+rows.length+'</b><span>覆盖主题</span></div>'
+    +'</div>'
+    +'<div class="eo-subh">按主题累计 <span class="hint">全部期次合计</span></div>'
+    +(rows.length?'<div class="eo-theme-list">'+rows.map(([title,n])=>'<div class="exploration-total"><span>'+escHtml(title)+'</span><strong>'+(n/60).toFixed(2)+'h</strong></div>').join('')+'</div>':'<p class="hint">主题月记录投入后，会在这里按分类累计。</p>')
+    +'<div class="eo-subh">各期主题月汇总 <span class="hint">每期一张卡，新开一期自动追加</span></div>'
+    +(summaries.length?'<div class="eo-periods">'+summaries.map(s=>explorationOverviewCard(s,s.id===curId)).join('')+'</div>':'<p class="hint">暂无主题月周期。</p>');
 }
 
 function rerollExploration(cycleId){

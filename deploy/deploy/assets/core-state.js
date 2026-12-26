@@ -123,6 +123,62 @@ const TRACK_GROUPS = {
   expression:{ic:'✍️',n:'食伤输出',wx:'食伤·泄秀',desc:'写/说/唱/弹/录，表达本身就是泄秀',keys:['content','singing','piano']},
   learning:{ic:'📖',n:'学习输入',wx:'印·滋养',desc:'阅读 / 播客 / 纪录片 / 电影',keys:['reading','podcast','documentary','movie']}
 };
+/* ---------- v7.0.2 分组 / 轨道可编辑：一处配置，两处显示 ----------
+   今日行动「时间投入」的分组色块与「长期复利轨道」的 4 个 tab / 卡片共用这份配置：
+   groups = 分组（id/图标/名称/小标签/说明/子项 keys，顺序即显示顺序）
+   names  = 轨道显示名覆盖（key -> 名称）；未覆盖则用 LIFE_TRACKS[key].n
+   hidden = 从两处界面收起的轨道（只收起显示，历史投入日志与基数一律保留）
+   TRACK_GROUPS 保留作为内置初始值 / 兜底，运行时一律走 trackGroups()。 */
+function defaultTrackConfig(){
+  return {
+    groups: Object.keys(TRACK_GROUPS).map(function(id){
+      const g=TRACK_GROUPS[id];
+      return {id:id,ic:g.ic,n:g.n,wx:g.wx||'',desc:g.desc||'',keys:(g.keys||[]).slice()};
+    }),
+    names:{}, hidden:[]
+  };
+}
+function trackCfg(){
+  const d=defaultTrackConfig();
+  if(typeof S==='undefined'||!S||typeof S!=='object') return d;
+  const c=S.trackConfig;
+  if(!c||typeof c!=='object'||!Array.isArray(c.groups)){ S.trackConfig=d; return S.trackConfig; }
+  if(!c.names||typeof c.names!=='object'||Array.isArray(c.names)) c.names={};
+  if(!Array.isArray(c.hidden)) c.hidden=[];
+  const seen={};
+  c.groups=c.groups.filter(function(g){return g&&g.id;}).map(function(g,i){
+    let id=String(g.id).replace(/[^A-Za-z0-9_-]/g,'_')||('g'+i);
+    if(seen[id]) id=id+'_'+i;
+    seen[id]=1;
+    return {id:id,ic:String(g.ic||'✦'),n:String(g.n||g.id),wx:String(g.wx||''),desc:String(g.desc||''),
+      keys:Array.isArray(g.keys)?g.keys.map(String).filter(Boolean):[]};
+  });
+  c.hidden=c.hidden.map(String).filter(Boolean);
+  return c;
+}
+function trackGroups(){ return trackCfg().groups; }
+// 渲染用分组 = 配置分组 + 有未分组轨道时的「自定主线」，两处界面共用，保证 tab 与色块一一对应
+function trackRenderGroups(){
+  const gs=trackGroups(), used={};
+  gs.forEach(function(g){(g.keys||[]).forEach(function(k){used[k]=1;});});
+  let live=[]; try{ live=(typeof liveTrackKeys==='function')?liveTrackKeys():[]; }catch(e){}
+  const rest=live.filter(function(k){return !used[k];});
+  return rest.length?gs.concat([{id:'other',ic:'✦',n:'自定主线',wx:'',desc:'',keys:rest}]):gs;
+}
+function trackName(k){
+  const n=trackCfg().names[k];
+  if(typeof n==='string'&&n.trim()) return n;
+  return (typeof LIFE_TRACKS!=='undefined'&&LIFE_TRACKS[k]&&LIFE_TRACKS[k].n)||String(k);
+}
+function trackHidden(k){ return trackCfg().hidden.indexOf(k)>=0; }
+// 分组配色按当前顺序循环取四属性色，新增/删除分组也能自动分色
+function trackGroupAClass(gid,i){
+  const order=['a-body','a-career','a-mind','a-life'];
+  const gs=(typeof trackRenderGroups==='function')?trackRenderGroups():trackGroups();
+  const idx=gs.findIndex(function(g){return g.id===gid;});
+  const n=(idx<0?(Number(i)||0):idx);
+  return order[((n%order.length)+order.length)%order.length];
+}
 // v6.22 命理调候默认监控：连续 N 天某项达标分钟不足即温和提示（阈值可配）
 const WATCH_RULES = [
   {id:'expression',n:'食伤表达',ic:'✍️',keys:['content','singing','piano'],min:10,days:2,
@@ -636,6 +692,7 @@ function defaultState(){
     // v6.0.78 给未来的信：月初写给月底 / 季初写给季末，到期提示读取
     futureLetters:[],
     decadePlan: defaultDecadePlan(),  // v6.28.0 十年大运：可编辑的年度主线 + 支线
+    trackConfig: defaultTrackConfig(), // v7.0.2 时间投入 / 长期复利轨道共用的可编辑分组与名称
     supps: defaultSupps(),
     // 固定周常不再自动生成：周任务 = 随机周游（江湖掉落）+ 手动周目标（你明确要做的）。
     // 老用户已有的 S.weekly 项目保留为「手动周目标」，此处仅清空默认种子。
@@ -1279,6 +1336,8 @@ function migrate(){
     if(Array.isArray(S.weekly)) S.weekly=S.weekly.filter(x=>!(x && /体检\s*\/\s*理疗|体检\/理疗\/体态评估/.test(x.t||'')));
     S.migLf211=true;
   }
+  // v7.0.2 老存档补齐分组/轨道配置，并规范化字段
+  trackCfg();
   // v6.28.0 十年大运可编辑：老存档用内置规划初始化，逐年补齐主线/支线字段
   if(!Array.isArray(S.decadePlan)) S.decadePlan=defaultDecadePlan();
   S.decadePlan=S.decadePlan.filter(p=>p&&Number.isFinite(Number(p.y))).map(p=>({
