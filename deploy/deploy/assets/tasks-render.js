@@ -1686,6 +1686,12 @@ function toggleYearRecOpen(i){ if(yearRecOpen.has(i)) yearRecOpen.delete(i); els
 const mpOpen = new Set();
 function toggleMpOpen(k){ if(mpOpen.has(k))mpOpen.delete(k); else mpOpen.add(k); renderMonthPlanEdit(); }
 function yearDone(i){ const c=S.year[i]; if(!c) return false; if(Array.isArray(c.items) && c.items.length>0) return c.items.every(x=>isDoneEver(x)); return !!c.done; }
+// v7.1.3 年度目标统一完成口径：主目标完成勾选（g.done）或全部拆解步骤完成，任一成立即算完成
+function yearGoalDone(g,i){
+  if(!g) return false;
+  if(typeof planGoalDone==='function' && planGoalDone(g,'year')) return true;
+  return yearDone(i);
+}
 function toggleYearOpen(i){ if(yearOpen.has(i))yearOpen.delete(i); else yearOpen.add(i); render(); }
 function toggleYearDone(i){
   const c=S.year[i]; if(!c) return;
@@ -2135,8 +2141,9 @@ function renderYearTimeBar(){
   const src=(Array.isArray(S.decadePlan)&&S.decadePlan.length)?S.decadePlan:DECADE_PLAN;
   const cur=src.find(x=>Number(x.y)===p.y);
   const subs=(cur&&Array.isArray(cur.sub))?cur.sub:[];
-  const ys=Array.isArray(S.year)?S.year:[];
-  const goalDone=ys.filter(g=>typeof planGoalDone==='function'&&planGoalDone(g,'year')).length;
+  const ysAll=Array.isArray(S.year)?S.year:[];
+  const ys=ysAll.filter(g=>!g.paused);
+  const goalDone=ys.filter(g=>yearGoalDone(g, ysAll.indexOf(g))).length;
   const subTasks=ys.reduce((n,g)=>n+(typeof planTasks==='function'?planTasks(g,'year').length:0),0);
   const subTaskDone=ys.reduce((n,g)=>n+(typeof planTasks==='function'?planTasks(g,'year').filter(planTaskDone).length:0),0);
   const subHtml=subs.length
@@ -3165,6 +3172,7 @@ function renderCore(){
   if(gL>lastLevel){
     const up=gL; setTimeout(()=>celebrate(up),80);
     const span=gL-lastLevel;
+    try{ addHist('⭐ 境界突破 · 升到 Lv.'+gL, 0); }catch(e){}   // v7.1.3 升级写入 history，年度来信可统计
     const drp=dropReward(span>=3?'big':(span>=2?'medium':'small'), '境界突破 Lv.'+up);
     if(drp) renderLoot();
   }
@@ -3933,7 +3941,7 @@ function weeklyReviewStats(wk){
 }
 /* ---------- v6.0.28 年度人生总结：按年回算，挂在十年大运对应年份下 ---------- */
 function yearlyStats(yk){
-  yk=yk||String(new Date().getFullYear());
+  yk=String(yk||new Date().getFullYear());   // v7.1.3 统一为字符串，避免 2026 !== '2026' 导致按年过滤全为 0
   const today=todayStr(), end=yk+'-12-31';
   const attr={}; Object.keys(ATTRS).forEach(k=>attr[k]=0);
   let total=0,done=0,energy=0,days=0,best={d:'',m:-1};
@@ -3946,13 +3954,14 @@ function yearlyStats(yk){
     if(m>best.m) best={d:ds,m};
     Object.keys(attr).forEach(k=>attr[k]+=a[k]||0); days++;
   }
-  const trips=(S.trips||[]).filter(t=>t.date&&t.date.slice(0,4)===yk);
+  const trips=(S.trips||[]).filter(t=>!t.wish && String(t.date||t.createdAt||'').slice(0,4)===yk);
   const wishTrips=trips.filter(t=>t.wish), visTrips=trips.filter(t=>!t.wish);
   const wishes=(S.wishes||[]), wishesReached=wishes.filter(w=>w.un===true).length;
   return {yk,start:yk+'-01-01',end,attr,total,done,energy:days?Math.round(energy/days):100,best,days,trips:trips.length,wishTrips,visTrips,wishesReached,wishesTotal:wishes.length};
 }
 // v7.1.1 年度来信：把冷冰冰的统计表，写成一封从真实时间戳里长出来的信
 function yearLetterStats(yk){
+  yk=String(yk||new Date().getFullYear());   // v7.1.3 关键：renderLongterm 传进来的是数字，必须转字符串再按年过滤
   const st=yearlyStats(yk), today=todayStr();
   const months=Math.max(1, yk===today.slice(0,4)?Number(today.slice(5,7)):12);
   const days=Math.max(1, st.days);
@@ -3963,13 +3972,16 @@ function yearLetterStats(yk){
     (dy[m][d]||[]).forEach(e=>{diaryN++; if((e.letter||'').trim())diaryReplied++;});
   }));
   const caps=(S.capsules||[]).filter(c=>String(c.sealedOn||'').slice(0,4)===yk).length;
-  const ups=(S.history||[]).filter(e=>e.ts&&e.ts.slice(0,4)===yk&&/突破|升级/.test(e.text||'')).length;
-  const sleeps=Object.keys((S.energyCare&&S.energyCare.sleeps)||{}).filter(d=>d.slice(0,4)===yk).length;
+  // v7.1.3 升级与突破：兼容历史文本；升级本身会从本版起写入 history
+  const ups=(S.history||[]).filter(e=>String(e.ts||'').slice(0,4)===yk&&/突破|升级|境界|达成里程碑/.test(e.text||'')).length;
+  const level=(typeof lvlOf==='function'&&typeof overallXP==='function')?lvlOf(overallXP()):0;
+  const sleeps=Object.keys((S.energyCare&&S.energyCare.sleeps)||{}).filter(d=>d.slice(0,4)===yk&&(S.energyCare.sleeps[d]||{}).hours>0).length;
   const gl=(S.guestLetters&&S.guestLetters.history||[]).filter(x=>String(x.d||'').slice(0,4)===yk).length;
   const jq=Object.keys(S.jieqiLog||{}).filter(d=>d.slice(0,4)===yk).length;
-  const yq=S.year||[], yDone=yq.filter((c,i)=>yearDone(i)).length;
+  const yAll=Array.isArray(S.year)?S.year:[], yq=yAll.filter(c=>!c.paused);
+  const yDone=yq.filter(c=>yearGoalDone(c, yAll.indexOf(c))).length;
   const ver=(document.title&&document.title.match(/v\d+\.\d+\.\d+/))?document.title.match(/v\d+\.\d+\.\d+/)[0]:'v?';
-  return {...st, months, days, diaryN, diaryReplied, caps, ups, sleeps, gl, jq, yDone, yTotal:yq.length, ver};
+  return {...st, months, days, diaryN, diaryReplied, caps, ups, level, sleeps, gl, jq, yDone, yTotal:yq.length, ver};
 }
 function yearLetterHtml(yk){
   const s=yearLetterStats(yk);
@@ -3980,6 +3992,7 @@ function yearLetterHtml(yk){
   const bestDay=s.best.m>0?('「'+Number(s.best.d.slice(5,7))+' 月 '+Number(s.best.d.slice(8,10))+' 日」，你把 '+h(s.best.m)+' 交给了自己'):'还没有留下最满的一天';
   const reply=(S.yearReply&&S.yearReply[yk])||'';
   const sealed=!!(S.yearLetterSeal&&S.yearLetterSeal[yk]);
+  const tripNames=(s.visTrips||[]).map(t=>t.name).filter(Boolean);
   const pad=n=>String(n).padStart(2,'0');
   const p=yearTimeProgress();
   const ledger=rows.map(a=>{
@@ -4001,9 +4014,9 @@ function yearLetterHtml(yk){
         +'<p>这封信不是凭空写出来的。它一字一句，都从你这一年亲手留下的时间戳里长出来。这一年过去了 '+s.days+' 天，你一共为自己记下 <b class="yl-num">'+h(s.total)+'</b>，平均每天 <b class="yl-num">'+avgDay+' 分钟</b>、每月 <b class="yl-num">'+avgMonth+' 小时</b>。你没把每一天都过成冲刺，却确实把时间一点点攒成了自己的东西。</p>'
         +'<p>最满的一天是 '+bestDay+'。'+(top?'而这一年，你投入最多的，是<b class="yl-em">'+top.icon+' '+top.name+'</b>——那大概也是你最愿意反复回去的地方。':'')+'</p>'
         +'<div class="yl-ledger"><div class="yl-ledger-t">时间都去了哪里 · 每项平均每月 / 每天投入</div>'+(ledger||'<div class="yl-ledger-none">这一年还没有记下分项投入。</div>')+'</div>'
-        +'<p>你打勾完成了 <b class="yl-num">'+s.done+'</b> 次行动，把一桩桩小事从「想做」挪到了「做过」。在素浔记事里，你经历了 <b class="yl-num">'+s.ups+'</b> 次升级与突破，系统也一路迭代到了 <b class="yl-em">'+s.ver+'</b>。</p>'
+        +'<p>你打勾完成了 <b class="yl-num">'+s.done+'</b> 次行动，把一桩桩小事从「想做」挪到了「做过」。在素浔记事里，你的修为修到了 <b class="yl-em">Lv.'+s.level+'</b>'+(s.ups?('，这一年留下 <b class="yl-num">'+s.ups+'</b> 次升级与突破的印记'):'')+'，系统也一路迭代到了 <b class="yl-em">'+s.ver+'</b>。</p>'
         +'<p>你写下 <b class="yl-num">'+s.diaryN+'</b> 封日记'+(s.diaryReplied?('，其中 '+s.diaryReplied+' 封收到了 Theo 的回信'):'')+'；封存了 <b class="yl-num">'+s.caps+'</b> 个时间胶囊'+(s.jq?('，记下 '+s.jq+' 个节气的心情'):'')+'。那些深夜或清晨写给自己的句子，都还好好收着。</p>'
-        +'<p>你记录了 <b class="yl-num">'+s.sleeps+'</b> 晚睡眠，平均精力 <b class="yl-num">'+s.energy+'</b> 分'+(s.gl?('，拆开过 '+s.gl+' 封故人来信'):'')+'；走过 '+s.trips+' 个地方，点亮 '+s.wishesReached+'/'+s.wishesTotal+' 个愿望，年度主线完成 '+s.yDone+'/'+s.yTotal+'。'+(p.y===Number(yk)?('今年还剩 <b class="yl-em">'+p.left+' 天</b>，'):'')+'不必急着给下一年立什么宏大目标，只要你还会偶尔打开这封信，记得这一年，你一直很认真地陪着自己。</p>'
+        +'<p>你记录了 <b class="yl-num">'+s.sleeps+'</b> 晚睡眠，平均精力 <b class="yl-num">'+s.energy+'</b> 分'+(s.gl?('，拆开过 '+s.gl+' 封故人来信'):'')+'；'+(s.trips?('走过 <b class="yl-num">'+s.trips+'</b> 个地方'+(tripNames.length?('——'+escHtml(tripNames.slice(0,6).join('、'))+(tripNames.length>6?' 等':'')):'')):'还没留下旅行脚印')+'，点亮 '+s.wishesReached+'/'+s.wishesTotal+' 个愿望，年度主线完成 '+s.yDone+'/'+s.yTotal+'。'+(p.y===Number(yk)?('今年还剩 <b class="yl-em">'+p.left+' 天</b>，'):'')+'不必急着给下一年立什么宏大目标，只要你还会偶尔打开这封信，记得这一年，你一直很认真地陪着自己。</p>'
       +'</div>'
       +'<div class="yl-sign">素浔记事 · 写于 '+yk+' 年冬</div>'
       +'<div class="yl-interact">'
