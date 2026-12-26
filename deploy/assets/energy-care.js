@@ -64,18 +64,20 @@
     recs.forEach(function(x){
       const s=x.s, h=+s.hours||0;
       let sc=0;
-      // 时长：7.5h 满分，偏离越多扣越多
-      const dur=Math.max(0,100-Math.abs(h-7.5)*16);
-      // 深睡：占比 >=20% 满分
-      let deep=60;
-      if(s.deep!=null && h>0){ const ratio=(+s.deep)/h; deep=Math.min(100,Math.max(0,ratio/0.20*100)); }
-      // 清醒次数：0 次满分，每次扣 12
+      // v7.1.2 对齐 Apple 睡眠分口径，整体偏宽松：
+      // 时长 50% · 深睡 20% · 清醒次数 10% · 清醒时长 20%
+      // 时长：7.5h 满分，每偏离 1h 扣 10
+      const dur=Math.max(0,100-Math.abs(h-7.5)*10);
+      // 深睡：占比 >=15% 满分；未填按 75 分（不重罚）
+      let deep=75;
+      if(s.deep!=null && h>0){ const ratio=(+s.deep)/h; deep=Math.min(100,Math.max(0,ratio/0.15*100)); }
+      // 清醒次数：1 次以内属正常不扣分，超出每次扣 5
       let awake=100;
-      if(s.awakeN!=null) awake=Math.max(0,100-(+s.awakeN)*12);
-      // 清醒总时长：<=20min 满分
+      if(s.awakeN!=null) awake=Math.max(0,100-Math.max(0,(+s.awakeN)-1)*5);
+      // 清醒总时长：<=20min 满分，超出每分钟扣 0.5
       let awakeMin=100;
-      if(s.awakeMin!=null) awakeMin=Math.max(0,100-(+s.awakeMin)*1.2);
-      sc=dur*0.50+deep*0.25+awake*0.15+awakeMin*0.10;
+      if(s.awakeMin!=null) awakeMin=Math.max(0,100-Math.max(0,(+s.awakeMin)-20)*0.5);
+      sc=dur*0.50+deep*0.20+awake*0.10+awakeMin*0.20;
       sum+=Math.max(0,Math.min(100,sc));
     });
     return {score:sum/recs.length,count:recs.length};
@@ -153,7 +155,7 @@
     if(!ss){
       tips.push({id:'sleep-miss',act:'sleep',ic:'😴',t:'补录睡眠',d:'还没有睡眠记录。建议录入近几天的入睡/起床时间、深睡时长与清醒次数——睡眠同时是活力值和体力值的最大权重项（40% / 30%），不录会明显拉低判断准确度。'});
     }else if(ss.score<60){
-      tips.push({id:'sleep-low',act:'sleep',ic:'😴',t:'优先修复睡眠',d:'近 '+ss.count+' 天睡眠得分 '+Math.round(ss.score)+'，偏低。目标：每天 7–7.5 小时、深睡占比 ≥20%、夜醒不超过 1 次。稳定的深睡是体力和情绪恢复的地基，比多打卡任何一项都划算。'});
+      tips.push({id:'sleep-low',act:'sleep',ic:'😴',t:'优先修复睡眠',d:'近 '+ss.count+' 天睡眠得分 '+Math.round(ss.score)+'，偏低。目标：每天 7–7.5 小时、深睡占比 ≥15%、夜醒不超过 1 次。稳定的深睡是体力和情绪恢复的地基，比多打卡任何一项都划算。'});
     }
     // 活力侧
     const sing=find(vit,'singing'), read=find(vit,'reading'), med=find(vit,'meditation');
@@ -340,7 +342,7 @@
       +'<p class="ec-footnote">达成度＝近 7 天实际 / 周目标（封顶 120%）；睡眠无记录按基准 85% 处理。「影响」＝该项偏离基准 70 分后按权重折算的分值。</p>'
       +'</div>'
       +'<div class="panel ec-panel" id="sleepFormAnchor">'
-      +'<h2>😴 睡眠录入 <span class="tip" data-tip="一晚只记一次，日期填起床当天；晚上睡次日早上起、或凌晨才睡，都记在醒来那天；只填入睡/起床时刻，时长自动跨天计算">ⓘ</span><span class="hint">'+(ss?('近 '+ss.count+' 天有记录 · 平均得分 '+Math.round(ss.score)):'近 7 天暂无记录')+'</span></h2>'
+      +'<h2>😴 睡眠录入 <span class="tip" data-tip="一晚只记一次，日期填起床当天；晚上睡次日早上起、或凌晨才睡，都记在醒来那天；只填入睡/起床时刻，时长自动跨天计算。睡眠得分（对齐 Apple 睡眠分，偏宽松）＝总时长 50%（7.5h 满分，每偏离 1h 扣 10）＋深睡 20%（占比 ≥15% 满分，未填按 75 分）＋清醒次数 10%（≤1 次不扣，超出每次扣 5）＋清醒时长 20%（≤20min 满分，超出每分钟扣 0.5）">ⓘ</span><span class="hint">'+(ss?('近 '+ss.count+' 天有记录 · 平均得分 '+Math.round(ss.score)):'近 7 天暂无记录')+'</span></h2>'
       +sleepForm()
       +'</div>'
       +'<div class="panel ec-panel">'

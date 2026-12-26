@@ -1304,15 +1304,25 @@ html[data-theme="dark"] .ledger-cat-bar div{background:var(--career);}
 .vol-bar i{display:block;height:100%;background:linear-gradient(90deg,#f3c969,#e0a94a)}
 .vol-p{font-size:12px;color:var(--dim);margin-top:4px}
 .vol-txt{margin-top:8px;font-size:13px;line-height:1.7}
-/* 流年 */
-.ln-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-left:4px solid #999;padding-left:12px;margin-bottom:10px}
+/* 流年（v7.1.2 重排：节气卡 + 命格卡组） */
+.ln-hero{border:1px solid var(--line);border-left:4px solid var(--ln-c,#999);border-radius:12px;padding:12px 14px 13px;background:var(--panel2);margin-bottom:14px}
+.ln-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .ln-jq b{font-size:22px;letter-spacing:3px}
 .ln-jq span{margin-left:10px;font-size:13px;color:var(--dim)}
 .ln-next{margin-left:auto;font-size:12px;color:var(--dim)}
-.ln-t{font-size:14px;font-weight:600;margin-bottom:6px}
-.ln-adv{font-size:13px;line-height:1.8;color:var(--dim)}
-.ln-sh{margin:12px 0 6px;font-size:13px;font-weight:600}
-.ln-sug{display:flex;gap:8px;flex-wrap:wrap}
+.ln-t{font-size:14px;font-weight:600;margin-bottom:4px;color:var(--t-sub)}
+.ln-adv{font-size:13px;line-height:1.75;color:var(--dim)}
+.ln-sh{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:13px;font-weight:600;color:var(--t-sub)}
+.ln-sh-sub{font-size:11px;font-weight:400;color:var(--t-note)}
+.ln-sug{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+/* 命格底色（独立面板：八字 / 格局 / 当前大运 / 流年 四宫格） */
+.bz-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.bz-tile{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.bz-k{display:block;font-size:11px;color:var(--t-note);margin-bottom:3px;letter-spacing:.5px}
+.bz-v{display:block;font-size:14px;font-weight:650;color:var(--t-title);line-height:1.5}
+.bz-v small{display:block;font-size:12px;font-weight:400;color:var(--t-note);margin-top:2px;line-height:1.5}
+.bz-fold{margin-top:4px}
+@media(max-width:640px){.bz-grid{grid-template-columns:1fr}}
 /* NPC 委托 */
 .npcq{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
 .npcq.done{opacity:.55;background:rgba(127,127,127,.06)}

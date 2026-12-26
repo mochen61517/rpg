@@ -336,15 +336,16 @@ function renderLiunian(){
   const d=dingHuoNow();
   const sug=jieqiSuggest();
   el.innerHTML=
-     '<div class="ln-head" style="border-color:'+d.c+'">'
-      +'<div class="ln-jq"><b>'+d.jieqi+'</b><span>'+d.el+'行当令 · 丁火'+d.lv+'</span></div>'
-      +'<div class="ln-next">距「'+d.next+'」还有 '+d.left+' 天</div>'
+     '<div class="ln-hero" style="--ln-c:'+d.c+'">'
+      +'<div class="ln-head">'
+        +'<div class="ln-jq"><b>'+d.jieqi+'</b><span>'+d.el+'行当令 · 丁火'+d.lv+'</span></div>'
+        +'<div class="ln-next">距「'+d.next+'」还有 '+d.left+' 天</div>'
+      +'</div>'
+      +'<div class="ln-t">'+d.t+'</div>'
+      +'<div class="ln-adv">'+d.adv+'</div>'
      +'</div>'
-    +'<div class="ln-t">'+d.t+'</div>'
-    +'<div class="ln-adv">'+d.adv+'</div>'
-    +'<div class="ln-sh">当令宜做（点一下入随机任务库）</div>'
-    +'<div class="ln-sug">'+sug.map(s=>'<button class="btn sm ghost" onclick="addJieqiIdea('+JSON.stringify(s.t).replace(/"/g,'&quot;')+',\''+s.x+'\')">'+s.t+'</button>').join('')+'</div>'
-    +'<div class="hint">丁火日主喜金水（清凉流动）、忌火土过旺（燥烈壅塞）。节气为近似日期，误差 ±1 天。</div>';
+    +'<div class="ln-sh">当令宜做<span class="ln-sh-sub">点一下入随机任务库</span></div>'
+    +'<div class="ln-sug">'+sug.map(s=>'<button class="btn sm ghost" onclick="addJieqiIdea('+JSON.stringify(s.t).replace(/"/g,'&quot;')+',\''+s.x+'\')">'+s.t+'</button>').join('')+'</div>';
 }
 let npcChatOpen=new Set();
 function npcToggleChat(qid){ if(npcChatOpen.has(qid))npcChatOpen.delete(qid); else npcChatOpen.add(qid); var el=document.getElementById('qi_'+qid); if(el)el.classList.toggle('open-chat',npcChatOpen.has(qid)); var box=el?el.querySelector('.npc-chat'):null; if(box)box.style.display=npcChatOpen.has(qid)?'block':'none'; }

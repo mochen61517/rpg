@@ -142,8 +142,11 @@ function setGrowthFocus(key,on){
    ② 改为 4 个 tab（健康管理 / 财富管理 / 食伤输出 / 学习输入），分组直接读 TRACK_GROUPS，与日常任务时间录入同步；
    ③ 卡片信息层级：标题 > 累计投入 > 本周投入 > 注释样式的投入日/境界距离；
    ④ 投入日与境界距离、「成长详情」一律展开，不再折叠；
-   ⑤ 周/月/年/累计投入最多的轨道在标题旁挂【周度热爱】【月度热爱】【年度热爱】【人生热爱】标签。 */
-const TK_BADGE_ORDER=['周度热爱','月度热爱','年度热爱','人生热爱'];
+   ⑤ 周/月/年/累计投入最多的轨道在标题旁挂【周度热爱】【月度热爱】【年度热爱】【人生热爱】标签。
+   v7.1.2 职业发展（career）不算热爱：不参与以上四类热爱标签；若它在年度投入上排第一，改挂【年度投入King】。 */
+const TK_BADGE_ORDER=['周度热爱','月度热爱','年度热爱','年度投入King','人生热爱'];
+// 不算「热爱」的轨道（职业发展只算投入）
+const TK_NOT_LOVE=['career'];
 // v7.0.2 分组顺序 / 配色不再写死，改读 S.trackConfig（与今日行动时间投入共用）
 function tkGroupOrder(){ return (typeof trackRenderGroups==='function')?trackRenderGroups().map(g=>g.id):['health','wealth','expression','learning']; }
 function switchTrackGroup(gid){
@@ -155,19 +158,30 @@ function switchTrackGroup(gid){
 function tkBadges(keys,data){
   const today=todayStr(),badges={};
   const rangeMin=(k,a,b)=>practiceLogs(k).filter(x=>x.d>=a&&x.d<=b).reduce((n,x)=>n+(+x.min||0),0);
+  const isLove=k=>TK_NOT_LOVE.indexOf(k)<0;
+  const loveKeys=keys.filter(isLove);
+  const topOf=(pool,from,to)=>{
+    let best=null,bv=0;
+    pool.forEach(k=>{const v=rangeMin(k,from,to);if(v>bv){bv=v;best=k;}});
+    return {best:best,bv:bv};
+  };
   const periods=[
     {label:'周度热爱',from:monday(),to:shiftDate(monday(),6)},
     {label:'月度热爱',from:calAdd(today,-29),to:today},
     {label:'年度热爱',from:today.slice(0,4)+'-01-01',to:today}
   ];
   const mark=(label,k)=>{if(k)(badges[k]=badges[k]||[]).push(label);};
+  // 周/月/年热爱：只在「热爱类」轨道里选第一（职业发展不参与）
   periods.forEach(p=>{
-    let best=null,bv=0;
-    keys.forEach(k=>{const v=rangeMin(k,p.from,p.to);if(v>bv){bv=v;best=k;}});
-    if(bv>0)mark(p.label,best);
+    const r=topOf(loveKeys,p.from,p.to);
+    if(r.bv>0)mark(p.label,r.best);
   });
-  let lifeBest=null,lv=-1;
-  keys.forEach(k=>{const v=data(k).total;if(v>lv){lv=v;lifeBest=k;}});
+  // 年度投入King：全部轨道里年度投入第一、且该轨道不算热爱（如职业发展）时，给 King 不给热爱
+  const yearTop=topOf(keys,today.slice(0,4)+'-01-01',today);
+  if(yearTop.bv>0&&!isLove(yearTop.best))mark('年度投入King',yearTop.best);
+  // 人生热爱：累计投入最多（同样排除职业发展）
+  let lifeBest=null,lv=0;
+  loveKeys.forEach(k=>{const v=data(k).total;if(v>lv){lv=v;lifeBest=k;}});
   mark('人生热爱',lifeBest);
   return badges;
 }
