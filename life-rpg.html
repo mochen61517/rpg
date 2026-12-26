@@ -3,29 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>素浔记事 · v6.29.0</title>
-<link rel="stylesheet" href="assets/life-rpg.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/experience.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/settings.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/clarity.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/hierarchy.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/priority.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/lightweight.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/refinement.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/goals.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/exploration.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/layout.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/typography.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/visual-system.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/time-memory.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/guest-letters.css?v=20261226-1202">
-<link rel="stylesheet" href="assets/energy-care.css?v=20261226-1202">
+<title>素浔记事 · v6.29.1</title>
+<link rel="stylesheet" href="assets/life-rpg.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/experience.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/settings.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/clarity.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/hierarchy.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/priority.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/lightweight.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/refinement.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/goals.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/exploration.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/layout.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/typography.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/visual-system.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/time-memory.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/guest-letters.css?v=20261226-1206">
+<link rel="stylesheet" href="assets/energy-care.css?v=20261226-1206">
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-t">素浔记事<span>v6.29.0 · 生活复利</span></div>
+      <div class="brand-t">素浔记事<span>v6.29.1 · 生活复利</span></div>
     </div>
     <nav class="nav">
       <a class="navitem cur" data-page="dashboard" onclick="showPage('dashboard')">🏠 仪表盘</a>
@@ -472,7 +472,7 @@
       <!-- 江湖委托 / WEEKLY CHRONICLE / 周报月报 已移至江湖榜左栏与本周卷册子tab -->
       </div>
 
-      <!-- ===== 精力管理（v6.29.0） ===== -->
+      <!-- ===== 精力管理（v6.29.1） ===== -->
       <div id="st-energy-pane" style="display:none">
         <div id="energyCareRoot"></div>
       </div>
@@ -496,16 +496,13 @@
             <div id="guestReceiptBox"></div>
           </div>
         </div>
-        <!-- 旧江湖榜 pane 保留 DOM 供历史渲染函数/深链兜底，界面不再展示 -->
+        <!-- 旧江湖榜 pane 保留 DOM 供历史渲染函数/深链兜底，界面不再展示；v6.29.1 移除恒为空的旧日榜 panel（原本会在三个来信 tab 底部留一块空白） -->
         <div id="jh-npc-pane" style="display:none">
           <div class="panel">
             <h2>📜 江湖委托 <span class="tip" data-tip="每周一刷新 · 四位故人各留一言">ⓘ</span>
               <button class="btn sm ghost" style="float:right" onclick="npcRoll(true);save();render()">🔄 重摇本周</button></h2>
             <div id="npcBox"></div>
           </div>
-        </div>
-        <div id="jh-day-pane">
-          <div class="panel jianghu-card"><div id="jianghuBox"></div></div>
         </div>
         <div id="jh-week-pane" style="display:none">
           <div class="panel">
@@ -842,22 +839,22 @@
   <div id="pwdHint"></div>
 </div>
 
-<script defer src="assets/xlsx.full.min.js?v=20261226-1202"></script>
-<script src="assets/core-state.js?v=20261226-1202"></script>
-<script src="assets/tasks-render.js?v=20261226-1202"></script>
-<script src="assets/npc-stories.js?v=20261226-1202"></script>
-<script src="assets/calendar.js?v=20261226-1202"></script>
-<script src="assets/clarity.js?v=20261226-1202"></script>
-<script src="assets/interaction.js?v=20261226-1202"></script>
-<script src="assets/settings.js?v=20261226-1202"></script>
-<script src="assets/hierarchy.js?v=20261226-1202"></script>
-<script src="assets/lightweight.js?v=20261226-1202"></script>
-<script src="assets/refinement.js?v=20261226-1202"></script>
-<script src="assets/goals.js?v=20261226-1202"></script>
-<script src="assets/exploration.js?v=20261226-1202"></script>
-<script src="assets/systems.js?v=20261226-1202"></script>
-<script src="assets/time-memory.js?v=20261226-1202"></script>
-<script src="assets/guest-letters.js?v=20261226-1202"></script>
-<script src="assets/energy-care.js?v=20261226-1202"></script>
+<script defer src="assets/xlsx.full.min.js?v=20261226-1206"></script>
+<script src="assets/core-state.js?v=20261226-1206"></script>
+<script src="assets/tasks-render.js?v=20261226-1206"></script>
+<script src="assets/npc-stories.js?v=20261226-1206"></script>
+<script src="assets/calendar.js?v=20261226-1206"></script>
+<script src="assets/clarity.js?v=20261226-1206"></script>
+<script src="assets/interaction.js?v=20261226-1206"></script>
+<script src="assets/settings.js?v=20261226-1206"></script>
+<script src="assets/hierarchy.js?v=20261226-1206"></script>
+<script src="assets/lightweight.js?v=20261226-1206"></script>
+<script src="assets/refinement.js?v=20261226-1206"></script>
+<script src="assets/goals.js?v=20261226-1206"></script>
+<script src="assets/exploration.js?v=20261226-1206"></script>
+<script src="assets/systems.js?v=20261226-1206"></script>
+<script src="assets/time-memory.js?v=20261226-1206"></script>
+<script src="assets/guest-letters.js?v=20261226-1206"></script>
+<script src="assets/energy-care.js?v=20261226-1206"></script>
 </body>
 </html>
