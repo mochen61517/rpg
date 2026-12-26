@@ -2119,7 +2119,46 @@ function addDecadeYear(){
   const f=document.getElementById('decAddForm'); if(f) f.style.display='none';
   save(); renderLongterm();
 }
+// v7.0.5 年度主线顶部：当年时间进度 + 今年主线/支线汇总
+function yearTimeProgress(){
+  const now=new Date(), y=now.getFullYear();
+  const start=new Date(y,0,1), next=new Date(y+1,0,1);
+  const total=Math.round((next-start)/86400000);
+  const passed=Math.min(total,Math.max(1,Math.round((now-start)/86400000)+1));
+  const left=Math.max(0,total-passed);
+  const pct=Math.min(100,Math.max(0,Math.round(passed/total*100)));
+  return {y:y,total:total,passed:passed,left:left,pct:pct};
+}
+function renderYearTimeBar(){
+  const el=document.getElementById('yearTimeBar'); if(!el) return;
+  const p=yearTimeProgress();
+  const src=(Array.isArray(S.decadePlan)&&S.decadePlan.length)?S.decadePlan:DECADE_PLAN;
+  const cur=src.find(x=>Number(x.y)===p.y);
+  const subs=(cur&&Array.isArray(cur.sub))?cur.sub:[];
+  const ys=Array.isArray(S.year)?S.year:[];
+  const goalDone=ys.filter(g=>typeof planGoalDone==='function'&&planGoalDone(g,'year')).length;
+  const subTasks=ys.reduce((n,g)=>n+(typeof planTasks==='function'?planTasks(g,'year').length:0),0);
+  const subTaskDone=ys.reduce((n,g)=>n+(typeof planTasks==='function'?planTasks(g,'year').filter(planTaskDone).length:0),0);
+  const subHtml=subs.length
+    ? '<div class="ytb-subs">'+subs.map(s=>'<div class="ytb-sub"><i></i>'+escHtml(s)+'</div>').join('')+'</div>'
+    : '<span class="ytb-none">暂无支线，可在「10年大运」里给 '+p.y+' 年补充</span>';
+  el.innerHTML='<section class="ytb">'
+    +'<div class="ytb-head"><h2 class="ytb-y">🎯 '+p.y+' 年 · 时间进度</h2><span class="ytb-date">今天 '+fmtMD(todayStr())+'</span></div>'
+    +'<div class="ytb-bar"><i style="width:'+p.pct+'%"></i></div>'
+    +'<div class="ytb-stats">'
+      +'<div class="ytb-cell"><b>'+p.passed+' 天</b><span>今年已过</span></div>'
+      +'<div class="ytb-cell"><b>'+p.left+' 天</b><span>今年剩余</span></div>'
+      +'<div class="ytb-cell"><b>'+p.pct+'%</b><span>已过</span></div>'
+    +'</div>'
+    +'<div class="ytb-summary">'
+      +'<div class="ytb-sum-line"><span class="ytb-tag">今年主线</span><span class="ytb-txt">'+(cur&&cur.t?escHtml(cur.t):'<span class="ytb-none">尚未设定年度主线</span>')+'</span></div>'
+      +'<div class="ytb-sum-line"><span class="ytb-tag">支线汇总</span><span class="ytb-txt">'+(subs.length?'共 '+subs.length+' 条':'')+subHtml+'</span></div>'
+      +'<div class="ytb-sum-line"><span class="ytb-tag">年度目标</span><span class="ytb-txt">'+goalDone+' / '+ys.length+' 条已完成 · 拆解步骤 '+subTaskDone+' / '+subTasks+'</span></div>'
+    +'</div>'
+    +'</section>';
+}
 function renderLongterm(){
+  try{ renderYearTimeBar(); }catch(e){ console.warn('yearTimeBar',e); }
   const dpEl=document.getElementById('decadePlan');
   if(dpEl){
     const curY=new Date().getFullYear();

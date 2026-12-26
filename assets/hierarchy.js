@@ -175,12 +175,10 @@ function renderTrackOverview(){
   const host=document.getElementById('longPracticeBox');if(!host)return;
   // v7.0.2 分组与名称一律走可编辑配置，保证与「今日行动 · 时间投入」完全同步
   const keys=(typeof liveTrackKeys==='function')?liveTrackKeys():Object.keys(LIFE_TRACKS).filter(k=>!LIFE_TRACKS[k].paused);
-  const chosen=(S.growthFocus||[]).filter(k=>keys.includes(k));
   const groups=(typeof trackRenderGroups==='function')?trackRenderGroups():[];
   const data=k=>{const t=LIFE_TRACKS[k],total=getLifeBaseMin(k)+practiceNewMinutes(k),stage=trackStage(total,t.realms);return {t:t,total:total,stage:stage};};
   const badges=tkBadges(keys,data);
   const active=groups.some(g=>g.id===S.compoundGroup)?S.compoundGroup:((groups[0]||{}).id||'health');
-  const preferences=keys.map(k=>'<label><input type="checkbox" '+(chosen.includes(k)?'checked':'')+' onchange="setGrowthFocus(\''+k+'\',this.checked)">'+escHtml(trackName(k))+'</label>').join('');
   const card=k=>{
     const d=data(k),bs=badges[k]||[],pick=TK_BADGE_ORDER.find(x=>bs.indexOf(x)>=0);
     return '<article class="tk-card'+(pick?' tk-loved':'')+'">'
@@ -196,7 +194,7 @@ function renderTrackOverview(){
   const panes=groups.map((G,i)=>{
     const gid=G.id;
     const members=(G.keys||[]).filter(k=>keys.indexOf(k)>=0)
-      .sort((a,b)=>Number(chosen.includes(b))-Number(chosen.includes(a))||data(b).total-data(a).total);
+      .sort((a,b)=>data(b).total-data(a).total);
     return '<section class="tk-pane '+trackGroupAClass(gid,i)+'" data-tk="'+escHtml(gid)+'"'+(gid===active?'':' style="display:none"')+'>'
       +'<div class="tk-pane-head"><span class="tk-pane-ic">'+G.ic+'</span><h3 class="tk-pane-n">'+escHtml(G.n)+'</h3>'
         +(G.wx?'<span class="tk-pane-wx">'+escHtml(G.wx)+'</span>':'')
@@ -208,7 +206,7 @@ function renderTrackOverview(){
     const gid=G.id;
     return '<button class="tk-tab '+trackGroupAClass(gid,i)+(gid===active?' on':'')+'" data-tk="'+escHtml(gid)+'" onclick="switchTrackGroup(\''+gid+'\')">'+G.ic+' '+escHtml(G.n)+'</button>';
   }).join('');
-  host.innerHTML='<div class="track-overview-head"><h2>长期复利轨道</h2>'+clarityFold('track-settings','选择重点', '<div class="track-picks">'+preferences+'</div><p class="hint">最多两个；选中的方向会在所在分组里排到前面。</p>')+'<button class="text-action tcfg-open" onclick="toggleTrackCfgEdit()">✏️ 编辑分组与轨道</button></div>'
+  host.innerHTML='<div class="track-overview-head"><h2>长期复利轨道</h2><button class="text-action tcfg-open" onclick="toggleTrackCfgEdit()">✏️ 编辑分组与轨道</button></div>'
     +(window._trackCfgEdit&&typeof trackCfgForm==='function'?trackCfgForm():'')
     +'<div class="tk-tabs" id="tkTabs">'+tabs+'</div>'
     +'<div class="tk-panes">'+panes+'</div>';
