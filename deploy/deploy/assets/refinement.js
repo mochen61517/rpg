@@ -1,26 +1,19 @@
 /* Everyday actions and their archives share the existing save format. */
-let memoryEntryKind='fragment';
-function selectMemoryEntry(kind){
-  memoryEntryKind=kind;
-  if(typeof switchTimeMemoryTab==='function') switchTimeMemoryTab(kind==='letter'?'capsule':'fragments',false);
-}
 function setupMemoryEntry(){
   const slot=document.getElementById('tmEditorSlot');if(!slot)return;
-  const pane=slot;
   let editor=document.getElementById('memoryEntry');
   if(!editor){
     editor=document.createElement('section');editor.id='memoryEntry';editor.className='panel memory-entry';
-    editor.innerHTML='<div class="memory-entry-head"><h2>留下一笔</h2><label>记录种类 <select id="memoryEntryKind" onchange="selectMemoryEntry(this.value)"><option value="fragment">今日碎片记录</option><option value="useful">今日有用感记录</option><option value="letter">写给未来的信</option></select></label></div><div data-memory-form="fragment"></div><div data-memory-form="useful" hidden></div><div data-memory-form="letter" hidden></div>';
+    editor.innerHTML='<div class="memory-entry-head"><h2>✉️ 写给未来的自己 <span class="tip" data-tip="写一封信给未来的自己，选好开启时间封存；到那天会在下方「可开启」里出现。每次封存 +'+FUTURE_LETTER_XP+' XP。">ⓘ</span></h2></div><div data-memory-form="letter"></div>';
   }
-  pane.prepend(editor);
-  [['#lifeBlendBox .lc-memory-input','fragment'],['#capsuleBox .cap-future','letter'],['#usefulLogBox .useful-compose','useful']].forEach(([selector,kind])=>{
-    const form=document.querySelector(selector);if(form){
-      const slot=editor.querySelector('[data-memory-form="'+kind+'"]');
-      const drafts=Array.from(slot.querySelectorAll('input:not([type=file]),textarea,select')).filter(e=>e.id).map(e=>({id:e.id,value:e.value}));
-      slot.replaceChildren(form);
-      drafts.forEach(d=>{const field=Array.from(slot.querySelectorAll('[id]')).find(e=>e.id===d.id);if(field)field.value=d.value;});
-    }
-  });
+  slot.prepend(editor);
+  const form=document.querySelector('#capsuleBox .cap-future');
+  if(form){
+    const holder=editor.querySelector('[data-memory-form="letter"]');
+    const drafts=Array.from(holder.querySelectorAll('input:not([type=file]),textarea,select')).filter(e=>e.id).map(e=>({id:e.id,value:e.value}));
+    holder.replaceChildren(form);
+    drafts.forEach(d=>{const field=Array.from(holder.querySelectorAll('[id]')).find(e=>e.id===d.id);if(field)field.value=d.value;});
+  }
   const useful=document.querySelector('#jpFragments .lc-useful');
   if(useful){useful.id='usefulArchive';const fp=document.getElementById('tm-fragments-pane');if(fp)fp.append(useful);useful.classList.add('clarity-fold-host');useful.querySelector('summary').textContent='今日有用感 · 查看记录';}
   clarityWrap(document.getElementById('jpFragments'),'今日碎片 · 查看记录','jpFragments');

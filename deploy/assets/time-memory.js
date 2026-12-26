@@ -457,8 +457,6 @@ function switchTimeMemoryTab(tab,adjustEditor=true,persist=true){
   const frag=document.getElementById('tm-fragments-pane'); if(frag)frag.style.display='none';
   const editor=document.getElementById('memoryEntry');
   if(editor) editor.hidden=(tab!=='capsule');
-  const select=document.getElementById('memoryEntryKind'); if(select)select.value=memoryEntryKind;
-  document.querySelectorAll('[data-memory-form]').forEach(n=>n.hidden=n.dataset.memoryForm!==memoryEntryKind);
   if(tab==='diary'){ try{ autoGrowDiaryBoxes(); }catch(_){} }
   if(persist)save();
 }
