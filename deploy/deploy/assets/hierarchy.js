@@ -221,11 +221,56 @@ function renderTrackOverview(){
     const gid=G.id;
     return '<button class="tk-tab '+trackGroupAClass(gid,i)+(gid===active?' on':'')+'" data-tk="'+escHtml(gid)+'" onclick="switchTrackGroup(\''+gid+'\')">'+G.ic+' '+escHtml(G.n)+'</button>';
   }).join('');
-  host.innerHTML='<div class="track-overview-head"><h2>长期复利轨道</h2><button class="text-action tcfg-open" onclick="toggleTrackCfgEdit()">✏️ 编辑分组与轨道</button></div>'
+  host.innerHTML='<div class="track-overview-head"><button class="text-action tcfg-open" style="margin-left:auto" onclick="toggleTrackCfgEdit()">✏️ 编辑分组与轨道</button></div>'
+    +lifeThesisHtml()
     +(window._trackCfgEdit&&typeof trackCfgForm==='function'?trackCfgForm():'')
     +'<div class="tk-tabs" id="tkTabs">'+tabs+'</div>'
     +'<div class="tk-panes">'+panes+'</div>';
   if(typeof renderExplorationOverview==='function')renderExplorationOverview();
+}
+// v7.1.9 长期复利轨道顶部可编辑色块：人生主线 + 兴趣爱好（色块内不再重复「长期复利轨道」小标题）
+function lifeThesisHtml(){
+  const th=(S.lifeThesis||{});
+  const main=(th.main||'').trim(), hobbies=(th.hobbies||'').trim();
+  return '<div class="lt-thesis" id="lifeThesisBox">'
+    +'<button class="text-action lt-thesis-edit" onclick="openLifeThesisModal()">✏️ 编辑</button>'
+    +'<div class="lt-thesis-row"><span class="lt-thesis-k">人生主线</span><span class="lt-thesis-v">'+(main?escHtml(main):'<span class="hint">点右上角编辑，写下你的人生主线</span>')+'</span></div>'
+    +'<div class="lt-thesis-row"><span class="lt-thesis-k">兴趣爱好</span><span class="lt-thesis-v">'+(hobbies?escHtml(hobbies):'<span class="hint">点右上角编辑，写下你的兴趣爱好</span>')+'</span></div>'
+    +'</div>';
+}
+function ensureLifeThesisModal(){
+  let m=document.getElementById('lifeThesisModal');
+  if(!m){
+    m=document.createElement('div');m.id='lifeThesisModal';m.className='modal-mask';m.style.display='none';
+    m.innerHTML='<div class="modal" style="width:min(500px,94vw)"><div class="modal-x" onclick="hideModal(\'lifeThesisModal\')">×</div><div class="modal-body" id="lifeThesisModalBody"></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click',function(e){if(e.target===m)hideModal('lifeThesisModal');});
+  }
+  return m;
+}
+function openLifeThesisModal(){
+  const th=(S.lifeThesis||{});
+  const html='<div class="jq-modal">'
+    +'<div class="modal-h" style="margin-bottom:4px">🎯 编辑人生主线与兴趣爱好</div>'
+    +'<div class="modal-sub">这两行会显示在「长期复利轨道」顶部，随时可改。</div>'
+    +'<div class="lt-thesis-fields">'
+    +'<label>人生主线<textarea id="ltMain" rows="2" maxlength="200" placeholder="如：体制内主业+内容创作副业+康复副业+理财">'+escHtml(th.main||'')+'</textarea></label>'
+    +'<label>兴趣爱好<textarea id="ltHobbies" rows="2" maxlength="200" placeholder="如：羽毛球/唱歌/钢琴/法律">'+escHtml(th.hobbies||'')+'</textarea></label>'
+    +'</div>'
+    +'<div class="modal-actions" style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">'
+    +'<button class="btn sm ghost" onclick="hideModal(\'lifeThesisModal\')">取消</button>'
+    +'<button class="btn sm primary" onclick="saveLifeThesis()">保存</button>'
+    +'</div></div>';
+  ensureLifeThesisModal();showModal('lifeThesisModal',html);
+}
+function saveLifeThesis(){
+  const main=((document.getElementById('ltMain')||{}).value||'').trim();
+  const hobbies=((document.getElementById('ltHobbies')||{}).value||'').trim();
+  if(!S.lifeThesis||typeof S.lifeThesis!=='object')S.lifeThesis={};
+  S.lifeThesis.main=main; S.lifeThesis.hobbies=hobbies;
+  hideModal('lifeThesisModal');save();
+  if(typeof renderTrackOverview==='function')renderTrackOverview();
+  try{celebrateTask('🎯 人生主线已更新');}catch(_){}
 }
 // v6.13.1 仪表盘「本周复利投入」：直接复用长期复利轨道的周时长口径，点击进长期复利轨道。
 function renderDashTrackWeek(){

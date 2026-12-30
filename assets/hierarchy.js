@@ -221,7 +221,7 @@ function renderTrackOverview(){
     const gid=G.id;
     return '<button class="tk-tab '+trackGroupAClass(gid,i)+(gid===active?' on':'')+'" data-tk="'+escHtml(gid)+'" onclick="switchTrackGroup(\''+gid+'\')">'+G.ic+' '+escHtml(G.n)+'</button>';
   }).join('');
-  host.innerHTML='<div class="track-overview-head"><h2>长期复利轨道</h2><button class="text-action tcfg-open" onclick="toggleTrackCfgEdit()">✏️ 编辑分组与轨道</button></div>'
+  host.innerHTML='<div class="track-overview-head"><button class="text-action tcfg-open" style="margin-left:auto" onclick="toggleTrackCfgEdit()">✏️ 编辑分组与轨道</button></div>'
     +lifeThesisHtml()
     +(window._trackCfgEdit&&typeof trackCfgForm==='function'?trackCfgForm():'')
     +'<div class="tk-tabs" id="tkTabs">'+tabs+'</div>'
