@@ -732,6 +732,7 @@ function defaultState(){
     futureLetters:[],
     decadePlan: defaultDecadePlan(),  // v6.28.0 十年大运：可编辑的年度主线 + 支线
     trackConfig: defaultTrackConfig(), // v7.0.2 时间投入 / 长期复利轨道共用的可编辑分组与名称
+    lifeThesis: {main:'体制内主业+内容创作副业+康复副业+理财', hobbies:'羽毛球/唱歌/钢琴/法律'}, // v7.1.9 长期复利轨道顶部可编辑色块
     checklists: defaultChecklists(),   // v7.0.3 今日行动·任务清单（日/周 checklist）
     supps: defaultSupps(),
     // 固定周常不再自动生成：周任务 = 随机周游（江湖掉落）+ 手动周目标（你明确要做的）。
@@ -889,6 +890,11 @@ function makeSingYear(){
 }
 
 function migrate(){
+  // v7.1.9 长期复利轨道顶部人生主线/兴趣爱好色块：旧存档补默认，允许编辑
+  if(!S.lifeThesis||typeof S.lifeThesis!=='object'||Array.isArray(S.lifeThesis))
+    S.lifeThesis={main:'体制内主业+内容创作副业+康复副业+理财',hobbies:'羽毛球/唱歌/钢琴/法律'};
+  if(typeof S.lifeThesis.main!=='string') S.lifeThesis.main='';
+  if(typeof S.lifeThesis.hobbies!=='string') S.lifeThesis.hobbies='';
   // v6.14.0 故人来信：旧存档补空结构（用 ensureGuestLetters 兜底，这里只做浅层防崩）
   if(!S.guestLetters||typeof S.guestLetters!=='object'||Array.isArray(S.guestLetters))
     S.guestLetters={day:{date:'',id:'',status:''},week:{date:'',id:'',status:''},blocked:[],history:[],seenFeedback:{}};
