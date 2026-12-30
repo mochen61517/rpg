@@ -1224,6 +1224,25 @@ function clScopeStats(scope,cfg){
     start:r.start,end:r.end};
 }
 let _clEditScope=null;
+let _clStatOpen={daily:false,weekly:false};
+// 单个条目在固定时期内累计坚持的周期数（日=天 / 周=周），放在指标卡与清单之间的可折叠色块
+function clItemStatsHtml(scope,cfg){
+  const r=clPeriods(scope,cfg), today=todayStr(), cur=clPeriodKey(scope,today);
+  const elapsed=r.keys.filter(function(k){return k<=cur;});
+  const total=elapsed.length, u=clUnit(scope);
+  const rows=cfg.items.map(function(it){
+    let c=0;
+    elapsed.forEach(function(k){ if((cfg.done[k]||[]).indexOf(it.id)>=0) c++; });
+    const pct=total?Math.round(c/total*100):0;
+    return '<div class="cl-stat-row"><span class="cl-stat-name">'+escHtml(it.t)+'</span>'
+      +'<span class="cl-stat-bar"><i style="width:'+pct+'%"></i></span>'
+      +'<span class="cl-stat-v">'+c+' '+u+'</span></div>';
+  }).join('');
+  const open=!!(_clStatOpen&&_clStatOpen[scope]);
+  return '<details class="cl-stat"'+(open?' open':'')+' ontoggle="_clStatOpen[\''+scope+'\']=this.open">'
+    +'<summary>各单项累计坚持 <span class="cl-stat-sum">（'+total+' '+u+' 内 · <span class="cl-stat-o">点击展开</span><span class="cl-stat-c">点击收起</span>）</span></summary>'
+    +'<div class="cl-stat-body">'+(rows||'<div class="hint">还没有固定条目，点右上角「⚙ 编辑」添加。</div>')+'</div></details>';
+}
 function clRow(scope,it,curDone){
   const done=curDone.indexOf(it.id)>=0;
   return '<div class="cl-item'+(done?' done':'')+'">'
@@ -1255,9 +1274,13 @@ function clScopeHtml(scope,title,desc,tip){
   const cfg=checklistsCfg()[scope], st=clScopeStats(scope,cfg), u=clUnit(scope);
   // v7.1.5 补打：有「记录于」日期时，清单行展示/勾选的是那一天的周期（周清单取那周周一）
   const viewD=REC_DATE||todayStr();
-  const viewIds=cfg.done[clPeriodKey(scope,viewD)]||[];
+  const viewKey=clPeriodKey(scope,viewD);
+  const viewIds=cfg.done[viewKey]||[];
+  // 完成率按「当天 / 当周」算，与下方清单行展示的周期保持一致（补打时即补打那一天/那一周）
+  const viewDone=clCycleDone(cfg,scope,viewKey);
+  const viewRate=st.nItems?Math.round(viewDone/st.nItems*100):0;
   const summary='<div class="cl-summary">'
-    +'<div class="cl-sum"><div class="cl-sum-n">'+st.totalDone+' / '+st.totalShould+'</div><div class="cl-sum-l">已完成</div><div class="cl-sum-s">完成率 '+st.pct+'%</div></div>'
+    +'<div class="cl-sum"><div class="cl-sum-n">'+viewDone+' / '+st.nItems+'</div><div class="cl-sum-l">'+(scope==='daily'?'当天完成':'当周完成')+'</div><div class="cl-sum-s">完成率 '+viewRate+'%</div></div>'
     +'<div class="cl-sum"><div class="cl-sum-n">'+st.streak+' '+u+'</div><div class="cl-sum-l">连续达标</div><div class="cl-sum-s">'+(st.nItems?'全项完成':'先添加条目')+'</div></div>'
     +'<div class="cl-sum"><div class="cl-sum-n">'+st.active+' '+u+'</div><div class="cl-sum-l">累计坚持</div><div class="cl-sum-s">全达标 '+st.full+' '+u+'</div></div>'
     +'<div class="cl-sum"><div class="cl-sum-n">'+(st.total?st.left+' '+u:'—')+'</div><div class="cl-sum-l">还剩</div><div class="cl-sum-s">'+fmtMD(st.start)+'–'+fmtMD(st.end)+'</div></div>'
@@ -1272,6 +1295,7 @@ function clScopeHtml(scope,title,desc,tip){
     +'<span class="cl-g-desc">'+desc+' · '+fmtMD(st.start)+'–'+fmtMD(st.end)+'（'+st.total+' '+u+'）</span>'
     +editBtn+'</div>'
     +( _clEditScope===scope?clEditHtml(scope):(summary
+      +clItemStatsHtml(scope,cfg)
       +'<div class="cl-list">'+(list||'<div class="hint">还没有固定条目，点右上角「⚙ 编辑」添加。</div>')+'</div>'
       +'<div class="cl-foot-hint">'+backfill+(scope==='daily'?'这段时期内每天对照同一份清单打勾，次日重置':
         '这段时期内每周对照同一份清单打勾，次周重置')+'；完成划斜线并沉底 · 纯打卡，不记时间、不算经验</div>'))

@@ -148,6 +148,22 @@ html[data-theme="dark"] .tk-card{background:var(--panel);border-color:var(--line
 .cl-sum-n{font-size:19px;font-weight:700;color:var(--cl-accent);line-height:1.25;font-variant-numeric:tabular-nums}
 .cl-sum-l{font-size:12px;font-weight:650;color:var(--t-sub);margin-top:2px}
 .cl-sum-s{font-size:11px;color:var(--t-note);margin-top:2px}
+/* 各单项累计坚持（默认折叠色块，放在指标卡与清单之间） */
+.cl-stat{margin-bottom:var(--sp-row);border:1px solid rgba(var(--cl-accent-rgb),.26);border-radius:10px;background:rgba(var(--cl-accent-rgb),.08)}
+.cl-stat>summary{cursor:pointer;padding:8px 11px;font-size:12px;font-weight:650;color:var(--cl-accent);list-style:none;display:flex;align-items:center;gap:6px;user-select:none}
+.cl-stat>summary::-webkit-details-marker{display:none}
+.cl-stat>summary:before{content:'▸';font-size:11px;transition:transform .16s}
+.cl-stat[open]>summary:before{transform:rotate(90deg)}
+.cl-stat-sum{font-weight:400;color:var(--t-note)}
+.cl-stat-c{display:none}
+.cl-stat[open] .cl-stat-o{display:none}
+.cl-stat[open] .cl-stat-c{display:inline}
+.cl-stat-body{padding:0 11px 10px}
+.cl-stat-row{display:flex;align-items:center;gap:var(--sp-row);padding:6px 0;border-top:1px dashed rgba(var(--cl-accent-rgb),.20)}
+.cl-stat-name{flex:1;min-width:0;font-size:12.5px;color:var(--t-body);overflow-wrap:anywhere}
+.cl-stat-bar{flex:0 0 64px;height:6px;border-radius:6px;background:rgba(var(--cl-accent-rgb),.18);overflow:hidden}
+.cl-stat-bar i{display:block;height:100%;border-radius:6px;background:var(--cl-accent)}
+.cl-stat-v{flex:0 0 46px;text-align:right;font-size:12px;font-weight:650;color:var(--cl-accent);font-variant-numeric:tabular-nums}
 .cl-list{display:flex;flex-direction:column;gap:6px}
 .cl-item{display:flex;align-items:center;gap:var(--sp-row);padding:8px 10px;border:1px solid rgba(var(--cl-accent-rgb),.20);border-left:3px solid var(--cl-accent);border-radius:9px;background:var(--panel);transition:.16s}
 .cl-item:hover{border-color:var(--c-btn);border-left-color:var(--c-btn)}
