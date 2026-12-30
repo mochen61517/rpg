@@ -36,7 +36,7 @@ function updateRecordNotice(){
   if(!bar){bar=document.createElement('div');bar.id='uxRecordNotice';bar.className='ux-record-notice';document.querySelector('.content').prepend(bar);}
   const active=REC_DATE&&REC_DATE!==todayStr();
   bar.hidden=!active;
-  if(active)bar.innerHTML='<strong>正在补录 '+escHtml(REC_DATE)+'</strong><span>练习与习惯记录将保存到这个日期；日历安排使用任务自己的日期。</span><button class="btn ghost" onclick="setRecDate(\'\')">返回今天</button>';
+  if(active)bar.innerHTML='<strong>正在补录 '+escHtml(REC_DATE)+'</strong><span>任务清单打勾、练习与习惯记录将保存到这个日期；日历安排使用任务自己的日期。</span><button class="btn ghost" onclick="setRecDate(\'\')">返回今天</button>';
 }
 function startInlineRename(anchor,value,onSave){
   if(!anchor||anchor.closest('.ux-inline-editor'))return;

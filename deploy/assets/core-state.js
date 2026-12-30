@@ -137,7 +137,7 @@ const TRACK_GROUPS = {
      weekly: { start:'YYYY-MM-DD', span:Number(持续周数), items:[{id,t}], done:{ 'YYYY-MM-DD(周一)':[itemId,...] } }
    }
    日清单 done key = 当天日期；周清单 done key = 所在周的周一日期（clMondayOf()）。
-   与「时间投入 / 生活习惯」的补录日期无关：清单按自然日/自然周打卡，避免口径混乱。 */
+   v7.1.5 起支持补打：打勾记到「记录于」日期（REC_DATE，与时间投入/生活习惯共用），周清单记到该日期所在周的周一。 */
 function defaultChecklists(){
   const t=todayStr();
   return {

@@ -384,7 +384,7 @@ function syncRecDateUI(){
   const d = REC_DATE || todayStr();
   document.querySelectorAll('.recinput').forEach(function(inp){ inp.value = d; });
   const hint = REC_DATE
-    ? ('正在补录 '+fmtMD(REC_DATE)+'：勾选的小习惯、补剂与练习都会记到这一天。补完点「今天」切回。')
+    ? ('正在补录 '+fmtMD(REC_DATE)+'：任务清单打勾、小习惯、补剂与练习都会记到这一天。补完点「今天」切回。')
     : '';
   document.querySelectorAll('.rechint').forEach(function(el){ el.textContent = hint; });
   const badge=document.getElementById('habitRecBadge');
@@ -1253,31 +1253,42 @@ function clEditHtml(scope){
 }
 function clScopeHtml(scope,title,desc,tip){
   const cfg=checklistsCfg()[scope], st=clScopeStats(scope,cfg), u=clUnit(scope);
+  // v7.1.5 补打：有「记录于」日期时，清单行展示/勾选的是那一天的周期（周清单取那周周一）
+  const viewD=REC_DATE||todayStr();
+  const viewIds=cfg.done[clPeriodKey(scope,viewD)]||[];
   const summary='<div class="cl-summary">'
     +'<div class="cl-sum"><div class="cl-sum-n">'+st.totalDone+' / '+st.totalShould+'</div><div class="cl-sum-l">已完成</div><div class="cl-sum-s">完成率 '+st.pct+'%</div></div>'
     +'<div class="cl-sum"><div class="cl-sum-n">'+st.streak+' '+u+'</div><div class="cl-sum-l">连续达标</div><div class="cl-sum-s">'+(st.nItems?'全项完成':'先添加条目')+'</div></div>'
     +'<div class="cl-sum"><div class="cl-sum-n">'+st.active+' '+u+'</div><div class="cl-sum-l">累计坚持</div><div class="cl-sum-s">全达标 '+st.full+' '+u+'</div></div>'
     +'<div class="cl-sum"><div class="cl-sum-n">'+(st.total?st.left+' '+u:'—')+'</div><div class="cl-sum-l">还剩</div><div class="cl-sum-s">'+fmtMD(st.start)+'–'+fmtMD(st.end)+'</div></div>'
     +'</div>';
-  const active=cfg.items.filter(function(it){return st.curIds.indexOf(it.id)<0;});
-  const done=cfg.items.filter(function(it){return st.curIds.indexOf(it.id)>=0;});
-  const list=active.map(function(it){return clRow(scope,it,st.curIds);}).join('')
-    +done.map(function(it){return clRow(scope,it,st.curIds);}).join('');
+  const active=cfg.items.filter(function(it){return viewIds.indexOf(it.id)<0;});
+  const done=cfg.items.filter(function(it){return viewIds.indexOf(it.id)>=0;});
+  const list=active.map(function(it){return clRow(scope,it,viewIds);}).join('')
+    +done.map(function(it){return clRow(scope,it,viewIds);}).join('');
   const editBtn='<button type="button" class="btn ghost xs cl-edit-btn" onclick="openChecklistEdit(\''+scope+'\')">'+( _clEditScope===scope?'收起':'⚙ 编辑')+'</button>';
+  const backfill=REC_DATE?('正在补打 '+fmtMD(REC_DATE)+(scope==='weekly'?'（记到 '+fmtMD(clMondayOf(REC_DATE))+' 那周）':'')+' · '):'';
   return '<div class="cl-blk cl-blk-'+scope+'"><div class="cl-g-head"><h3>'+title+(tip?' <span class="tip" data-tip="'+tip+'">ⓘ</span>':'')+'</h3>'
     +'<span class="cl-g-desc">'+desc+' · '+fmtMD(st.start)+'–'+fmtMD(st.end)+'（'+st.total+' '+u+'）</span>'
     +editBtn+'</div>'
     +( _clEditScope===scope?clEditHtml(scope):(summary
       +'<div class="cl-list">'+(list||'<div class="hint">还没有固定条目，点右上角「⚙ 编辑」添加。</div>')+'</div>'
-      +'<div class="cl-foot-hint">'+(scope==='daily'?'这段时期内每天对照同一份清单打勾，次日重置':
+      +'<div class="cl-foot-hint">'+backfill+(scope==='daily'?'这段时期内每天对照同一份清单打勾，次日重置':
         '这段时期内每周对照同一份清单打勾，次周重置')+'；完成划斜线并沉底 · 纯打卡，不记时间、不算经验</div>'))
     +'</div>';
 }
 function renderChecklists(){
   const host=document.getElementById('checklistRoot'); if(!host) return;
-  const tip='一段固定时期内每天/每周对照同一份固定清单打勾；纯打卡，不记时间、不算经验（经验在「待办任务」记）';
-  host.innerHTML=clScopeHtml('daily','📅 每日任务','每天必须完成',tip)
-    +clScopeHtml('weekly','🗓️ 每周任务','每周完成一次',tip);
+  const tip='一段固定时期内每天/每周对照同一份固定清单打勾；纯打卡，不记时间、不算经验（经验在「待办任务」记）。点「记录于」可切到过去的日期补打。';
+  // v7.1.5 补打：与「时间投入 / 生活习惯」共用同一个「记录于」日期
+  const recBar='<div class="tm-recbar cl-recbar">'
+    +'<span class="reclabel">记录于</span>'
+    +'<input id="recDateChecklist" type="date" class="recinput" value="'+escHtml(REC_DATE||todayStr())+'" onchange="setRecDate(this.value)">'
+    +'<button class="btn ghost xs" onclick="setRecDate(\'\')">今天</button>'
+    +'<span class="rechint" id="recHintChecklist">'+(REC_DATE?'正在补打 '+fmtMD(REC_DATE)+'：打勾会记到这一天（周清单记到所在周）。补完点「今天」切回。':'')+'</span>'
+    +'</div>';
+  host.innerHTML=recBar+'<div class="cl-blks">'+clScopeHtml('daily','📅 每日任务','每天必须完成',tip)
+    +clScopeHtml('weekly','🗓️ 每周任务','每周完成一次',tip)+'</div>';
 }
 function collectChecklistDrafts(scope){
   const cfg=checklistsCfg()[scope];
@@ -1320,7 +1331,13 @@ function clDelItem(scope,itemId){
 }
 function toggleChecklist(scope,itemId){
   const cfg=checklistsCfg(), c=cfg[scope]; if(!c||!c.items.some(function(it){return it.id===itemId;})) return;
-  const k=clPeriodKey(scope,todayStr());
+  const d=REC_DATE||todayStr();
+  if(d>todayStr()){ alert('不能给未来的日期（'+d+'）打勾。'); return; }
+  const k=clPeriodKey(scope,d), r=clPeriods(scope,c);
+  if(k<r.startKey||k>r.endKey){
+    alert('「'+(scope==='weekly'?'每周任务':'每日任务')+'」的固定时期是 '+r.start+' ~ '+r.end+'，'+d+' 不在其中，打勾不会被统计。请换一个日期，或点「⚙ 编辑」调整清单时期。');
+    return;
+  }
   if(!Array.isArray(c.done[k])) c.done[k]=[];
   const i=c.done[k].indexOf(itemId);
   if(i>=0) c.done[k].splice(i,1); else c.done[k].push(itemId);
