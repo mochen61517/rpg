@@ -489,22 +489,55 @@ function ensureJieqiModal(){
   }
   return m;
 }
+function jieqiDateOf(y,q){ return y+'-'+String(q[0]).padStart(2,'0')+'-'+String(q[1]).padStart(2,'0'); }
+function jieqiYears(){
+  const nowY=new Date().getFullYear(), ys=[];
+  for(let y=nowY;y>=nowY-10;y--) ys.push(y);
+  Object.keys(S.jieqiLog||{}).forEach(function(d){
+    if(/^\d{4}-\d{2}-\d{2}$/.test(d)){ const y=+d.slice(0,4); if(y&&ys.indexOf(y)<0)ys.push(y); }
+  });
+  return ys.sort(function(a,b){return b-a;});
+}
+function buildJieqiYearOptions(selectedY){
+  return jieqiYears().map(function(y){
+    return '<option value="'+y+'"'+(y===selectedY?' selected':'')+'>'+y+'年</option>';
+  }).join('');
+}
+function buildJieqiTermOptions(y,selectedDate,extraDate){
+  let opts=(typeof JIEQI!=='undefined'?JIEQI:[]).map(function(q){
+    const ds=jieqiDateOf(y,q), rec=(S.jieqiLog||{})[ds];
+    const mark=rec&&(rec.mood||rec.text)?' '+(rec.mood||'✓'):'';
+    return '<option value="'+ds+'"'+(ds===selectedDate?' selected':'')+'>'+q[2]+' · '+q[0]+'月'+q[1]+'日'+mark+'</option>';
+  });
+  // 仅回看存档中非标准节气日的记录时补一个附加项，避免下拉混入非节气日期
+  if(extraDate&&extraDate.slice(0,4)===String(y)&&!jieqiForDate(extraDate)){
+    const rec=(S.jieqiLog||{})[extraDate]||{};
+    opts.push('<option value="'+extraDate+'" selected>补记 · '+(+extraDate.slice(5,7))+'月'+(+extraDate.slice(8,10))+'日'+(rec.name?'（'+escHtml(rec.name)+'）':'')+'</option>');
+  }
+  return opts.join('');
+}
 function openJieqiModal(dateStr){
-  const d=dateStr||todayStr();
-  const hit=jieqiForDate(d)||todayJieqi();
-  const log=(S.jieqiLog||{})[d]||{};
-  const name=log.name||(hit&&hit.name)||'';
-  const el=log.el||(hit&&hit.el)||'';
+  const explicit=!!dateStr, d=dateStr||todayStr(), y=+d.slice(0,4);
   const isJieqi=!!jieqiForDate(d);
+  let target=d;
+  if(!isJieqi&&typeof JIEQI!=='undefined'){
+    const cands=JIEQI.map(function(q){return jieqiDateOf(y,q);}).filter(function(ds){return ds<=d;});
+    target=cands.length?cands[cands.length-1]:jieqiDateOf(y,JIEQI[0]);
+  }
+  const extra=(explicit&&!isJieqi&&(S.jieqiLog||{})[d])?d:null;
+  const recKey=(S.jieqiLog||{})[target]?target:((S.jieqiLog||{})[d]?d:target);
+  const log=(S.jieqiLog||{})[recKey]||{};
+  const hit=jieqiForDate(extra||target);
+  const name=log.name||(hit&&hit.name)||'';
   const moodBtns=JIEQI_MOODS.map(x=>'<button type="button" class="jq-mood'+(log.mood===x?' on':'')+'" data-mood="'+x+'" onclick="pickJieqiMood(this)">'+x+'</button>').join('');
-  const dateOpts=buildJieqiDateOptions(d);
   const html='<div class="jq-modal">'
-    +'<div class="modal-h" style="margin-bottom:4px">🍂 '+(isJieqi?'今日节气 · ':'记录节气心情 · ')+escHtml(d.slice(0,4)+' '+(name||'选一个节气'))+'</div>'
-    +'<div class="modal-sub">'+(isJieqi?'今天是节气。留一句此刻的心情，给这一季做个记号。':'非节气日也能补记：选日期与节气，写下当天状态。')+'</div>'
+    +'<div class="modal-h" style="margin-bottom:4px">🍂 记录节气心情</div>'
+    +'<div class="modal-sub">先选年份，再选节气，给这一季留一句此刻的心情。记过的节气带 ✓ 或心情标记。</div>'
     +'<div class="jq-fields">'
-    +'<label>日期 <select id="jqDate" onchange="onJieqiDateChange()">'+dateOpts+'</select></label>'
-    +'<label>节气 <input id="jqName" value="'+escHtml(name)+'" placeholder="如：大雪" '+(isJieqi?'readonly':'')+'></label>'
+    +'<label>年份 <select id="jqYear" onchange="onJieqiYearChange()">'+buildJieqiYearOptions(y)+'</select></label>'
+    +'<label>节气 <select id="jqTerm" onchange="onJieqiTermChange()">'+buildJieqiTermOptions(y,extra||target,extra)+'</select></label>'
     +'</div>'
+    +'<input id="jqName" type="hidden" value="'+escHtml(name)+'">'
     +'<div class="jq-mood-label">今天的心情</div>'
     +'<div class="jq-moods" id="jqMoods">'+moodBtns+'</div>'
     +'<textarea id="jqText" class="jq-text" rows="4" maxlength="500" placeholder="今天身体、情绪、能量怎么样？一句话也行。">'+escHtml(log.text||'')+'</textarea>'
@@ -514,27 +547,20 @@ function openJieqiModal(dateStr){
     +'</div></div>';
   ensureJieqiModal();showModal('jieqiModal',html);
 }
-function buildJieqiDateOptions(selected){
-  const seen={};
-  const now=new Date(), yr=now.getFullYear();
-  if(typeof JIEQI!=='undefined')JIEQI.forEach(function(q){
-    const ds=yr+'-'+String(q[0]).padStart(2,'0')+'-'+String(q[1]).padStart(2,'0');
-    seen[ds]=q[2];
-  });
-  Object.keys(S.jieqiLog||{}).forEach(function(d){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&S.jieqiLog[d].name)seen[d]=S.jieqiLog[d].name;});
-  if(selected&&!/^\d{4}-\d{2}-\d{2}$/.test(selected))selected='';
-  const keys=Object.keys(seen).sort().reverse();
-  if(selected&&!keys.includes(selected))keys.push(selected);
-  const p=n=>String(n).padStart(2,'0');
-  return keys.map(function(d){
-    const q=jieqiForDate(d);
-    return '<option value="'+d+'"'+(d===selected?' selected':'')+'>'+d.slice(0,4)+'年'+(+d.slice(5,7))+'月'+(+d.slice(8,10))+'日 · '+escHtml(seen[d]||(q&&q.name)||'节气')+'</option>';
-  }).join('');
+function onJieqiYearChange(){
+  const y=+(document.getElementById('jqYear')||{}).value||new Date().getFullYear();
+  const term=document.getElementById('jqTerm'); if(!term)return;
+  const today=todayStr(); let def='';
+  if(String(y)===today.slice(0,4)){
+    const cands=(typeof JIEQI!=='undefined'?JIEQI:[]).map(function(q){return jieqiDateOf(y,q);}).filter(function(ds){return ds<=today;});
+    def=cands.length?cands[cands.length-1]:(typeof JIEQI!=='undefined'?jieqiDateOf(y,JIEQI[0]):'');
+  } else if(typeof JIEQI!=='undefined') def=jieqiDateOf(y,JIEQI[0]);
+  term.innerHTML=buildJieqiTermOptions(y,def,null);
+  onJieqiTermChange();
 }
-function onJieqiDateChange(){
-  const d=(document.getElementById('jqDate')||{}).value||'';
-  const hit=jieqiForDate(d);
-  const log=(S.jieqiLog||{})[d]||{};
+function onJieqiTermChange(){
+  const d=(document.getElementById('jqTerm')||{}).value||'';
+  const hit=jieqiForDate(d), log=(S.jieqiLog||{})[d]||{};
   const nameEl=document.getElementById('jqName'), textEl=document.getElementById('jqText');
   if(nameEl)nameEl.value=log.name||(hit&&hit.name)||'';
   if(textEl)textEl.value=log.text||'';
@@ -547,7 +573,7 @@ function pickJieqiMood(btn){
   btn.classList.add('on');
 }
 function saveJieqiLog(){
-  const d=(document.getElementById('jqDate')||{}).value||todayStr();
+  const d=(document.getElementById('jqTerm')||{}).value||todayStr();
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){alert('请先选一个日期。');return;}
   const name=((document.getElementById('jqName')||{}).value||'').trim();
   if(!name){alert('节气名不能为空。');return;}
