@@ -4331,7 +4331,9 @@ const GARDEN_SPECIES=[
   {key:'rose',name:'玫瑰',kind:'flower',bloom:'🌹'},
   {key:'tulip',name:'郁金香',kind:'flower',bloom:'🌷'}
 ];
-// 每个项目的默认栽种周期（小时）：按「约一个月规律投入」估算，可逐株在卡片上改
+// 栽种周期目标天数：按「约一个月规律投入」种出来
+const GARDEN_CYCLE_DAYS=30;
+// 近 7 天没有任何投入时的兜底周期（小时）：沿用按项目经验的默认值
 const GARDEN_CYCLE_H={
   badminton:50, strength:60, meditation:20, stretch:15,
   singing:25, piano:35, reading:25, ai:40, career:50, travel:30
@@ -4464,13 +4466,20 @@ function gardenProjMinutes(proj, from, to){
   (S.lifeCompound&&S.lifeCompound.logs||[]).forEach(function(x){ if(x.key===proj && x.d>=from && x.d<=to) m+=(+x.min||0); });
   return m;
 }
+// 按该项目近 7 天日均投入估算「约一个月种出来」所需周期（小时）
+// 日均分钟 = 近 7 天投入 / 7；周期 = 日均 × GARDEN_CYCLE_DAYS 天（羽毛球每天 1h→30h，唱歌每天 0.5h→15h）
+function gardenCycleHours(proj){
+  const to=todayStr(), avg=gardenProjMinutes(proj, shiftDate(to,-6), to)/7;
+  if(avg<=0) return GARDEN_CYCLE_H[proj]||30; // 近 7 天没记录时退回经验值兜底
+  return Math.max(1, Math.round(avg*GARDEN_CYCLE_DAYS/60*10)/10);
+}
 function plantGarden(proj){
   if(!proj || !LIFE_TRACKS[proj]) return;
   if((S.garden.growing||[]).some(function(p){return p.proj===proj;})){ alert('「'+trackName(proj)+'」的灵圃里已经有一株在长了，先把它养到盛放吧。'); return; }
   if((S.garden.growing||[]).length >= (S.garden.maxGrowing||GARDEN_MAX_GROWING)){ alert('灵圃最多同时养 '+(S.garden.maxGrowing||GARDEN_MAX_GROWING)+' 株，先把现有的养到盛放吧。'); return; }
-  const ch=Math.max(1, Math.round(GARDEN_CYCLE_H[proj]||30));
+  const ch=gardenCycleHours(proj);
   const sp=GARDEN_SPECIES[Math.floor(Math.random()*GARDEN_SPECIES.length)];
-  S.garden.growing.push({id:id(), proj:proj, species:sp.key, plantedAt:todayStr(), cycleH:ch, revealed:false});
+  S.garden.growing.push({id:id(), proj:proj, species:sp.key, plantedAt:todayStr(), cycleH:ch, cycleAuto:true, revealed:false});
   addHist('🌳 灵圃新栽「'+trackName(proj)+'」一株（盲盒·'+sp.name+'）'); save(); render();
   celebrateTask('🌳 灵圃栽培 · 「'+trackName(proj)+'」落下一粒种子');
 }
@@ -4504,6 +4513,11 @@ function renderGarden(){
     html+='<div class="garden-sec-h">🌿 生长中（'+g.growing.length+'）</div><div class="garden-grid">';
     g.growing.forEach(function(p){
       const t=LIFE_TRACKS[p.proj], sp=GARDEN_SPECIES.find(function(x){return x.key===p.species;})||GARDEN_SPECIES[0];
+      // 自动周期随近 7 天投入校准（老种子也一并校正）；手动改过 cycleH 的保留
+      if(p.cycleAuto!==false){
+        const autoH=gardenCycleHours(p.proj);
+        if(Math.abs((p.cycleH||0)-autoH)>0.05){ p.cycleH=autoH; p.cycleAuto=true; save(); }
+      }
       const cycleMin=p.cycleH*60;
       const gained=gardenProjMinutes(p.proj, p.plantedAt, today);
       const frac=cycleMin>0?Math.min(1, gained/cycleMin):0;
