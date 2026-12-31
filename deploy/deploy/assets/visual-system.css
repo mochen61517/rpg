@@ -70,6 +70,19 @@ html body #suppList .supp-ic.done .supp-nm{color:var(--career);font-weight:600}
 .habit-managing #suppList .supp-del{top:9px;opacity:1}
 
 /* ===== v6.29.0 长期复利轨道：4 组分色 tab + 展开式卡片（信息层级与注释感） ===== */
+/* v7.1.9 长期复利轨道顶部「人生主线 / 兴趣爱好」可编辑色块 */
+.lt-thesis{position:relative;margin:var(--sp-block) 0 var(--sp-section);padding:12px 14px;border-radius:10px;
+  background:var(--panel2);background:color-mix(in srgb,var(--c-tab1) 8%,var(--panel));
+  border-left:3px solid var(--c-tab1);display:flex;flex-direction:column;gap:8px}
+.lt-thesis-edit{position:absolute;top:8px;right:10px;font-size:12px}
+.lt-thesis-row{display:flex;align-items:baseline;gap:8px;line-height:1.6;padding-right:64px}
+.lt-thesis-k{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--c-tab1);
+  background:color-mix(in srgb,var(--c-tab1) 14%,var(--panel));border-radius:6px;padding:2px 7px}
+.lt-thesis-v{font-size:13px;color:var(--t-body,#3d3a34);word-break:break-word}
+.lt-thesis-fields{display:flex;flex-direction:column;gap:10px}
+.lt-thesis-fields label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
+.lt-thesis-fields textarea{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--txt);font:inherit;font-size:13px;resize:vertical;line-height:1.6}
 .tk-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:var(--sp-section) 0 var(--sp-block)}
 .tk-tab{padding:5px 12px;border:1px solid rgba(var(--a-base-rgb),.45);border-radius:999px;background:rgba(var(--a-base-rgb),.08);color:var(--a-dark);font-size:12px!important;font-weight:600;line-height:1.4;cursor:pointer;transition:background .15s,box-shadow .15s}
 .tk-tab:hover{background:rgba(var(--a-base-rgb),.18)}
@@ -105,6 +118,7 @@ html[data-theme="dark"] .tk-card{background:var(--panel);border-color:var(--line
 /* ===== v7.0.2 分组 / 轨道编辑面板（两处共用，遵守「大块白 / 内部小区域彩色」） ===== */
 .tcfg-bar{display:flex;align-items:center;gap:var(--sp-row);flex-wrap:wrap;margin:var(--sp-row) 0 4px}
 .tcfg-open{white-space:nowrap;font-size:12px}
+.tk-tabs .tcfg-open{align-self:center;margin-left:4px}
 .tcfg{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:var(--sp-block);margin:var(--sp-row) 0 var(--sp-section)}
 .tcfg-h{font-size:13px;font-weight:700;color:var(--t-sub)}
 .tcfg-tip{margin:var(--sp-chip) 0 var(--sp-row)!important;line-height:1.6}
