@@ -334,7 +334,6 @@ function renderDayun(){
 function renderLiunian(){
   const el=document.getElementById('liunianBox'); if(!el) return;
   const d=dingHuoNow();
-  const sug=jieqiSuggest();
   el.innerHTML=
      '<div class="ln-hero" style="--ln-c:'+d.c+'">'
       +'<div class="ln-head">'
@@ -343,9 +342,7 @@ function renderLiunian(){
       +'</div>'
       +'<div class="ln-t">'+d.t+'</div>'
       +'<div class="ln-adv">'+d.adv+'</div>'
-     +'</div>'
-    +'<div class="ln-sh">当令宜做<span class="ln-sh-sub">点一下入随机任务库</span></div>'
-    +'<div class="ln-sug">'+sug.map(s=>'<button class="btn sm ghost" onclick="addJieqiIdea('+JSON.stringify(s.t).replace(/"/g,'&quot;')+',\''+s.x+'\')">'+s.t+'</button>').join('')+'</div>';
+     +'</div>';
 }
 let npcChatOpen=new Set();
 function npcToggleChat(qid){ if(npcChatOpen.has(qid))npcChatOpen.delete(qid); else npcChatOpen.add(qid); var el=document.getElementById('qi_'+qid); if(el)el.classList.toggle('open-chat',npcChatOpen.has(qid)); var box=el?el.querySelector('.npc-chat'):null; if(box)box.style.display=npcChatOpen.has(qid)?'block':'none'; }
@@ -2251,7 +2248,6 @@ function reorganizeDetailPages(){
   move('data','身体指标','energy');
   move('data','资产快照','ledger','每日搬砖打卡');
   move('action','羽毛球专精','growth','修行卷册');
-    move('action','任务生成器','data','补充灵感');
   move('journey','角色档案','journey','丁火流年');
   merge('journey','丁火流年','命格 · 丁火流年');
   move('journey','修为说明','growth','修行卷册');

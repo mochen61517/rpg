@@ -59,7 +59,7 @@ function setupDataSettings(){
   const panelFor=id=>document.getElementById(id)?.closest('.panel');
   const rowFor=id=>document.getElementById(id)?.closest('.row');
   const safety=panelFor('saveSafetyBox'),quiet=panelFor('quietModeBtn'),visibility=panelFor('togglePage-ledger');
-  const theme=panelFor('theme-light'),profile=panelFor('birthYear'),ideas=panelFor('ideaText'),history=panelFor('histBox');
+  const theme=panelFor('theme-light'),profile=panelFor('birthYear'),history=panelFor('histBox');
   const usage=document.getElementById('usageInsightsPanel'),push=panelFor('pushToken'),phone=panelFor('phoneUrl');
   const password=rowFor('pwdNew'),transfer=rowFor('impFile'),cloud=document.getElementById('ghOwner')?.closest('details');
   const maintenance=root.querySelector('button[onclick="resetAll()"]')?.closest('.row');
@@ -92,7 +92,6 @@ function setupDataSettings(){
   settingsItem('access','访问口令',password,'密码 登录');
   settingsItem('records','操作历史',history,'打卡 完成 撤销');
   settingsItem('records','本机使用概览',usage,'频次 次数 统计 导出');
-  settingsItem('records','灵感库存',ideas,'随机 日任务 周任务 月任务');
   // Preserve future or optional controls rather than dropping unknown settings.
   Array.from(root.children).filter(n=>n!==layout&&!n.classList.contains('phead')&&n!==oldFoot).forEach(n=>{
     settingsItem('records',n.querySelector('h2')?.textContent||'其他设置',n,'其他');
@@ -128,7 +127,7 @@ function filterSettings(){
   document.getElementById('settingsSearchStatus').textContent=q?(count?'找到 '+count+' 项设置':'没有匹配的设置，试试“存档”“主题”或“通知”。'):'';
 }
 function labelSettingsControls(){
-  const names={ghOwner:'GitHub 用户名',ghRepo:'备份仓库',ghPath:'存档文件路径',ghToken:'GitHub 访问令牌',pushToken:'pushplus 推送令牌',pwdNew:'新访问口令',birthYear:'出生年份',lifeExpect:'预期寿命',ideaText:'灵感内容',ideaType:'灵感周期',phoneUrl:'手机访问地址'};
+  const names={ghOwner:'GitHub 用户名',ghRepo:'备份仓库',ghPath:'存档文件路径',ghToken:'GitHub 访问令牌',pushToken:'pushplus 推送令牌',pwdNew:'新访问口令',birthYear:'出生年份',lifeExpect:'预期寿命',phoneUrl:'手机访问地址'};
   Object.entries(names).forEach(([id,name])=>{
     const input=document.getElementById(id);if(!input)return;
     input.setAttribute('aria-label',name);

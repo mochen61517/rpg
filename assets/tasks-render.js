@@ -229,19 +229,10 @@ function delSideQuest(kind,idv){
   setSideList(kind,list.filter(x=>x.id!==idv));
   save();render();
 }
-function addSideIdea(){
-  const t=(document.getElementById('ideaText')?.value||'').trim();
-  const type=document.getElementById('ideaType')?.value||'daily';
-  if(!t)return;
-  const xp=type==='daily'?8:(type==='weekly'?25:60);
-  S.sideBank.push({id:id(),t,cat:'灵感',type:type,xp:xp,src:'user',w:1});
-  const el=document.getElementById('ideaText'); if(el) el.value='';
-  addHist('补充灵感入库：'+t); save();render();
-}
 function drawSideQuest(kind){
   const type=kind==='daily'?'daily':(kind==='weekly'?'weekly':'monthly');
   const pool=S.sideBank.filter(b=>b.type===type && (b.w||1)>0);
-  if(!pool.length){ alert('任务库为空，先去「补充灵感」。'); return; }
+  if(!pool.length){ alert('任务库为空。'); return; }
   const tot=pool.reduce((s,b)=>s+(b.w||1),0);
   let r=Math.random()*tot, pick=pool[0];
   for(const b of pool){ r-=(b.w||1); if(r<=0){pick=b;break;} }
@@ -4948,21 +4939,4 @@ function dingHuoNow(){
   const a=WUXING_ADVICE[j.el]||WUXING_ADVICE['木'];
   return {jieqi:j.name,el:j.el,next:j.next,left:j.left,lv:a.lv,c:a.c,t:a.t,adv:a.adv};
 }
-// 流年建议任务（点一下入江湖轶事库）
-function jieqiSuggest(){
-  const el=dingHuoNow().el;
-  const M={
-    '金':[{t:'趁头脑清明，投一份想去的岗位',x:'weekly'},{t:'做一次深度复盘并写下来',x:'weekly'},{t:'加练一次力量或多球',x:'daily'}],
-    '水':[{t:'读一本一直想读的书 30 分钟',x:'daily'},{t:'练一首新曲子',x:'weekly'},{t:'泡个澡或泡脚，早睡一次',x:'daily'}],
-    '木':[{t:'约一个久未联系的人喝茶',x:'weekly'},{t:'去一个没去过的地方走走',x:'weekly'},{t:'把一个想法写成半页计划',x:'daily'}],
-    '火':[{t:'今天只做最重要的一件事，其余放过',x:'daily'},{t:'23:00 前上床',x:'daily'},{t:'安排一次按摩或头疗（注意 21 天间隔）',x:'monthly'}],
-    '土':[{t:'拉伸 15 分钟，什么都不想',x:'daily'},{t:'散步半小时，不带耳机',x:'daily'},{t:'见一个让你放松的人',x:'weekly'}],
-  };
-  return M[el]||M['木'];
-}
-function addJieqiIdea(t,type){
-  const xp=type==='daily'?8:(type==='weekly'?25:60);
-  S.sideBank.push({id:id(),t:t,cat:'流年',type:type,xp:xp,src:'user',w:1.5});
-  addHist('流年建议入库：'+t); save(); render();
-  alert('已加入江湖轶事任务库，之后会随机抽到。');
-}
+// v7.2.7 已移除「当令宜做」随机建议（原 jieqiSuggest / addJieqiIdea 空转入口）
