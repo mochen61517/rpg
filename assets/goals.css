@@ -40,3 +40,26 @@ textarea.plan-title,textarea.plan-task-title{field-sizing:content;resize:vertica
 .compact-goal-done:hover{background:rgba(47,158,120,.14)}
 .compact-goal-done.is-done{background:var(--career);border-color:var(--career)}
 @media(max-width:650px){.compact-plan-header>.compact-goal-done{order:1;margin-left:0}}
+
+/* v7.2.4 年度目标跨年归档 */
+.ya-tool{display:flex;justify-content:flex-end;margin:0 0 var(--sp-row)}
+.ya-open-btn{font-size:12px;color:var(--t-sub)}
+.ya-fold{margin-top:var(--sp-section);border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.ya-fold>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:650;color:var(--t-sub);padding:10px 14px;user-select:none;display:flex;align-items:center;gap:6px}
+.ya-fold>summary::-webkit-details-marker{display:none}
+.ya-fold>summary:before{content:'▸ ';display:inline-block;transition:transform .15s}
+.ya-fold[open]>summary:before{content:'▾ '}
+.ya-n{font-size:11px;font-weight:600;color:var(--t-note);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:1px 7px}
+.ya-body{border-top:1px solid var(--line);padding:4px 14px}
+.ya-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ya-row:last-child{border-bottom:0}
+.ya-row .ya-t{flex:1;min-width:0;color:var(--t-note);text-decoration:line-through;overflow-wrap:anywhere}
+.ya-row .ya-meta{font-size:11px;color:var(--t-note);white-space:nowrap}
+.ya-row .text-action{font-size:12px;min-height:26px;padding:2px 0}
+.ya-row .ya-del{color:var(--warn)}
+.ya-modal .ya-intro{font-size:12px;line-height:1.65;color:var(--t-note);margin:-8px 0 12px}
+.ya-opts{display:flex;flex-direction:column;gap:6px;max-height:48vh;overflow:auto}
+.ya-opt{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);cursor:pointer;font-size:13px;line-height:1.5;color:var(--t-body)}
+.ya-opt input{width:16px;height:16px;min-height:16px;margin:2px 0 0;accent-color:var(--c-tab2);flex:0 0 16px}
+.ya-opt small{display:block;font-size:11px;color:var(--t-note)}
+@media(max-width:650px){.ya-row .ya-meta{width:100%}}

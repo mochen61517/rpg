@@ -299,7 +299,7 @@ function sideListHtml(arr,kind){
 }
 function addYear(){
   const t=document.getElementById('yText').value.trim(); if(!t)return;
-  S.year.push({id:id(),t,paused:false,done:false,items:[]});
+  S.year.push({id:id(),t,paused:false,done:false,archived:false,archivedAt:'',items:[]});
   document.getElementById('yText').value=''; save();render();
 }
 // v5.51.17 基于 E:\唱歌 历史截图 OCR 得到的声乐数据（2026-07-04 / 07-25 / 08-09 三次 K歌）
@@ -334,6 +334,54 @@ function delYearQuest(i){
   if(!confirm('确定删除年度主线「'+c.t+'」？')) return;
   S.year=S.year.filter(function(_,idx){return idx!==i;});
   save();render();
+}
+/* ===== v7.2.4 跨年归档：把往年的年度主线收进归档区，不删元素以免打乱索引 ===== */
+function yearArchiveShouldCheck(c,i){
+  if(!c||c.archived) return false;
+  const yr=new Date().getFullYear();
+  if(/去年|往年/.test(c.t||'')) return true;
+  const m=(c.t||'').match(/(?:19|20)\d{2}/);
+  if(m && Number(m[0])<yr) return true;
+  try{ if(typeof yearGoalDone==='function' && yearGoalDone(c,i)) return true; }catch(e){}
+  return false;
+}
+function openYearArchiveModal(){
+  const active=S.year.map((c,i)=>({c,i})).filter(x=>!x.c.archived);
+  if(!active.length){ alert('当前没有可归档的年度目标。'); return; }
+  let m=document.getElementById('yearArchiveModal');
+  if(!m){
+    m=document.createElement('dialog');m.id='yearArchiveModal';m.className='plan-editor ya-modal';
+    document.body.appendChild(m);
+  }
+  const rows=active.map(({c,i})=>{
+    const ck=yearArchiveShouldCheck(c,i)?' checked':'';
+    const done=(typeof yearGoalDone==='function'&&yearGoalDone(c,i))?' · 已完成':'';
+    return '<label class="ya-opt"><input type="checkbox" data-i="'+i+'"'+ck+'><span>'+escHtml(c.t)+'<small>'+done+'</small></span></label>';
+  }).join('');
+  const yr=new Date().getFullYear();
+  m.innerHTML='<h2>📦 归档往年目标</h2>'
+    +'<p class="ya-intro">已勾选去年（'+(yr-1)+'）及已完成的目标。归档后不再计入 '+yr+' 年的进度，收进下方「往年归档」可随时恢复；下方输入框可添加 '+yr+' 年新目标。</p>'
+    +'<div class="ya-opts">'+rows+'</div>'
+    +'<div class="plan-editor-actions"><button type="button" class="btn ghost" onclick="document.getElementById(\'yearArchiveModal\').close()">取消</button>'
+    +'<button type="button" class="btn primary" onclick="confirmYearArchive()">归档所选</button></div>';
+  m.showModal();
+}
+function confirmYearArchive(){
+  const m=document.getElementById('yearArchiveModal');if(!m)return;
+  const picked=Array.from(m.querySelectorAll('.ya-opt input:checked')).map(e=>Number(e.dataset.i));
+  if(!picked.length){ alert('请至少勾选一条要归档的目标。'); return; }
+  const d=todayStr();
+  picked.forEach(i=>{ if(S.year[i]){ S.year[i].archived=true; S.year[i].archivedAt=d; } });
+  m.close(); save(); renderLongterm();
+}
+function restoreYearGoal(i){
+  const c=S.year[i];if(!c)return;
+  c.archived=false;c.archivedAt='';save();renderLongterm();
+}
+function purgeYearGoal(i){
+  const c=S.year[i];if(!c)return;
+  if(!confirm('彻底删除归档目标「'+c.t+'」？此操作不可恢复。'))return;
+  S.year=S.year.filter(function(_,idx){return idx!==i;});save();renderLongterm();
 }
 function editYearGoal(i,anchor){
   const c=S.year[i]; if(!c) return;
@@ -2183,7 +2231,7 @@ function renderYearTimeBar(){
   const cur=src.find(x=>Number(x.y)===p.y);
   const subs=(cur&&Array.isArray(cur.sub))?cur.sub:[];
   const ysAll=Array.isArray(S.year)?S.year:[];
-  const ys=ysAll.filter(g=>!g.paused);
+  const ys=ysAll.filter(g=>!g.paused && !g.archived);
   const goalDone=ys.filter(g=>yearGoalDone(g, ysAll.indexOf(g))).length;
   const subTasks=ys.reduce((n,g)=>n+(typeof planTasks==='function'?planTasks(g,'year').length:0),0);
   const subTaskDone=ys.reduce((n,g)=>n+(typeof planTasks==='function'?planTasks(g,'year').filter(planTaskDone).length:0),0);
@@ -2240,7 +2288,26 @@ function renderLongterm(){
   }
 
   const ylEl=document.getElementById('yearListLong');
-  if(ylEl) ylEl.innerHTML=S.year.map((c,i)=>({c,i})).sort((a,b)=>Number(!!a.c.done)-Number(!!b.c.done)||({high:0,normal:1,low:2}[a.c.priority]??1)-({high:0,normal:1,low:2}[b.c.priority]??1)||a.i-b.i).map(({c,i})=>yearAnalysisCard(c,i)).join('')||'<div class="hint">还没有设定今年大道。</div>';
+  const active=S.year.map((c,i)=>({c,i})).filter(x=>!x.c.archived)
+    .sort((a,b)=>Number(!!a.c.done)-Number(!!b.c.done)||({high:0,normal:1,low:2}[a.c.priority]??1)-({high:0,normal:1,low:2}[b.c.priority]??1)||a.i-b.i);
+  const archived=S.year.map((c,i)=>({c,i})).filter(x=>x.c.archived);
+  if(ylEl) ylEl.innerHTML=active.map(({c,i})=>yearAnalysisCard(c,i)).join('')||'<div class="hint">还没有设定今年的主线目标，在下方添加即可。</div>';
+  const arcEl=document.getElementById('yearArchiveBox');
+  if(arcEl){
+    if(archived.length){
+      const rows=archived.map(({c,i})=>'<div class="ya-row"><span class="ya-t">'+escHtml(c.t)+'</span>'
+        +'<span class="ya-meta">'+(c.archivedAt?escHtml(c.archivedAt)+' 归档':'已归档')+'</span>'
+        +'<button class="text-action" onclick="restoreYearGoal('+i+')">恢复</button>'
+        +'<button class="text-action ya-del" onclick="purgeYearGoal('+i+')">彻底删除</button></div>').join('');
+      arcEl.innerHTML='<details class="ya-fold"'+(window._yaOpen?' open':'')+' ontoggle="window._yaOpen=this.open">'
+        +'<summary>📦 往年归档 <span class="ya-n">'+archived.length+'</span></summary>'
+        +'<div class="ya-body">'+rows+'</div></details>';
+    } else arcEl.innerHTML='';
+  }
+  const toolEl=document.getElementById('yearArchiveTool');
+  if(toolEl) toolEl.innerHTML=archived.length||active.length
+    ? '<button class="text-action ya-open-btn" onclick="openYearArchiveModal()">📦 归档往年目标</button>'
+    : '';
   try{ renderMonthPlanEdit(); }catch(e){ console.warn('monthPlanEdit',e); }
   try{ renderDayunNote(); }catch(e){ console.warn('dayunNote',e); }
 }
