@@ -42,7 +42,7 @@ textarea.plan-title,textarea.plan-task-title{field-sizing:content;resize:vertica
 @media(max-width:650px){.compact-plan-header>.compact-goal-done{order:1;margin-left:0}}
 
 /* v7.2.4 年度目标跨年归档 */
-.ya-tool{display:flex;justify-content:flex-end;margin:0 0 var(--sp-row)}
+.ytb-foot{display:flex;justify-content:flex-end;margin-top:var(--sp-row);padding-top:6px}
 .ya-open-btn{font-size:12px;color:var(--t-sub)}
 .ya-fold{margin-top:var(--sp-section);border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .ya-fold>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:650;color:var(--t-sub);padding:10px 14px;user-select:none;display:flex;align-items:center;gap:6px}

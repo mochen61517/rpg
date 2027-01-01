@@ -359,7 +359,7 @@ function openYearArchiveModal(){
     return '<label class="ya-opt"><input type="checkbox" data-i="'+i+'"'+ck+'><span>'+escHtml(c.t)+'<small>'+done+'</small></span></label>';
   }).join('');
   const yr=new Date().getFullYear();
-  m.innerHTML='<h2>📦 归档往年目标</h2>'
+  m.innerHTML='<h2>📦 归档当年目标</h2>'
     +'<p class="ya-intro">已勾选去年（'+(yr-1)+'）及已完成的目标。归档后不再计入 '+yr+' 年的进度，收进下方「往年归档」可随时恢复；下方输入框可添加 '+yr+' 年新目标。</p>'
     +'<div class="ya-opts">'+rows+'</div>'
     +'<div class="plan-editor-actions"><button type="button" class="btn ghost" onclick="document.getElementById(\'yearArchiveModal\').close()">取消</button>'
@@ -2251,6 +2251,7 @@ function renderYearTimeBar(){
       +'<div class="ytb-sum-line"><span class="ytb-tag">支线汇总</span><span class="ytb-txt">'+(subs.length?'共 '+subs.length+' 条':'')+subHtml+'</span></div>'
       +'<div class="ytb-sum-line"><span class="ytb-tag">年度目标</span><span class="ytb-txt">'+goalDone+' / '+ys.length+' 条已完成 · 拆解步骤 '+subTaskDone+' / '+subTasks+'</span></div>'
     +'</div>'
+    +(ysAll.length?'<div class="ytb-foot"><button class="text-action ya-open-btn" onclick="openYearArchiveModal()">📦 归档当年目标</button></div>':'')
     +'</section>';
 }
 function renderLongterm(){
@@ -2304,10 +2305,6 @@ function renderLongterm(){
         +'<div class="ya-body">'+rows+'</div></details>';
     } else arcEl.innerHTML='';
   }
-  const toolEl=document.getElementById('yearArchiveTool');
-  if(toolEl) toolEl.innerHTML=archived.length||active.length
-    ? '<button class="text-action ya-open-btn" onclick="openYearArchiveModal()">📦 归档往年目标</button>'
-    : '';
   try{ renderMonthPlanEdit(); }catch(e){ console.warn('monthPlanEdit',e); }
   try{ renderDayunNote(); }catch(e){ console.warn('dayunNote',e); }
 }
