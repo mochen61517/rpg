@@ -2105,7 +2105,7 @@ function buildReport(kind, start, end){
   const totalMin=Object.values(hrs).reduce((a,b)=>a+b,0);
   // 一次性步骤（月/年主线）按是否做过统计
   const monthDone=(S.month.items||[]).filter(x=>isDoneEver(x)).map(x=>x.t);
-  const yearDoneList=(S.year||[]).filter(c=>!c.paused&&yearDone(S.year.indexOf(c))).map(c=>c.t);
+  const yearDoneList=(S.year||[]).filter(c=>!c.paused&&!c.archived&&yearDone(S.year.indexOf(c))).map(c=>c.t);
   // 旅行：窗口内新到访
   const newVisits=[];
   for(const pid in (S.travel||{})){ const t=S.travel[pid]; if(t&&t.visited&&t.date>=start&&t.date<=end) newVisits.push(pid); }
@@ -2124,7 +2124,7 @@ function buildReport(kind, start, end){
   lines.push('⚔️ 完成行动：日常 '+daily.count+' · 江湖周榜 '+jwDone+' · 江湖月榜 '+jmDone+' · 轶事 '+(sd.count+sw.count+sm.count));
   lines.push('🧭 四系投入：'+Object.keys(ATTRS).map(k=>ATTRS[k].name+' '+(hrs[k]/60).toFixed(1)+'h').join(' · ')+'（合计 '+(totalMin/60).toFixed(1)+'h）');
   if(monthDone.length) lines.push('🌕 本月主线推进：'+monthDone.join('、'));
-  if(yearDoneList.length) lines.push('🗺️ 今年大道完成：'+yearDoneList.join('、'));
+  if(yearDoneList.length) lines.push('🗺️ 年度目标完成：'+yearDoneList.join('、'));
   if(newVisits.length) lines.push('🌍 新到访：'+newVisits.join('、'));
   if(drops.length) lines.push('🛡️ 嘉奖掉落：'+drops.join(' · '));
   if(ups.length) lines.push('⭐ 突破：'+ups.join('；'));
@@ -2141,7 +2141,7 @@ function buildReport(kind, start, end){
   }).join('');
   const hi=[];
   if(monthDone.length) hi.push(['🌕 本月主线推进', monthDone.join('、')]);
-  if(yearDoneList.length) hi.push(['🗺️ 今年大道完成', yearDoneList.join('、')]);
+  if(yearDoneList.length) hi.push(['🗺️ 年度目标完成', yearDoneList.join('、')]);
   if(newVisits.length) hi.push(['🌍 新到访', newVisits.join('、')]);
   if(drops.length) hi.push(['🛡️ 嘉奖掉落', drops.join(' · ')]);
   if(ups.length) hi.push(['⭐ 突破', ups.join('；')]);

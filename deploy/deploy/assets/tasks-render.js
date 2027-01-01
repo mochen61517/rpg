@@ -3300,7 +3300,7 @@ function renderCore(){
   const d=todayStr();
   const wk=S.week.items||[], wkDone=wk.filter(x=>isDoneEver(x)).length;
   let yearTotal=0, yearDoneCount=0;
-  S.year.forEach((c,i)=>{ if(!c.paused){ yearTotal++; if(yearDone(i)) yearDoneCount++; } });
+  S.year.forEach((c,i)=>{ if(!c.paused && !c.archived){ yearTotal++; if(yearDone(i)) yearDoneCount++; } });
 
   // 今日行动摘要（今日主线 + 小习惯 + 江湖任务日榜，未完成优先）
   const _mainKeys = todayMainKeys();
@@ -3326,11 +3326,12 @@ function renderCore(){
 
   // （江湖轶事已改为纯任务生成器，dashSide 面板已移除）
 
-  // 年主线摘要（本月主线卡片已移除，保留入口在长期主线页）
-  document.getElementById('dashYear').innerHTML = S.year.length
-    ? `<div class="dash-row"><span>今年大道 · ${yearDoneCount}/${yearTotal} 完成</span></div>
-       <div class="dash-mini">${S.year.filter(c=>!c.paused).slice(0,4).map((c,i)=>`<span class="${yearDone(i)?'on':''}">${yearDone(i)?'✔ ':''}${c.t}</span>`).join('')}</div>`
-    : '<div class="dash-empty">还没有设定今年大道</div>';
+  // 年度目标摘要（本月主线卡片已移除，保留入口在长期主线页；不展示已归档）
+  const _ysActive=S.year.map((c,i)=>({c,i})).filter(x=>!x.c.paused && !x.c.archived);
+  document.getElementById('dashYear').innerHTML = _ysActive.length
+    ? `<div class="dash-row"><span>年度目标 · ${yearDoneCount}/${yearTotal} 完成</span></div>
+       <div class="dash-mini">${_ysActive.slice(0,4).map(({c,i})=>`<span class="${yearDone(i)?'on':''}">${yearDone(i)?'✔ ':''}${c.t}</span>`).join('')}</div>`
+    : '<div class="dash-empty">还没有设定年度目标</div>';
 
   // 徽章摘要 + 人生愿望 + 兴趣爱好
   const unlocked = S.ach.filter(a=>a.un);
