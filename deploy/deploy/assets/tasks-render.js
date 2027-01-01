@@ -2476,12 +2476,8 @@ function renderTodayCockpit(force){
     +'</div>';
   // 增量更新：已初始化且非结构变更时只更新动态值，避免整体重绘造成的闪动
   if(detail.dataset.init==='1' && !force && detail.dataset.recorded===String(!!(_lcOpenTrack&&practiceViewMinutes(_lcOpenTrack)))){
-    const titleEl=detail.querySelector('#tmTitleMain');
-    if(titleEl) titleEl.textContent= sel.length?('今日重点 '+sel.length+' 项 · 已达成 '+doneN):'今天想推进什么';
     const enEl=detail.querySelector('#tmEnergy');
     if(enEl){ enEl.className='tm-energy '+e.cls; enEl.innerHTML='<span>精力 · '+e.label+'</span><b>'+e.v+'</b>'; }
-    const tipEl=detail.querySelector('#tmLightTip');
-    if(tipEl) tipEl.textContent='今日重点 '+sel.length+' 项 · 点选练习后记录时间或设置重点';
     detail.querySelectorAll('.lc-ic-btn').forEach(function(btn){
       const k=btn.dataset.k; if(!k) return;
       const on=sel.indexOf(k)>=0, m=practiceViewMinutes(k);
@@ -2500,12 +2496,7 @@ function renderTodayCockpit(force){
     renderDashboardSummary();
     return;
   }
-  detail.innerHTML='<div class="tm-head"><div><div class="tm-kicker">TODAY MAIN · 今日主线</div>'
-    +'<div class="tm-title" id="tmTitleMain">'+(sel.length?('今日重点 '+sel.length+' 项 · 已达成 '+doneN):'今天想推进什么')+'</div>'
-    +'<div class="tm-date">'+fmtFull(new Date())+'</div></div>'
-    +'<div class="tm-energy '+e.cls+'" id="tmEnergy"><span>精力 · '+e.label+'</span><b>'+e.v+'</b></div></div>'
-    +dateBarHtml
-    +'<div class="tm-light-tip" id="tmLightTip">今日重点 '+sel.length+' 项 · 点选练习后记录时间或设置重点</div>'
+  detail.innerHTML=dateBarHtml
     +'<div class="tcfg-bar"><button class="text-action" onclick="toggleTrackCfgEdit()">✏️ 编辑分组与轨道</button>'
       +'<span class="hint">分组与名称同「长期复利轨道」，改一处两处同步</span></div>'
     +(window._trackCfgEdit?trackCfgForm():'')
